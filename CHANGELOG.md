@@ -49,8 +49,6 @@ to change; an amendment or a cheap change of mind is not one.
   the bar in the analyzer's words.
 - `scripts/adr-bar.test.mjs` fails when the bar is worded outside its file, when a stage command
   names an ADR command of its own for a changed decision, or when a command calls one a regression.
-  The four bugs, and the two from the review, are pinned in the same file, skipped, for the owner
-  to read and delete.
 
 ## 0.7.1
 
