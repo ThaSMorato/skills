@@ -16,7 +16,7 @@ description: "Write the High-Level Design from the PRD (docs/product/prd.md)."
 
 > **Codex setup.** This stage spawns plugin subagents. Before anything else, read
 > `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
-> is not `0.7.1`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> is not `0.7.2`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
 **Argument** (the text after the skill name): (optional) path to the PRD, if not docs/product/prd.md
@@ -30,4 +30,4 @@ If the PRD doesn't exist, tell the user to run `$thasmorato-skills:tm-prd` first
 
 After the agent returns, show a short summary: the components and main flows, the cross-cutting drivers, any `> Needs Input` markers (these block approval) and every `> Assumed:` marker, grouped, for the user to confirm or correct, and any decisions flagged as ADR candidates. Don't edit the HLD yourself; if changes are needed, re-run the agent with the correction. The one edit you make directly is rewriting a confirmed `> Assumed:` as `> Decided:` (the `asking` skill §5).
 
-**Decisions the amendment changed** (the agent returns them, one line each): show every one, then name `$thasmorato-skills:tm-adr-identify`, which records each as an ADR that amends or supersedes the old decision. A changed decision with no ADR is a regression `$thasmorato-skills:tm-doc-validate` reports.
+**Decisions the amendment changed**: when the agent's return lists any, Read `references/skills/doc-validate/changed-decisions.md` and follow its hand-off.

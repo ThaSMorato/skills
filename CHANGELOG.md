@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.7.2
+
+One fix, from a retro of three days of the flow in use on two projects (2026-11-26 to 28). The owner
+was sent to `/tm-adr-identify` on every amendment: at least 60 hand-offs, six sweeps in thirteen
+hours, two of them empty and one that found a single item the analyzer itself wanted folded into an
+existing ADR. The seven analyzer runs took 520 tool calls. The owner's bar, stated twice and saved
+each time as a project memory instead of in the plugin: an ADR is architectural, impactful and hard
+to change; an amendment or a cheap change of mind is not one.
+
+- **The ADR bar has one home.** It was worded in four places (`domain-model`, `adr-analyzer`,
+  `hld-writer`, `templates/declined.md`), each differently, and the analyzer's copy, the one that
+  gates, had lost "hard to reverse". It is now `skills/domain-model/adr-bar.md`: structural, evident,
+  stable and costly to reverse, all four, with the list of what stays below it (product behavior, a
+  change of mind that is cheap to undo, a document catching up with a decision already recorded).
+  The other four point at it.
+- **Base technology clears the bar when it is chosen or replaced, not when it is used.** The
+  analyzer's Step 0 skipped the red flags for anything in a base-technology area, so a price shape
+  qualified as "payments". A change of behavior in an area that already uses one goes through the
+  four tests.
+- **A changed decision carries its record, and only some reach an ADR.** Each of `/tm-prd`,
+  `/tm-hld`, `/tm-fdd`, `/tm-components` and `/tm-boundaries` carried the same paragraph: show every
+  changed decision, then name `/tm-adr-identify`. Nothing checked the bar, or whether an ADR already
+  said it, so a list that gained one entry and a document catching up with yesterday's ADR were sent
+  to a sweep of every design document. The rule is now one file,
+  `skills/doc-validate/changed-decisions.md`: the writer returns each changed decision with its
+  record (`recorded`, `contradicts`, `below the bar` or `clears the bar`), and the command names an
+  ADR command only for one that contradicts an accepted ADR or clears the bar. That command is
+  `/tm-adr-propose "<decision>"`, the triage of one decision. The sweep stays where the flow has it,
+  once the effort's design docs exist.
+- **A missing ADR is not a regression.** The commands said "a changed decision with no ADR is a
+  regression `/tm-doc-validate` reports". The validator's own rule let a change pass when the
+  writer's return had reported it, a return the validator cannot see after `/clear`, and the row in
+  the skill had a third wording. `RG` now fires on a change that contradicts an accepted ADR with no
+  ADR or Potential ADR amending it. A decision that changed with a source behind it and has no ADR
+  is not a finding.
+- **The analyzer no longer takes every changed section as a candidate.** On a branch, a change was a
+  candidate that amended "the ADR or the section it changed", an ADR for a section that never had
+  one. A change that contradicts an ADR amends it; any other is judged by the bar like a new decision.
+- **Smaller:** the flow's back-edge and `templates/declined.md` name `/tm-adr-propose` for one
+  decision (the template offered `/tm-adr-generate`, which needs a Potential that does not exist yet).
+- `scripts/adr-bar.test.mjs` fails when the bar is worded outside its file, when a stage command
+  names an ADR command of its own for a changed decision, or when a command calls one a regression.
+  The four bugs are pinned in the same file, skipped, for the owner to read and delete.
+
 ## 0.7.1
 
 Fixes from two reviews of 0.7.0 in use: a retro of its tool use and token cost over 65 Claude Code

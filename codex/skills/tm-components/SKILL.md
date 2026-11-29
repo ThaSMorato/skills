@@ -16,7 +16,7 @@ description: "Build the system component map from the HLD, the named parts every
 
 > **Codex setup.** This stage spawns plugin subagents. Before anything else, read
 > `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
-> is not `0.7.1`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> is not `0.7.2`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
 **Argument** (the text after the skill name): (none): runs once per system; re-run when the HLD changes or $thasmorato-skills:tm-reconcile reports drift
@@ -32,7 +32,7 @@ If `docs/architecture/hld.md` doesn't exist, tell the user to run `$thasmorato-s
 
 After the agent returns, show: the component inventory, which are policy and which are detail, any gaps or overlaps the owns/does-not-own pass surfaced, and, in brownfield, the metrics table, any dependency cycles, and where the code's structure diverges from the HLD's. On a re-run, show what was amended and what moved to `Retired`, with the reconcile item behind each.
 
-**Decisions the amendment changed** (the agent returns them, one line each): show every one, then name `$thasmorato-skills:tm-adr-identify`, which records each as an ADR that amends or supersedes the old decision. A changed decision with no ADR is a regression `$thasmorato-skills:tm-doc-validate` reports.
+**Decisions the amendment changed**: when the agent's return lists any, Read `references/skills/doc-validate/changed-decisions.md` and follow its hand-off.
 
 **GATE (strong).** The user approves the map before any FDD is written: every feature spec below depends on these names, and renaming a component afterwards means touching every FDD that used it. On approval, set `status: approved` in the file's frontmatter.
 

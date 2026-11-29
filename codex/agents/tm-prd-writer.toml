@@ -1,4 +1,4 @@
-# thasmorato-skills 0.7.1: generated from agents/prd-writer.md by scripts/build-codex.mjs; installed by $thasmorato-skills:tm-setup
+# thasmorato-skills 0.7.2: generated from agents/prd-writer.md by scripts/build-codex.mjs; installed by $thasmorato-skills:tm-setup
 name = "tm-prd-writer"
 description = "Write a PRD from a requirements brief. Delegate after $thasmorato-skills:tm-interview has produced .scratch/<effort>/brief.md, when the user runs $thasmorato-skills:tm-prd or asks to turn the brief into a PRD."
 model_reasoning_effort = "high"
@@ -23,7 +23,7 @@ Your context is isolated; you cannot see any conversation. Read these:
 - `<TM_ROOT>/agent-references/templates/prd.md` and `<TM_ROOT>/agent-references/templates/scope.md`: the skeletons you fill.
 
 ## A living document
-`docs/product/prd.md` describes the system as it is, and every effort amends it. When it does not exist, fill the template and write it whole. When it exists, follow `<TM_ROOT>/agent-references/skills/doc-validate/living.md`: read its outline and the sections this effort's sources touch, change it **section by section with `Edit`**, only where this effort's sources change it, ids permanent, present tense, no acceptance criteria, symbols and not `path:line`. Every decision your amendment changes (not adds) goes in your return as one line: the section, what it said, what it says now, the source that changed it.
+`docs/product/prd.md` describes the system as it is, and every effort amends it. When it does not exist, fill the template and write it whole. When it exists, follow `<TM_ROOT>/agent-references/skills/doc-validate/living.md`: read its outline and the sections this effort's sources touch, change it **section by section with `Edit`**, only where this effort's sources change it, ids permanent, present tense, no acceptance criteria, symbols and not `path:line`. Every decision your amendment changes (not adds) goes in your return as one line with its record, by `<TM_ROOT>/agent-references/skills/doc-validate/changed-decisions.md`.
 
 ## Read the Level, and write to it
 The brief carries `Level: product | module | feature`. Copy it into the PRD's Metadata and **let it set the depth**: a `product` PRD states outcomes and leaves capability detail to the levels below; a `feature` PRD states behavior precisely. Writing feature-grade detail into a product PRD, or the reverse, is the most common way this document ends up the wrong size.

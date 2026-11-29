@@ -13,23 +13,13 @@ Sweep the design docs for architectural decisions that merit an ADR, and produce
 ## Inputs
 Your context is isolated; you cannot see any conversation. Read:
 - `docs/architecture/hld.md`, `docs/features/*/fdd.md` and `docs/architecture/boundaries.md`: the primary sources. Prioritize decisions the writers already flagged as **ADR candidate**, and the inversions the boundary contract records.
-- every `.scratch/*/brief.md` (one per effort still open): its **Recorded decisions** section. Those were judged during the interview, with far less context than exists now; a decision that failed the 3 Es then may pass them today. Re-run the funnel on each, and say so when one is promoted.
+- every `.scratch/*/brief.md` (one per effort still open): its **Recorded decisions** section. Those were judged during the interview, with far less context than exists now; a decision that fell below the bar then may clear it today. Judge each again, and say so when one is promoted.
 - `docs/adr/*.md` and `docs/adr/potential/*.md`: everything already proposed or decided, in **any** state. Dedupe against both; deduping only against the formal ADRs means every re-run re-proposes everything still pending.
-- **On a branch:** the diff of the living documents against the base branch (`git diff <base>...HEAD -- docs/product docs/architecture docs/features`; the base is `main` when nothing says otherwise). Each effort amends them in place, so a decision changed there leaves no trace but this diff: every changed decision (a contract, a boundary, a technology, an error behavior; not an addition) is a candidate that `amends` or `supersedes` the ADR or the section it changed.
+- **On a branch:** the diff of the living documents against the base branch (`git diff <base>...HEAD -- docs/product docs/architecture docs/features`; the base is `main` when nothing says otherwise). Each effort amends them in place, so a decision changed there leaves no trace but this diff: a change that contradicts an accepted ADR is a candidate that `amends` or `supersedes` it, and any other changed decision is a candidate like a new one, judged by the bar. A section that changed below the bar stays in its document.
 - **Optional (brownfield):** the codebase and git history.
 
-## Identification process (apply to every candidate decision)
-
-**Step 0: Positive identification (always qualifies).** Base tech is structural by default: infrastructure services (db, cache, broker, search), the primary framework/platform, the ORM/data-access layer, the API protocol (REST/gRPC/GraphQL/WebSocket), plus domain-critical infra (payments, auth, AI/ML, real-time, media, IoT). If it matches, skip the red flags; it qualifies.
-
-**Step 1: Red flags (disqualify; only for non-Step-0 decisions).**
-- Domain **entities/relationships** (WHAT is modeled): a business model, not a decision. *(But a modeling STYLE, e.g. "use immutable Value Objects", IS an ADR.)*
-- Business **workflow/rules**.
-- A single **config value** with no strategic implication.
-- **Trivial/localized** (1–2 files, no cross-module/contract/security/perf impact).
-- **Overly granular** (a component of a larger decision; consolidate, don't split).
-
-**Step 2: The 3 E's (gate).** Keep only if all three: **structural**, **evident** (a future reader needs the "why"), **stable** (lasts months/years). Fail any → discard.
+## The bar (apply to every candidate decision)
+Read `${CLAUDE_PLUGIN_ROOT}/skills/domain-model/adr-bar.md` and judge each candidate by it, in this order: a change that contradicts an accepted ADR is kept, as the amendment the bar's last section asks for; a base technology chosen or replaced clears it; a decision on its below-the-bar list is discarded; any other passes all four tests or is discarded. Keep, for each survivor, what cleared it (the base-technology category, or how it meets each test), and for each discard the test it failed.
 
 ## Brownfield: mining the git history
 When analyzing existing code, the decision usually lives in the commit that introduced it: the code shows *what*, the history shows *when and why*. Work from the signals, not from reading every commit:
@@ -52,7 +42,7 @@ formalized-as: <NNNN, when state is formalized>
 ---
 ```
 
-plus the decision, the **evidence** (where in the HLD/FDD/boundaries/code/commit it lives; paths are fine here, never in the formal ADR), the Step-0 category or the 3-E justification, any related/duplicate existing ADR, the **relationship** (`new`, `amends: NNNN`, `supersedes: NNNN`), the **scope** (`repo-wide`, `backend`, `frontend`, `cross-layer`, and the subprojects), the **requirements** and **features** it binds, whether it is **retroactive** (already in the code: where it was found), and a `> Needs Input:` marker for anything the user must confirm, as a callout: `> [!CAUTION]` on the line above it, every line starting with `> `.
+plus the decision, the **evidence** (where in the HLD/FDD/boundaries/code/commit it lives; paths are fine here, never in the formal ADR), what cleared the bar (the base-technology category, or how it meets each test), any related/duplicate existing ADR, the **relationship** (`new`, `amends: NNNN`, `supersedes: NNNN`), the **scope** (`repo-wide`, `backend`, `frontend`, `cross-layer`, and the subprojects), the **requirements** and **features** it binds, whether it is **retroactive** (already in the code: where it was found), and a `> Needs Input:` marker for anything the user must confirm, as a callout: `> [!CAUTION]` on the line above it, every line starting with `> `.
 
 Update `docs/adr/potential/index.md`: one line per file with its state, so what is pending, formalized and rejected is visible at a glance.
 
@@ -61,7 +51,7 @@ When the command passes a single decision in the owner's words ("adopt X", "stop
 1. **Already decided?** An accepted ADR that says the same: report it and write nothing. A `rejected` Potential on the same ground: report it with its reason, and write a Potential only if the owner's words bring something its reason did not weigh.
 2. **New, amends or supersedes.** Against every ADR and Potential in any state: `amends: NNNN` when it adjusts part of one and leaves the rest standing, `supersedes: NNNN` when it replaces one, `new` when nothing covers it. Two plausible readings are a `> Needs Input:`, not a guess.
 3. **Scope and bindings**: where it binds, and which requirements and features it constrains (from the PRD and the feature index).
-4. **The funnel still applies** (Step 0, red flags, 3 E's): a decision that fails it is reported as not ADR-worthy, with the reason, and nothing is written.
+4. **The bar still applies**: a decision below it is reported as not ADR-worthy, with the test it failed, and nothing is written.
 
 Write the one Potential ADR, refresh the index, and return the triage: the verdict, the relationship, the scope and the bindings.
 
@@ -75,6 +65,6 @@ Write the one Potential ADR, refresh the index, and return the triage: the verdi
 ## Workflow
 1. Read the design docs, the brief's recorded decisions, and everything already in `docs/adr/` and `docs/adr/potential/`.
 2. Collect candidate decisions, prioritizing the writers' flagged candidates; in brownfield, mine the history signals.
-3. Filter each: Step 0 → Red flags → 3 E's.
+3. Judge each by the bar.
 4. Cross-check against formal ADRs **and** existing Potentials (dedupe, relationships, rejections).
 5. Write the surviving Potential ADRs + refresh the index.

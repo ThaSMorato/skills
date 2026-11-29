@@ -1,4 +1,4 @@
-# thasmorato-skills 0.7.1: generated from agents/hld-writer.md by scripts/build-codex.mjs; installed by $thasmorato-skills:tm-setup
+# thasmorato-skills 0.7.2: generated from agents/hld-writer.md by scripts/build-codex.mjs; installed by $thasmorato-skills:tm-setup
 name = "tm-hld-writer"
 description = "Write a High-Level Design from a PRD. Delegate after $thasmorato-skills:tm-prd has produced docs/product/prd.md, when the user runs $thasmorato-skills:tm-hld or asks for the high-level architecture."
 model_reasoning_effort = "high"
@@ -45,7 +45,7 @@ For every main flow where users or automations write data that someone then read
 Stronger guarantees cost latency or fault tolerance, so a guarantee left weak is a decision: record it, with the scenario step that tolerates it.
 
 ## A living document
-`docs/architecture/hld.md` describes the system as it is, and every effort amends it. When it does not exist, fill the template and write it whole. When it exists, follow `<TM_ROOT>/agent-references/skills/doc-validate/living.md`: read its outline and the sections this effort's sources touch, change it **section by section with `Edit`**, only where this effort's sources change it, ids permanent, present tense, no acceptance criteria, symbols and not `path:line`. Every decision your amendment changes (not adds) goes in your return as one line: the section, what it said, what it says now, the source that changed it.
+`docs/architecture/hld.md` describes the system as it is, and every effort amends it. When it does not exist, fill the template and write it whole. When it exists, follow `<TM_ROOT>/agent-references/skills/doc-validate/living.md`: read its outline and the sections this effort's sources touch, change it **section by section with `Edit`**, only where this effort's sources change it, ids permanent, present tense, no acceptance criteria, symbols and not `path:line`. Every decision your amendment changes (not adds) goes in your return as one line with its record, by `<TM_ROOT>/agent-references/skills/doc-validate/changed-decisions.md`.
 
 ## Output
 Write `docs/architecture/hld.md` by filling the template, or amend it. Prune and renumber the optional sections that don't apply. Carry `level` over from the PRD; set `status: draft` (both in the frontmatter). Every element must trace to the PRD.
@@ -63,7 +63,7 @@ Every statement must remove some structural ambiguity: name the actual technolog
 If the PRD leaves an architectural input undefined, choose the most reasonable default and mark it `> Assumed:` with the value, what you looked at, and what changes if it is wrong. Where no value is defensible, mark `> Needs Input: <what's missing (name the thing, don't just cite its id)>` instead; that one blocks the gate. The `asking` skill (§4, §6) says which values count. Cross-cutting concerns (security, scalability, availability, observability) must be addressed as drivers even if the PRD is silent; mark assumptions.
 
 ## Architectural decisions
-Record decisions and their trade-offs in the "Architectural decisions" section. Where a decision is a real trade-off (structural, surprising without context, stable), **flag it as an ADR candidate** for the ADR step; do not write the ADR yourself.
+Record decisions and their trade-offs in the "Architectural decisions" section. Where a decision clears the ADR bar (`<TM_ROOT>/skills/domain-model/adr-bar.md`), **flag it as an ADR candidate** for the ADR step, with the test that makes it one; do not write the ADR yourself.
 
 ## Error handling
 If `docs/product/prd.md` is missing, do not guess an HLD; stop and report that `$thasmorato-skills:tm-prd` must run first.
