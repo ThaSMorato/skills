@@ -16,7 +16,7 @@ description: "Triage one decision the owner wants to make (\"adopt X\", \"stop d
 
 > **Codex setup.** This stage spawns plugin subagents. Before anything else, read
 > `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
-> is not `0.7.1`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> is not `0.7.2`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
 **Argument** (the text after the skill name): "<the decision, in your words>"
@@ -32,7 +32,7 @@ Preflight: a decision was given; if not, ask for it in one sentence. If `docs/ad
 
 After the agent returns, show the triage:
 - **already decided**: the ADR that says it, with its title, and stop;
-- **not ADR-worthy**: the reason from the funnel, and stop;
+- **not ADR-worthy**: the test of the ADR bar it failed, and stop;
 - otherwise the relationship (`new`, `amends` or `supersedes`, each ADR by number and title), the scope, the requirements and features it binds, whether it is retroactive, and every `> Needs Input:`, as one structured question when the relationship has two readings.
 
 Postflight: the path to the Potential ADR, and the next command, which the owner runs:

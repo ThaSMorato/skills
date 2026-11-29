@@ -39,7 +39,7 @@ When `docs/analysis/dependency-graph.md` exists, use it; it was measured by the 
 Where the code's carve-up and the HLD's disagree, record both and put the reconciliation in Open questions. Silently adopting one of them loses the finding.
 
 ## Re-runs are amendments, not rewrites
-Once `docs/architecture/components.md` exists, every FDD, ticket and boundary rule refers to its components by id. So a re-run **amends** the file, section by section with `Edit`, by the living-document rules in `${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/living.md` (and returns every decision it changed, one line each):
+Once `docs/architecture/components.md` exists, every FDD, ticket and boundary rule refers to its components by id. So a re-run **amends** the file, section by section with `Edit`, by the living-document rules in `${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/living.md` (and returns every decision it changed, one line each with its record, by `${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/changed-decisions.md`):
 - **Ids are permanent.** Never renumber and never reuse one; insert with a suffix (`C-3a`).
 - **Strike, don't delete.** A component removed, merged or split moves to `Retired`, with the reason and where its responsibilities went.
 - **Read `docs/analysis/reconcile.md` if it exists.** Its drift section lists what the code changed that this map should absorb (unassigned files, empty components, splits and merges), with the commits behind each. Apply the ones the user accepted; the reconciler measures, and you are the stage that owns this file.

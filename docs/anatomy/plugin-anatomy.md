@@ -61,7 +61,7 @@ It's not either/or; each solves a different role. **The decisive insight: a suba
 **Rule of thumb:**
 - **Interactive/HITL** (interview, gates, confirmation) → **skill** in main.
 - **User entrypoint** → **command** (thin; delegates the heavy work).
-- **Reusable technique** (glossary, seams, the 3-Es ADR gate) → **skill primitive** (model-invoked).
+- **Reusable technique** (glossary, seams, the ADR bar) → **skill primitive** (model-invoked).
 - **Heavy and/or parallelizable generation** (docs, code, research) → **agent** (isolated + fan-out).
 - **Orchestrating a DAG** → **coordinator command/skill**.
 

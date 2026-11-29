@@ -6,7 +6,7 @@ The documents under `docs/product/`, `docs/architecture/` and `docs/features/` d
 
 Two kinds of document never mix:
 - **State** (living): the PRD, the HLD, the component map, the boundary contract, the feature index, each feature's `README.md`, `prd.md` and `fdd.md`. Edited in place.
-- **Record** (immutable): the ADRs. A decision changes only through a new ADR that `amends` or `supersedes` the old one.
+- **Record** (immutable): the ADRs. What an ADR decided changes only through a new ADR that `amends` or `supersedes` it.
 
 What belongs to one effort lives in `.scratch/<effort>/` and dies with it: the brief, the decomposition, the scope (`scope.md`: the milestone, the requirements this effort adds, changes or removes, the product criteria) and the acceptance criteria per feature (`criteria/<feature>.md`).
 
@@ -29,14 +29,16 @@ What belongs to one effort lives in `.scratch/<effort>/` and dies with it: the b
 
 **Cite symbols, never `path:line`.** A living document names the function, the type, the endpoint, the config key. A line number is false after the next commit.
 
-**A changed decision is reported, not buried.** When an amendment changes what the document had decided (as opposed to adding to it), report it in your return, one line each: the section, what it said, what it says now, and the source that changed it. The command shows the list and names `$thasmorato-skills:tm-adr-identify`, which turns each into an ADR that `amends` or `supersedes` the old one. A decision changed in place and not reported leaves no trace of why it changed.
+**A changed decision is reported with its record.** When an amendment changes what the document had decided (as opposed to adding to it), read `references/skills/doc-validate/changed-decisions.md` and report it in your return as that file says. A decision changed in place and not reported leaves no trace of why it changed.
 
 ## For the validator (`RG-N`)
 On a branch, compare the amended document with its version on the base branch (`git diff <base>...HEAD -- <path>`; the base is the branch the effort will merge into, `main` when nothing says otherwise). A **regression** is:
 - an element removed or changed that the effort's source does not ask to change;
 - an id renumbered or reused;
 - a `> Decided:` changed with no source behind it;
-- a changed decision with no ADR, no Potential ADR and no line in the writer's return that reported it;
+- a change that contradicts an accepted ADR, with no ADR or Potential ADR that `amends` or `supersedes` it;
 - text about the change instead of the system ("new", "previously", "added in").
 
-The ceiling: a reworded sentence that says the same thing is not a finding. Neither is a `## JSON contract` section that left the PRD and stands, with the same content, in `prd.contract.json` beside it: it was moved, not removed.
+**The contradicted ADR is found by its frontmatter.** For each decision the diff changed, read `docs/adr/index.md` (or list `docs/adr/`) and select, before reading any ADR whole, the ones with `status: accepted` whose `scope` is `repo-wide` or names the layer the changed section is about, or whose `requirements` or `features` list an id that section carries. Read what each selected ADR decided against the changed text.
+
+The ceiling: a reworded sentence that says the same thing is not a finding. Neither is a decision that changed with a source behind it and has no ADR: most decisions sit below the ADR bar, and the document holds them. Neither is a `## JSON contract` section that left the PRD and stands, with the same content, in `prd.contract.json` beside it: it was moved, not removed.

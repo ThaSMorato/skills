@@ -55,7 +55,7 @@ The PRD, the HLD, the component map, the boundary contract, the feature index an
 | `SR-N` | Serialization gap | The prose and its JSON contract carry different content: the PRD's is `prd.contract.json` beside it, the scope's is inside `scope.md`. A PRD from before 0.7.1 still carries it as a `## JSON contract` section: compare that one, and say in the report that `$thasmorato-skills:tm-prd` moves it on its next amendment; where it sits is not a finding. A PRD with neither has no contract: one `SR` finding |
 | `DS-N` | Document size | A living document over the size budget, or one of its sections over the section budget, as `node "references/scripts/doc-size.mjs" <target>` prints it. The finding names the sections to split or move; a document nobody can read in part stops being read |
 | `MD-N` | Metadata | A `(required)` section empty, an unresolved `> Needs Input`, `Status`/`Level` incoherent between source and target, or a feature's `README.md` whose `State` disagrees with its index row |
-| `RG-N` | Regression | In an amended living document, compared with its version on the base branch: an element removed or changed with no source behind it, an id renumbered or reused, a `> Decided:` changed, a changed decision with no ADR or Potential ADR, or text about the change instead of the system; walked by [`references/skills/doc-validate/living.md`](living.md) |
+| `RG-N` | Regression | In an amended living document, compared with its version on the base branch: an element removed or changed with no source behind it, an id renumbered or reused, a `> Decided:` changed, a change that contradicts an accepted ADR with no ADR or Potential ADR amending it, or text about the change instead of the system; walked by [`references/skills/doc-validate/living.md`](living.md) |
 | `LK-N` | Broken link | A relative link in the target whose file does not exist, or a link written as a `[[wikilink]]`; the rules are in [`references/skills/doc-validate/links.md`](links.md) |
 | `LC-N` | Criterion in a living document | An acceptance criterion or a milestone written into a living document instead of the effort's `scope.md` or `criteria/` |
 | `UG-N` | Ungrounded concept | A load-bearing concept used before the target introduces it, with no glossary entry or upstream document to bring it; walked top to bottom by [`references/skills/doc-validate/grounding.md`](grounding.md) |
@@ -75,7 +75,7 @@ Write `docs/validation/<from>-to-<to>.md`:
 ```markdown
 ---
 kind: doc-validation
-plugin_version: 0.7.1
+plugin_version: 0.7.2
 model: <the model id your harness reports for this session; `unknown` when it does not say>
 harness: <claude-code | codex>
 instructions: [<every value the project instructions already in your context ask this field to list, exactly as written; [] when none does; never open a file to find one>]

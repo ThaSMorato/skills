@@ -14,7 +14,7 @@ Preflight: a decision was given; if not, ask for it in one sentence. If `docs/ad
 
 After the agent returns, show the triage:
 - **already decided**: the ADR that says it, with its title, and stop;
-- **not ADR-worthy**: the reason from the funnel, and stop;
+- **not ADR-worthy**: the test of the ADR bar it failed, and stop;
 - otherwise the relationship (`new`, `amends` or `supersedes`, each ADR by number and title), the scope, the requirements and features it binds, whether it is retroactive, and every `> Needs Input:`, as one structured question when the relationship has two readings.
 
 Postflight: the path to the Potential ADR, and the next command, which the owner runs:

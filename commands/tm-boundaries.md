@@ -14,7 +14,7 @@ If `docs/architecture/components.md` is missing, tell the user to run `/tm-compo
 
 After the agent returns, show: the layering, the allowed-edge count, every **inversion** (each an ADR candidate), the plug points, and (in brownfield) the divergences with their `fix`/`amend` verdicts.
 
-**Decisions the amendment changed** (the agent returns them, one line each): show every one, then name `/tm-adr-identify`, which records each as an ADR that amends or supersedes the old decision. A changed decision with no ADR is a regression `/tm-doc-validate` reports.
+**Decisions the amendment changed**: when the agent's return lists any, Read `${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/changed-decisions.md` and follow its hand-off.
 
 **GATE (strong).** A wrong boundary contaminates every ticket downstream: `/tm-tickets` slices against it, `/tm-design` places nodes in it, `/tm-implement` treats an edge outside it as illegal, and `review-architecture` judges by it. On approval, set `status: approved` in its frontmatter.
 

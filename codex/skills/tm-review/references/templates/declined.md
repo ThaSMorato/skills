@@ -7,8 +7,8 @@ stops holding, add an entry that says so (`Status: reopened`, with the date and 
 WHAT GOES IN: a decline whose reason a future proposer would need in order not to propose the same
 thing again. "We keep the two handlers separate: they will diverge when the B2B rules land (ticket 14)."
 WHAT STAYS OUT: passing reasons ("not now", "out of scope for this ticket") and self-evident ones. Those
-are answered in the moment and recorded nowhere. A reason that is an architectural decision (hard to
-reverse, surprising without context, a real trade-off) is an ADR instead: offer `$thasmorato-skills:tm-adr-generate`.
+are answered in the moment and recorded nowhere. A reason that clears the ADR bar
+(references/skills/domain-model/adr-bar.md) is an ADR instead: offer `$thasmorato-skills:tm-adr-propose`.
 -->
 
 # Declined proposals

@@ -44,7 +44,7 @@ docs/
 .scratch/<feature>/           tickets, plans, progress, reviews
 ```
 
-A living document is **amended, never rewritten**: the writer changes it section by section, ids stay, and every decision the amendment changed is listed for `/tm-adr-identify`. It carries no acceptance criteria and no milestone: those are the effort's (`scope.md`, `criteria/<feature>.md`), and `/tm-acceptance` turns each delivered criterion into a rule in the feature's `fdd.md`. The branch that changes the code fixes the docs it made false, and `review-docs` checks it.
+A living document is **amended, never rewritten**: the writer changes it section by section, ids stay, and every decision the amendment changed is reported with its record: only one that contradicts an ADR or clears the ADR bar goes to `/tm-adr-propose`. It carries no acceptance criteria and no milestone: those are the effort's (`scope.md`, `criteria/<feature>.md`), and `/tm-acceptance` turns each delivered criterion into a rule in the feature's `fdd.md`. The branch that changes the code fixes the docs it made false, and `review-docs` checks it.
 
 **Read in Obsidian (or on GitHub).** The documents link to each other with relative Markdown links to the file, the id as the text (`[RF-003](../../product/prd.md)`), which both follow; in Obsidian they also give the backlinks and the graph of the chain. Set **Settings → Files and links → Use [[Wikilinks]] off** and **New link format: Relative path to file**, so the links Obsidian creates match. The living documents and the ADRs carry `kind`, `status` and `level` or `feature` as frontmatter properties, for Bases to filter on, and the `> Needs Input:`, `> Assumed:` and `> Decided:` markers are callouts, a colored box in both.
 

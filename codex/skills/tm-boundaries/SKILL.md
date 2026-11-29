@@ -16,7 +16,7 @@ description: "Write the boundary contract from the component map and the FDDs (a
 
 > **Codex setup.** This stage spawns plugin subagents. Before anything else, read
 > `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
-> is not `0.7.1`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> is not `0.7.2`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
 **Argument** (the text after the skill name): (none): runs once per project, revisited when a large epic changes the structure
@@ -32,7 +32,7 @@ If `docs/architecture/components.md` is missing, tell the user to run `$thasmora
 
 After the agent returns, show: the layering, the allowed-edge count, every **inversion** (each an ADR candidate), the plug points, and (in brownfield) the divergences with their `fix`/`amend` verdicts.
 
-**Decisions the amendment changed** (the agent returns them, one line each): show every one, then name `$thasmorato-skills:tm-adr-identify`, which records each as an ADR that amends or supersedes the old decision. A changed decision with no ADR is a regression `$thasmorato-skills:tm-doc-validate` reports.
+**Decisions the amendment changed**: when the agent's return lists any, Read `references/skills/doc-validate/changed-decisions.md` and follow its hand-off.
 
 **GATE (strong).** A wrong boundary contaminates every ticket downstream: `$thasmorato-skills:tm-tickets` slices against it, `$thasmorato-skills:tm-design` places nodes in it, `$thasmorato-skills:tm-implement` treats an edge outside it as illegal, and `review-architecture` judges by it. On approval, set `status: approved` in its frontmatter.
 
