@@ -27,6 +27,7 @@ const REPORTING_WRITERS = ['prd-writer', 'hld-writer', 'fdd-writer', 'component-
 
 const BAR_WORDED_AGAIN = /\*\*evident\*\*|hard to reverse|surprising without context|a real trade-off|lasts months|\b3[ -]E(?:'?s)?\b/i
 const paragraphOf = (text, opening) => text.split('\n').find((line) => line.startsWith(opening)) ?? ''
+const sectionOf = (text, heading) => text.split(/^(?=## )/m).find((section) => section.startsWith(heading)) ?? ''
 
 function markdownFiles(dir) {
   return readdirSync(join(root, dir), { recursive: true })
@@ -73,6 +74,28 @@ describe('the ADR bar', () => {
   test('amends a recorded decision only when the change contradicts it', () => {
     assert.match(readIfPresent(BAR), /^## A change to a recorded decision$/m)
   })
+
+  // A writer judges from the bar's file alone, so an order written only in the analyzer let the two
+  // disagree on a decision that matches two sections: "SQLite for the proof of concept".
+  test('says the order its sections apply in, and keeps a temporary base technology below', () => {
+    const order = sectionOf(readIfPresent(BAR), '## The order')
+
+    assert.match(order, /temporary choice[^\n]*base technology included/)
+    assert.deepEqual((order.match(/^\d\. /gm) ?? []).length, 5)
+  })
+
+  test('is applied by the analyzer in the order the file gives, never one of its own', () => {
+    const sut = read(ANALYZER)
+
+    assert.match(sut, /in the order it gives/)
+    assert.doesNotMatch(sut, /a base technology chosen or replaced clears it/)
+  })
+
+  test('is cited the same way by every stage that says why a candidate cleared it', () => {
+    const cleared = 'what cleared the bar (the base-technology category, or how it meets each test)'
+
+    assert.deepEqual([ANALYZER, 'agents/hld-writer.md'].filter((path) => !read(path).includes(cleared)), [])
+  })
 })
 
 describe('a decision an amendment changed', () => {
@@ -111,6 +134,14 @@ describe('a decision an amendment changed', () => {
       rules.map((rule) => ({ contradiction: /contradicts an accepted ADR/.test(rule), missingAdr: /changed decision with no ADR/.test(rule) })),
       rules.map(() => ({ contradiction: true, missingAdr: false })),
     )
+  })
+
+  // The rule needs the accepted ADRs open. A validator that never opens `docs/adr/` never fires it, and
+  // a contradicted ADR passes as clean.
+  test('is checked against the accepted ADRs the validator is told how to find', () => {
+    const sut = sectionOf(read(LIVING_RULES), '## For the validator')
+
+    assert.deepEqual(['docs/adr/index.md', '`status: accepted`', '`scope`', '`features`'].filter((step) => !sut.includes(step)), [])
   })
 
   test('is never called a regression by a command', () => {
@@ -155,6 +186,17 @@ describe('the bugs as they were, kept for the owner to read beside the fix: dele
       { threatening, ruleClearsAReportedChange: /no line in the writer's return that reported it/.test(read(LIVING_RULES)) },
       { threatening: AMENDING_COMMANDS, ruleClearsAReportedChange: true },
     )
+  })
+
+  test('pin (review of #87): the order the bar applies in is written only in the analyzer', { skip: PINNED }, () => {
+    assert.deepEqual(
+      { inTheBar: /^## The order/m.test(read(BAR)), inTheAnalyzer: /in this order: a change that contradicts an accepted ADR is kept/.test(read(ANALYZER)) },
+      { inTheBar: false, inTheAnalyzer: true },
+    )
+  })
+
+  test('pin (review of #87): the validator is never told to open an ADR', { skip: PINNED }, () => {
+    assert.doesNotMatch(sectionOf(read(LIVING_RULES), '## For the validator'), /docs\/adr/)
   })
 
   test('pin: the analyzer takes every changed section as a candidate, with or without an ADR behind it', { skip: PINNED }, () => {

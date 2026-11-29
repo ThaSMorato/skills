@@ -40,9 +40,17 @@ to change; an amendment or a cheap change of mind is not one.
   one. A change that contradicts an ADR amends it; any other is judged by the bar like a new decision.
 - **Smaller:** the flow's back-edge and `templates/declined.md` name `/tm-adr-propose` for one
   decision (the template offered `/tm-adr-generate`, which needs a Potential that does not exist yet).
+- **From the review (#87):** the order the bar's sections apply in was written only in the analyzer,
+  so a writer judging from the bar's file could disagree with it on a decision that matches two
+  sections; the order is now in `adr-bar.md`, a temporary choice stays below the bar even when it is
+  a base technology, and the analyzer points at it. The validator is told how to find the ADR a
+  change contradicts (the accepted ADRs, selected by frontmatter, as `review-standards` does): the
+  rule could never fire for a validator that never opened `docs/adr/`. `hld-writer` says what cleared
+  the bar in the analyzer's words.
 - `scripts/adr-bar.test.mjs` fails when the bar is worded outside its file, when a stage command
   names an ADR command of its own for a changed decision, or when a command calls one a regression.
-  The four bugs are pinned in the same file, skipped, for the owner to read and delete.
+  The four bugs, and the two from the review, are pinned in the same file, skipped, for the owner
+  to read and delete.
 
 ## 0.7.1
 

@@ -39,4 +39,6 @@ On a branch, compare the amended document with its version on the base branch (`
 - a change that contradicts an accepted ADR, with no ADR or Potential ADR that `amends` or `supersedes` it;
 - text about the change instead of the system ("new", "previously", "added in").
 
+**The contradicted ADR is found by its frontmatter.** For each decision the diff changed, read `docs/adr/index.md` (or list `docs/adr/`) and select, before reading any ADR whole, the ones with `status: accepted` whose `scope` is `repo-wide` or names the layer the changed section is about, or whose `requirements` or `features` list an id that section carries. Read what each selected ADR decided against the changed text.
+
 The ceiling: a reworded sentence that says the same thing is not a finding. Neither is a decision that changed with a source behind it and has no ADR: most decisions sit below the ADR bar, and the document holds them. Neither is a `## JSON contract` section that left the PRD and stands, with the same content, in `prd.contract.json` beside it: it was moved, not removed.

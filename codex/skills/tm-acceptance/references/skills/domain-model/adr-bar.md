@@ -26,3 +26,12 @@ Choosing or replacing one passes the four tests by nature: an infrastructure ser
 
 ## A change to a recorded decision
 An accepted ADR is amended or superseded when a change contradicts what it decided, so its text would now be false. A change that adds detail under an ADR, or that the ADR already covers, leaves the ADR as it is.
+
+## The order
+One decision can match two of the sections above. Apply them in this order; the first that matches decides:
+
+1. A change that contradicts an accepted ADR is kept, as that ADR's amendment.
+2. A temporary choice stays below the bar, a base technology included: the database of a spike is not memory.
+3. A base technology chosen or replaced clears it.
+4. Anything else on the below-the-bar list stays below.
+5. Any other decision clears it by passing all four tests, and stays below when it fails one.

@@ -20,7 +20,7 @@ Your context is isolated; you cannot see any conversation. Read:
 - **Optional (brownfield):** the codebase and git history.
 
 ## The bar (apply to every candidate decision)
-Read `<TM_ROOT>/skills/domain-model/adr-bar.md` and judge each candidate by it, in this order: a change that contradicts an accepted ADR is kept, as the amendment the bar's last section asks for; a base technology chosen or replaced clears it; a decision on its below-the-bar list is discarded; any other passes all four tests or is discarded. Keep, for each survivor, what cleared it (the base-technology category, or how it meets each test), and for each discard the test it failed.
+Read `<TM_ROOT>/skills/domain-model/adr-bar.md` and judge each candidate by it, in the order it gives. Keep, for each survivor, what cleared it, and for each discard what put it below.
 
 ## Brownfield: mining the git history
 When analyzing existing code, the decision usually lives in the commit that introduced it: the code shows *what*, the history shows *when and why*. Work from the signals, not from reading every commit:
