@@ -17,7 +17,7 @@ Read the plan, and everything it is accountable to:
 - **the ticket** it points to: the acceptance criteria and exclusions;
 - **the node map** at the `design:` path: the modules, interfaces and seams the plan is supposed to encode;
 - **the FDD** the ticket names: the declared test seams and the public contracts;
-- **the ADRs, the boundary contract and the guidelines** binding in the area;
+- **the ADRs, the boundary contract and the stack guides' rules** binding in the area. A guide's router sends you to a rules file by path or by what the code does (returns a failure, keeps state, adds a route): match each SI's actions and each interface the node map declares against its rows, and read every rules file a row names. The router itself binds nothing;
 - **the request trace** (`.scratch/<feature-slug>/request-trace.md`), when it exists: every part this ticket covers is owned by an SI through its AC, and every SI traces back to a part or a criterion; a gap either way is `CV` or `IV`, and a source whose hash moved is `IC`;
 - **the repository**: the scripts and the CI the Deliverables name, the installed source of every framework or library a test relies on, and the existing tests the plan cites as proof. This stage judges the plan against the code, not only against the documents above it.
 
@@ -42,6 +42,10 @@ Read the plan, and everything it is accountable to:
 | `PM-N` | Pre-mortem | A concrete failure scenario inside the ticket's scope that no SI handles, found by assuming the plan shipped exactly as written and failed (see below) |
 | `AS-N` | Unmarked assumption | A decision in one of the `asking` skill's assumption classes (§6: a threshold, a failure behavior, a visibility rule) that the ticket, node map and FDD do not give, written into an SI with no `> Assumed:` marker, and that would change what the SI builds if it were different |
 
+**`IC` against a rule holds even when the node map prescribes the departure.** A map that copies a sibling, or names a construct a rule forbids, has made no decision: the departure is cleared only by a `> Decided:` under the map's Open decisions that cites the rule's file and line. An SI that edits the ticket or the criteria file is `IC` too: the owner amends the ticket, and `/tm-acceptance` marks the criteria.
+
+**Every state the plan keeps is traced.** For each value an SI stores, compares or recomputes later, name the function that writes it and the one that reads it, with the signature the node map declares. A declared signature that cannot carry the value (a query that returns only the visible items cannot also hand back the state that remembers them) is `IC` between the SI and the map.
+
 **`RC` reads the requirement for what it implies, not what it says.** A ticket that asks for a slug derived from the title implies two titles that make the same slug; one that adds a column under a UNIQUE implies the rows that already break it; one that decrements a balance implies two requests at once. A consequence an SI handles, by its actions or its tests, is not a finding: name the SI and drop it. A consequence outside what the ticket implies is scope.
 
 **`VB` is checked against the dependency graph.** For each AC, ask what must already exist to observe it (a logged-in user, a record, a screen) and whether this ticket or a ticket in its `Blocked by` produces it. If neither does, the AC passes every test in this plan and still cannot be accepted.
@@ -49,6 +53,7 @@ Read the plan, and everything it is accountable to:
 **Proof comes from the repository** (with `GR`):
 - every framework or library behavior a test depends on is grounded in the installed source or the version's docs, or in a recorded grep; a behavior taken from memory is `GR`;
 - every fact about the repo's data a test depends on (a seed, a fixture, a row that exists) is grounded the same way;
+- a file, script or symbol the plan cites as existing is `GR` when the repository does not have it;
 - an existing test cited as covering a criterion counts only when the plan shows it failing without the change; otherwise it is `UT`;
 - a "checked and clear" note that describes a mechanism able to defeat its own assertion (a mock that returns what the test expects, a retry that hides the failure) is `UT`;
 - a resolution that prescribes a mock is checked against the project's mock rule (the testing guide, `docs/guidelines.md`) before it is suggested;
@@ -99,6 +104,11 @@ fired: {<prefix>: <count>, ...}   # every id ever raised, open and resolved, by 
 - **Why it blocks:** <one or two sentences>
 - **Suggested resolution:** <the smallest change that would clear it>
 
+## Sources checked
+| Source | Binds | Rule applied at |
+|---|---|---|
+| <the ticket's Exclusions · an ADR · a guide and its rules file, with the router row that sent you there> | <the SIs or interfaces it binds> | <file:line of the rule applied> |
+
 ## Resolved
 <issues cleared on a re-run, moved here with their ID>
 
@@ -106,7 +116,7 @@ fired: {<prefix>: <count>, ...}   # every id ever raised, open and resolved, by 
 <what SZ or DS would have raised against an owner-decided slicing; information, not issues>
 ```
 
-`status: clean` only when every finding is resolved: no open issues. Otherwise `status: dirty`.
+`status: clean` only when every finding is resolved **and** `## Sources checked` names, for every router row an SI's actions match, the rules file and the line applied; the router is never a row. Otherwise `status: dirty`.
 
 **The verdict is for one version of the plan.** Compute `plan_sha256` (`shasum -a 256 plan.md`, or `sha256sum`) right before writing this file. An edit to the plan afterwards, by hand or by `/tm-plan`, changes the hash, and `/tm-implement` and `/tm-flow` read a mismatch as no validation at all.
 

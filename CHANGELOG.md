@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.7.3
+
+One fix, from a retro of the software factory's run of `my-rpg-app` mesa-ao-vivo/04 and the reviews
+of biggerpockets (2026-12-18). Five plans on 0.7.0 to 0.7.2, in two projects, prescribed what a stack
+guide's rule forbids and were validated `clean`: a `Symbol` sentinel where
+`typescript-guide/rules/errors-as-values.md` asks for a tagged variant, screen text in the store
+`react-guide/rules/state.md` gives a failure category, `permit!` copied from a sibling controller
+against `rails-guide/rules/config-security.md` (a high security finding), a comment of ticket ids,
+and `null` for "nothing". The review found each one; in the factory each stopped the run for the
+owner. A guide's routing table sends you to a rules file by what the code does ("Returning a
+failure"), not only by its path, and the design and the plan matched paths, so the ten design, plan
+and validation sessions of mesa-ao-vivo/04 read the router and never the rule.
+
+- **The design and the plan match what each node or SI does against the routing table**, and read
+  each rules file a row names (`ticket-design`, `ticket-plan`).
+- **A departure is a decision.** A node that departs from a guide rule, an ADR or the ticket's
+  Exclusions records a `> Decided:` citing the rule's file and line, or asks the owner. Copying a
+  sibling that departs is a departure too (`ticket-design`).
+- **The validator applies the rules, and cites them.** `plan-validate` reads the rules files, raises
+  `IC` against a rule even when the node map prescribes the departure, and writes
+  `## Sources checked` (source, what it binds, the rule applied at file and line). `clean` needs the
+  table; the router is never a row of it.
+- **Every state the plan keeps is traced.** For each value an SI stores, compares or recomputes, the
+  validator names who writes it and who reads it, with the map's signature; a signature that cannot
+  carry the value is `IC`. In mesa-ao-vivo/04 a query returned only the visible items while the plan
+  kept the last prediction, and the implement had to ask the owner four minutes in.
+- **Two checks from the same run:** a file the plan cites as existing and the repository lacks is
+  `GR` (a `scripts/init-env.ts` that was never there), and an SI that edits the ticket or the
+  criteria file is `IC` (acceptance marks the criteria, `absorb.md`).
+- `scripts/rules-read.test.mjs` fails when a reader matches paths only, when the validation file has
+  no `## Sources checked`, or when `clean` does not need it. The three bugs are pinned in the same
+  file, skipped, for the owner to read and delete.
+
 ## 0.7.2
 
 One fix, from a retro of three days of the flow in use on two projects (2026-11-26 to 28). The owner
