@@ -49,8 +49,8 @@ test('the serialization of the PRD lives beside the document, not inside it', ()
   )
 })
 
-// A PRD from before 0.7.1 still has the section, in a project's repository.
-test('every stage that meets an old PRD names the section it carried by its heading', () => {
+// A PRD from before 0.7.1 still has the section, in a project's repository: these four look for it there.
+test('the stages that meet an old PRD name the section it carried by its heading', () => {
   const meetAnOldPrd = ['agents/prd-writer.md', 'skills/doc-validate/living.md', 'skills/doc-validate/SKILL.md', 'commands/tm-docs-migrate.md']
 
   assert.deepEqual(meetAnOldPrd.filter((path) => !read(path).includes('`## JSON contract`')), [])
@@ -76,7 +76,7 @@ test('the source the checker opened is kept in the acceptance record, where the 
   assert.deepEqual(
     {
       returned: read('agents/acceptance-checker.md').includes('**Source read:**'),
-      counted: /^source_read: <count/m.test(stage),
+      counted: /^source_read: /m.test(stage),
       section: /^## Source read$/m.test(stage),
       measured: MEASURED_FIELDS.acceptance.includes('source_read'),
     },
@@ -84,15 +84,12 @@ test('the source the checker opened is kept in the acceptance record, where the 
   )
 })
 
-// What scripts/build-codex.mjs writes for Codex, which has other names for the same things.
-test('in the Codex package a fresh conversation is /new', () => {
-  const asking = read('codex/skills/asking/SKILL.md')
+// What scripts/build-codex.mjs does with the Claude Code command: Codex starts a conversation with /new.
+test('in the Codex package a fresh conversation is /new, in every document', () => {
+  const packaged = markdownFiles('codex')
 
-  assert.deepEqual({ fresh: /`\/new`, then/.test(asking), claudeCommand: /`\/clear`/.test(asking) }, { fresh: true, claudeCommand: false })
-})
-
-test('in the Codex package the implement entry names the tools a wait is made with', () => {
-  const implement = read('codex/skills/tm-implement/SKILL.md')
-
-  assert.deepEqual(['`yield_time_ms`', '`wait_agent`', '`send_message`'].filter((tool) => !implement.includes(tool)), [])
+  assert.deepEqual(
+    { claudeCommand: packaged.filter((path) => read(path).includes('`/clear`')), fresh: read('codex/skills/asking/SKILL.md').includes('`/new`') },
+    { claudeCommand: [], fresh: true },
+  )
 })

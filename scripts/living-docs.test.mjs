@@ -49,6 +49,12 @@ test('the FDD has the Rules section the delivered criteria are absorbed into', (
   )
 })
 
+test('what belongs to one effort has its own templates', () => {
+  const templates = readdirSync(join(root, 'templates'))
+
+  assert.deepEqual(['scope.md', 'criteria.md', 'feature-readme.md'].filter((name) => !templates.includes(name)), [])
+})
+
 // Criteria now live per effort, so a stage that still reads them from the FDD finds a section that
 // is no longer there.
 test('no stage reads acceptance criteria from the FDD', () => {

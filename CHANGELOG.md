@@ -57,7 +57,9 @@ sentence, and a document that grew is refused.
   pin on that stage; the two ends of every pointer are rules now, four of them new in
   `scripts/references.test.mjs`: every agent is named by another document, every file of a skill
   is cited by another document, every script is cited by a document or named by another script,
-  and every command is listed in the README.
+  and every command is listed in the README. The command line of an outside program (`claude`,
+  `gh`) is a contract only when the repository holds its other end, and a ban on a wording is a
+  rule only when it runs over every folder.
 
   The behaviors below lost the test that repeated their wording. Each is described in the entry of
   the wave it shipped in; nothing reads their text but the model, so the retro is what notices one
@@ -200,15 +202,19 @@ sentence, and a document that grew is refused.
     the harness loaded, never by opening a file to find one (the 22 producers); the dependency
     auditor reads the declaration files of agent extensions only through the script and reports env
     names, never values; a live test of a skill runs outside the plugin's source, with no fixture
-    that names the answer.
+    that names the answer, with `--setting-sources project,local` and `--strict-mcp-config`; the
+    Codex entry of `/tm-implement` names the tools a wait is made with (`yield_time_ms`,
+    `wait_agent`, `send_message`); the session analysis names the steering files by the paths each
+    harness loads them from (`.claude/CLAUDE.md`, `CLAUDE.local.md`, `~/.claude/CLAUDE.md`,
+    `~/.codex/AGENTS.md`).
 
   Where every document of a kind already complied, a pin on a typed list of files became a rule over
   the folder: no document tags a finding with the old two levels, no living-document template
   carries a milestone tag, no document tells its reader to read a living document whole, and no
-  document sends the owner to the next command without `/clear` before it. Of 311 tests of text
-  (the estimate was about 209), 93 are deleted, 19 are held by a rule over a folder, 2 became a
-  contract, 76 keep only their contract and 121 stay as they were; `scripts/content-rules.test.mjs`
-  had nothing left and is gone. `npm test` runs 536 tests, down from 649.
+  document sends the owner to the next command without `/clear` before it. Of 309 tests of text
+  (the estimate was about 209), 97 are deleted, 17 are held by a rule over a folder, 2 became a
+  contract, 73 keep only their contract and 120 stay as they were; `scripts/content-rules.test.mjs`
+  had nothing left and is gone. `npm test` runs 535 tests, down from 649.
 
 ## 0.7.3
 

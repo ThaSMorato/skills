@@ -12,6 +12,8 @@ import { KNOWLEDGE_SKILLS } from './skill-kinds.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
+const promptFiles = () =>
+  ['skills', 'commands', 'agents'].flatMap((folder) => readdirSync(join(root, folder), { recursive: true }).filter((path) => path.endsWith('.md')).map((path) => join(folder, path)))
 
 test('the writing standard for agent documents is an open reference skill the plugin ships', () => {
   assert.deepEqual(
@@ -22,16 +24,14 @@ test('the writing standard for agent documents is an open reference skill the pl
 
 test('the skill has the section and the two tests other documents cite by name', () => {
   const skill = read('skills/writing-for-agents/SKILL.md')
-  const citeTheSection = ['agents/guideline-generator.md', 'skills/generate-stack-guide/SKILL.md', 'skills/generate-test-guide/SKILL.md', 'commands/tm-session-analyze.md']
-  const sessionAnalysis = read('commands/tm-session-analyze.md')
+  const citedOutsideTheSkill = (name) => promptFiles().some((path) => !path.startsWith('skills/writing-for-agents/') && read(path).includes(name))
 
   assert.deepEqual(
     {
-      section: /^## The tests for a sentence$/m.test(skill),
-      sectionCited: citeTheSection.filter((path) => !read(path).includes('tests for a sentence')),
-      tests: ['No-op', 'Wrong home'].filter((name) => !skill.includes(`| **${name}** |`) || !sessionAnalysis.includes(name)),
+      section: /^## The tests for a sentence$/m.test(skill) && citedOutsideTheSkill('tests for a sentence'),
+      tests: ['No-op', 'Wrong home'].filter((name) => !skill.includes(`| **${name}** |`) || !citedOutsideTheSkill(name)),
     },
-    { section: true, sectionCited: [], tests: [] },
+    { section: true, tests: [] },
   )
 })
 
@@ -39,13 +39,6 @@ test('the category a steering-file finding goes under is the same in the lens, t
   const category = '**Steering files**'
 
   assert.deepEqual(['skills/retro/environment.md', 'commands/tm-session-analyze.md', 'templates/meta-retro.md'].filter((path) => !read(path).includes(category)), [])
-})
-
-// Each harness loads its instruction files from fixed places; the analysis reads the same ones.
-test('the session analysis names the steering files by the paths the harnesses load them from', () => {
-  const sessionAnalysis = read('commands/tm-session-analyze.md')
-
-  assert.deepEqual(['`.claude/CLAUDE.md`', '`CLAUDE.local.md`', '`~/.claude/CLAUDE.md`', '`~/.codex/AGENTS.md`'].filter((path) => !sessionAnalysis.includes(path)), [])
 })
 
 // scripts/session-extract.mjs ends a tool call it summarizes with ` [failed, <n> chars]`.
@@ -58,9 +51,6 @@ test('the mark the extract puts on a failed call is the one the analyst is shown
 
 // The anatomy's checklist asked the author to look for these by eye. A pattern a test can see is a
 // check, not a rule in prose: the skill's own wrong-home test.
-const promptFiles = () =>
-  ['skills', 'commands', 'agents'].flatMap((folder) => readdirSync(join(root, folder), { recursive: true }).filter((path) => path.endsWith('.md')).map((path) => join(folder, path)))
-
 function looseEnds(text) {
   const found = []
   let fenced = false

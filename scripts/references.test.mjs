@@ -20,10 +20,11 @@ function markdownFiles(dir) {
 }
 
 const sources = ['skills', 'agents', 'commands', 'templates', 'docs'].flatMap(markdownFiles)
+const textOf = (path) => readFileSync(join(root, path), 'utf8')
 
 test('every ${CLAUDE_PLUGIN_ROOT} path a stage cites exists', () => {
   const missing = sources.flatMap((path) =>
-    [...readFileSync(join(root, path), 'utf8').matchAll(PLUGIN_PATH)]
+    [...textOf(path).matchAll(PLUGIN_PATH)]
       .map(([, cited]) => cited.replace(/[.,;:)]+$/, ''))
       .filter((cited) => !existsSync(join(root, cited)))
       .map((cited) => `${path}: ${cited}`),
@@ -33,7 +34,7 @@ test('every ${CLAUDE_PLUGIN_ROOT} path a stage cites exists', () => {
 })
 
 test('every template is listed in templates/README.md', () => {
-  const index = readFileSync(join(root, 'templates', 'README.md'), 'utf8')
+  const index = textOf('templates/README.md')
   const unlisted = readdirSync(join(root, 'templates'))
     .filter((file) => file.endsWith('.md') && file !== 'README.md')
     .filter((file) => !index.includes(`\`${file}\``))
@@ -41,28 +42,36 @@ test('every template is listed in templates/README.md', () => {
   assert.deepEqual(unlisted, [])
 })
 
-const textOf = (path) => readFileSync(join(root, path), 'utf8')
 const documents = [...['skills', 'agents', 'commands', 'templates', 'docs', 'adapters'].flatMap(markdownFiles), 'README.md', 'AGENTS.md']
-const namedOutside = (path, names) => documents.filter((other) => other !== path).some((other) => names.some((name) => textOf(other).includes(name)))
+const textOfDocument = new Map(documents.map((path) => [path, textOf(path)]))
+const documentsNaming = (name) => documents.filter((path) => textOfDocument.get(path).includes(name))
 
 test('every agent is named by another document', () => {
   const agents = readdirSync(join(root, 'agents')).map((file) => join('agents', file))
+  const nameOf = (path) => path.slice('agents/'.length, -'.md'.length)
 
-  assert.deepEqual(agents.filter((path) => !namedOutside(path, [`\`${path.slice('agents/'.length, -'.md'.length)}\``])), [])
+  assert.deepEqual(agents.filter((path) => documentsNaming(`\`${nameOf(path)}\``).every((other) => other === path)), [])
 })
 
+// A file is cited by its name from inside its own skill (`rules/naming.md`), and by its path from outside.
 test('every file of a skill is cited by another document', () => {
-  const skillFiles = markdownFiles('skills').filter((path) => !path.endsWith('/SKILL.md'))
-  const ownFolder = (path) => path.split('/').slice(2).join('/')
+  const insideASkill = (path) => path.split('/').length > 2
+  const skillFiles = markdownFiles('skills').filter((path) => insideASkill(path) && !path.endsWith('/SKILL.md'))
+  const skillFolderOf = (path) => path.split('/').slice(0, 2).join('/') + '/'
+  const isCited = (path) => {
+    const insideItsSkill = path.slice(skillFolderOf(path).length)
+    const bySibling = documentsNaming(insideItsSkill).some((other) => other !== path && other.startsWith(skillFolderOf(path)))
+    return bySibling || documentsNaming(path).some((other) => other !== path)
+  }
 
-  assert.deepEqual(skillFiles.filter((path) => !namedOutside(path, [ownFolder(path)])), [])
+  assert.deepEqual(skillFiles.filter((path) => !isCited(path)), [])
 })
 
 test('every script is cited by a document or named by another script', () => {
   const scripts = readdirSync(join(root, 'scripts')).filter((file) => file.endsWith('.mjs') && !file.endsWith('.test.mjs'))
   const namedByScript = (script) => scripts.filter((other) => other !== script).some((other) => new RegExp(`['/]${script.replace('.', '\\.')}'`).test(textOf(join('scripts', other))))
 
-  assert.deepEqual(scripts.filter((script) => !namedOutside('', [`scripts/${script}`]) && !namedByScript(script)), [])
+  assert.deepEqual(scripts.filter((script) => documentsNaming(`scripts/${script}`).length === 0 && !namedByScript(script)), [])
 })
 
 test('every command is listed in the README', () => {

@@ -17,7 +17,7 @@ describe('the second opinion', () => {
 
   // scripts/second-opinion.mjs parses --diff and --guidelines.
   test('the review calls the script that decides with the flags it parses', () => {
-    assert.match(review, /node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/second-opinion\.mjs" --diff <the diff file> --guidelines docs\/guidelines\.md/)
+    assert.match(review, /scripts\/second-opinion\.mjs" --diff \S.* --guidelines \S/)
   })
 
   // scripts/flow-state.mjs looks for the file by this name; scripts/retro-measure.mjs sums `not_in_first`.

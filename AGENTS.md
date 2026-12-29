@@ -14,7 +14,7 @@ A stage document that grew fails `npm test`. A change that enlarges a document l
 
 ## Testing a stage's text
 
-A test that reads a stage's text is a contract pin (the text has a reader: a script, a template, another stage) or a writing rule (it holds for every document of a kind). A phrase pin, which repeats wording only the model reads, is never written: `docs/anatomy/test-anatomy.md`.
+A test that reads a stage's text is a contract pin or a writing rule, never a phrase pin. `docs/anatomy/test-anatomy.md` tells the three apart: read it before writing or deleting one.
 
 ## The changelog and the version
 

@@ -129,16 +129,7 @@ describe('summarizeEvalRuns', () => {
   })
 })
 
-// The anatomy gives the author two command lines: this repository's eval script, and the `claude` CLI.
-describe('the skill anatomy names the commands a skill is tested with', () => {
-  const anatomy = readFileSync(join(root, 'docs', 'anatomy', 'skill-anatomy.md'), 'utf8')
-
-  // scripts/skill-evals.mjs takes `plan`.
-  test('the eval suite is run with the subcommand the script parses', () => {
-    assert.match(anatomy, /`node scripts\/skill-evals\.mjs plan`/)
-  })
-
-  test('a live test is run with the flags that drop the harness context', () => {
-    assert.deepEqual(['--setting-sources project,local', '--strict-mcp-config'].filter((flag) => !anatomy.includes(`\`${flag}\``)), [])
-  })
+// scripts/skill-evals.mjs takes `plan`.
+test('the skill anatomy runs the eval suite with the subcommand the script parses', () => {
+  assert.match(readFileSync(join(root, 'docs', 'anatomy', 'skill-anatomy.md'), 'utf8'), /`node scripts\/skill-evals\.mjs plan`/)
 })

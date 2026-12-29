@@ -67,6 +67,7 @@ export function checkCeiling({ packageDir, exceptions }) {
   return documents.flatMap((document) => {
     const measured = { bytes: sizes[document], recorded: exceptions[document] }
     const found = PROBLEMS.find(({ applies }) => applies(measured))
+    // A listed document the package no longer holds is read as nothing: 0 bytes.
     return found ? [{ document, bytes: measured.bytes ?? 0, problem: found.problem, message: `${document}: ${found.advice(measured)}` }] : []
   })
 }

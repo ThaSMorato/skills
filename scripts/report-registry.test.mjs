@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 
 import { DEFAULT_REGISTRY, recordReport, listReports } from './report-registry.mjs'
 
@@ -106,6 +106,8 @@ describe('report registry', () => {
 })
 
 // A harness's own folder (`~/.claude`, `~/.codex`) is read by one harness; the reports come from both.
-test('with no registry given, it is one file in the home folder, in no harness\'s folder', () => {
-  assert.equal(DEFAULT_REGISTRY, join(homedir(), '.thasmorato-skills', 'reports.json'))
+test('with no registry given, it is a file in the home folder, in no harness\'s folder', () => {
+  const isUnder = (folder) => !relative(join(homedir(), folder), DEFAULT_REGISTRY).startsWith('..')
+
+  assert.deepEqual({ home: isUnder(''), claude: isUnder('.claude'), codex: isUnder('.codex') }, { home: true, claude: false, codex: false })
 })

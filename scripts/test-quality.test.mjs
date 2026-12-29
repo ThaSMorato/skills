@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -12,23 +12,25 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
 const FUNDAMENTALS = 'skills/testing/fundamentals.md'
+const stageDocuments = ['skills', 'commands', 'agents'].flatMap((folder) => readdirSync(join(root, folder), { recursive: true }).filter((path) => path.endsWith('.md')).map((path) => join(folder, path)))
+const citedOutsideTheSkill = (title) => stageDocuments.some((path) => !path.startsWith('skills/testing/') && read(path).includes(title))
 
 test('progress.md has a line for the mutation that showed each new case red', () => {
   assert.match(read('skills/implement/SKILL.md'), /^- \*\*Mutation:\*\* /m)
 })
 
-// Cited as *Mutation testing* by skills/test-audit/SKILL.md and agents/review-tests.md.
-test('the testing standard has the section on mutation testing two stages cite by its title', () => {
+// The test audit and the tests lens send their reader to the section by its title.
+test('the testing standard has the section on mutation testing other stages cite by its title', () => {
   assert.deepEqual(
-    { section: /^## Mutation testing$/m.test(read(FUNDAMENTALS)), cited: ['skills/test-audit/SKILL.md', 'agents/review-tests.md'].filter((path) => !read(path).includes('*Mutation testing*')) },
-    { section: true, cited: [] },
+    { section: /^## Mutation testing$/m.test(read(FUNDAMENTALS)), cited: citedOutsideTheSkill('*Mutation testing*') },
+    { section: true, cited: true },
   )
 })
 
-// Cited as *Worth a test, and not* by skills/test-audit/SKILL.md.
+// The test audit sends its reader to the section by its title.
 test('the testing standard has the section on what is worth a test the audit cites by its title', () => {
   assert.deepEqual(
-    { section: /^## Worth a test, and not$/m.test(read(FUNDAMENTALS)), cited: read('skills/test-audit/SKILL.md').includes('*Worth a test, and not*') },
+    { section: /^## Worth a test, and not$/m.test(read(FUNDAMENTALS)), cited: citedOutsideTheSkill('*Worth a test, and not*') },
     { section: true, cited: true },
   )
 })
