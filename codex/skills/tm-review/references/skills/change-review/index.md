@@ -20,6 +20,8 @@ Write `git diff <fixed-point>...HEAD` (three-dot, vs the merge-base) to a scratc
 Beside it, write the list of changed files (`git diff --name-only <fixed-point>...HEAD`; in worktree mode, the manifest) and resolve the standard once: read the routing table of `docs/guidelines.md` and keep the stack guides whose file patterns match a changed file. Every lens receives the file list; `review-standards` receives the guides by path, and reads the router's Non-negotiables itself, which no guide carries. A lens that resolves them itself reads the router and every guide again on each review.
 
 ## 3. Fan out
+**Before dispatching, read `references/skills/change-review/dispatch.md`**: which lenses this diff leaves out, and what every lens is told.
+
 Call the `spawn_agent` tool once per lens below, all **at once** (at most 6 running together; wait for every one) so they run in parallel. Each is narrow on purpose: a narrow lens can be held to *"every rule, against every changed hunk"*, which is a bar no agent doing five jobs can meet. Give each one the diff path, the list of changed files, the fixed point, and the artifacts its own definition names.
 
 | Agent | Lens |
@@ -37,8 +39,6 @@ Call the `spawn_agent` tool once per lens below, all **at once** (at most 6 runn
 **Pass the findings earlier tickets left open.** From the feature's earlier reviews (`.scratch/<feature-slug>/reviews/*.md`), the findings the verifier confirmed and not fixed (deferred, or left for later) that sit in files this diff touches go to the lens that raised them, as leads: whether this diff fixed, kept or worsened each one. A finding confirmed and not fixed that nobody passes on is rediscovered as new, or never again.
 
 If `$thasmorato-skills:tm-trim` ran, `.scratch/<feature-slug>/trim/<NN>-<slug>.md` has an **Unrequested behavior** section: hand it to `review-spec` as leads (behavior in the diff that no AC asked for, which trimming could not cut because cutting it changes behavior). Leads, not findings: the lens confirms each against the plan and the ticket like anything else.
-
-**Before dispatching, read `references/skills/change-review/dispatch.md`**: which lenses this diff leaves out, and what every lens is told.
 
 ## 4. Synthesize: this step is not optional
 Narrow agents trade precision for recall, and the two costs land here:
