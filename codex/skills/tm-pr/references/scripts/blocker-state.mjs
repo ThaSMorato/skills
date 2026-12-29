@@ -21,6 +21,10 @@ const TITLE = /^# \d{2}: (.+)$/m
 // The owner writes where it landed after the word: `done (PR on #123)`.
 const MARKED_DONE = /^done(?![\w-])/
 
+export function readTicketStatus(ticketText) {
+  return ticketText.match(STATUS_LINE)?.[1]
+}
+
 export function parseBlockers(ticketText) {
   const section = ticketText.match(BLOCKED_BY)?.[1] ?? ''
   const lines = section.split('\n').filter((line) => !line.startsWith('>'))
@@ -102,7 +106,7 @@ function readBlocker({ number, issuesDir, pullRequests }) {
   return {
     ticket: slug,
     title: text.match(TITLE)?.[1] ?? null,
-    ...classifyBlocker({ ticketStatus: text.match(STATUS_LINE)?.[1], progressStatus, pr }),
+    ...classifyBlocker({ ticketStatus: readTicketStatus(text), progressStatus, pr }),
     progress: progressStatus ?? null,
     pr,
   }

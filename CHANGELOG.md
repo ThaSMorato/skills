@@ -2,6 +2,22 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 12: the radius of a change
+
+- **`/tm-change "<the new decision>"`** is the door for a change of something the documents already
+  decide (`skills/change/`). It records the change once, finds every place the old decision is
+  written, and shows the radius and the route before anything is rewritten: the owner goes on,
+  narrows it or gives it up knowing the cost. One such change had cost 37 stage commands and 29
+  validations, each stage reopened in order.
+- **`node scripts/change-radius.mjs --term "<words or id>"`** prints the sections that name the
+  decision in the living documents, the accepted ADRs and the glossaries, the open tickets, node
+  maps and plans that cite it, the finished tickets that shipped it, and the route: the stages that
+  own those places, with their arguments, in the order the documents derive from each other.
+  A section is the same part the validators' delta records (`documentParts`, from
+  `validated-state.mjs`).
+- `/tm-flow` sends a change of a written decision to that door, where it used to pick a gear.
+- This wave writes no document: the amendment is wave 13.
+
 ### Wave 11: the accepted ADRs are reviewed
 
 - **`/tm-adr-identify --review`** reads every accepted ADR against two rules
