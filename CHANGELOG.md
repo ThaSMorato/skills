@@ -31,6 +31,12 @@
   command; `/tm-pr` the review that must exist before the body and the question before opening
   the pull request.
 
+- **The artifact header cannot drift.** The four lines every artifact opens with (`plugin_version`,
+  `model`, `harness`, `instructions`), with how to fill each one, are written in 22 documents. They
+  stay there: a pointer would cost a read at every stage run. A rule in
+  `scripts/plugin-version.test.mjs` fails when one copy differs from the others or changes the
+  order, and the skill anatomy's checklist names the header.
+
 ### Wave 00: the repository's own tooling
 
 No stage changes what it does in this wave. Every wave after it edits the text of a stage, and this

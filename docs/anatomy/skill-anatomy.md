@@ -67,6 +67,7 @@ A skill test passes for the wrong reason when something other than the skill tol
 - [ ] Invocation chosen on purpose: model-invoked only when the agent or another skill must reach it.
 - [ ] One capability; reuses primitives instead of duplicating.
 - [ ] Listed in `plugin.json`, and in `KNOWLEDGE_SKILLS` when it is a reference skill.
+- [ ] An artifact the skill writes opens with the artifact header, copied as it is from another stage: `kind`, then the four lines `plugin_version`, `model`, `harness`, `instructions`. `scripts/plugin-version.test.mjs` keeps the four the same in every document.
 - [ ] An open skill has a `-fires` and a `-near-miss` case under `evals/`, and a live test ran without the harness context or a file holding the answer.
 - [ ] The edit's fan-out is done in the same commit (the `codex/` rebuild, `npm test`, the changelog line): `AGENTS.md`, *Editing the text of a stage*.
 
