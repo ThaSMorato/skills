@@ -2,6 +2,25 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 02: an answer the owner gives every time is read, not asked
+
+- **`docs/standing-answers.md`, one file per repo.** A decision the owner takes the same way on every
+  run (a gate always answered alike, an instruction typed as an argument every time, a preflight stop
+  with one way out) is recorded once, in the format of `templates/standing-answers.md`. A stage reads
+  the file before it opens a gate, applies the entry that answers it and says it did; the rule is
+  `skills/asking/standing-answers.md` (§8), and `/tm-implement` and `/tm-plan`, which do not load
+  `asking`, point at it. A fact about the project stays out, and so does removing a pinned test.
+  The stage records an entry only on the owner's yes, offered as one line of its closing report.
+- **Six gates have a name**, so an entry and its gate meet without guessing: `review: cut`,
+  `review: close`, `pr: open`, `pr: after-open`, `implement: dirty-tree`, `implement: pause`. A test
+  holds the list of the template and the names the stages use to each other.
+- **`/tm-review` no longer asks what the disk says.** With no fixed point it takes the `fixed_point` of
+  the ticket's review file, or the base `blocker-state.mjs` prints; when the ticket's `manifest.txt`
+  exists and its files are uncommitted, it reviews the working tree without `--worktree`.
+- **`/tm-pr` takes the fixed point from the review file**, and after the pull request opens does what
+  a `pr: after-open` answer lists (the tracker's fields, the reviewer, following CI). The `pr` skill
+  no longer says CI stays with the owner or that no tracker field is ever set.
+
 ### Wave 01: the documents read at every entry carry only what that entry uses
 
 - **`/tm-implement` reads what the entry it is in needs.** The skill was 20,572 bytes, read again

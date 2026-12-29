@@ -12,7 +12,7 @@ Execute a plan **SI by SI**. The plan is the contract; this skill follows the te
 ## Input
 `/tm-implement <slug> [continuous]` → resolve `.scratch/<feature-slug>/plans/<NN>-<slug>/plan.md`. If missing, abort: *"No plan at <path>. Run /tm-plan then /tm-plan-validate first."*
 
-`continuous` (only when the user asks for it upfront: "run all", "autopilot", "don't pause") skips the pause of step 6.
+`continuous` (only when the user asks for it upfront: "run all", "autopilot", "don't pause") skips the pause of step 6, and so does a standing answer for gate `implement: pause`.
 
 ## Every entry: before touching code
 Read `${CLAUDE_PLUGIN_ROOT}/skills/implement/preflight.md` and run its checks, on a resumed run too. Then look for the sibling `progress.md`:

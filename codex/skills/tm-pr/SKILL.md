@@ -19,7 +19,7 @@ description: "Write a ticket's pull request body from what the work left on disk
 > is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
-**Argument** (the text after the skill name): <ticket slug> <fixed point, the one $thasmorato-skills:tm-review used>
+**Argument** (the text after the skill name): <ticket slug> [<fixed point; default: the one in the review file>]
 
 
 Read `references/skills/pr/index.md` and follow it for: the text after the skill name
@@ -28,4 +28,4 @@ Read `references/skills/pr/index.md` and follow it for: the text after the skill
 
 Preflight: the ticket's `progress.md` has `status: completed`, and a review file exists for it. A PR body written before the review cannot say what the review found; point at `$thasmorato-skills:tm-review` and stop. If `$thasmorato-skills:tm-tidy` has not run, say so and go on: it is optional. Then the skill's own Preflight.
 
-Postflight: the path to `prs/<NN>-<slug>.md`, the door and the blast radius in one line, anything listed as not verified, and the skill's Postflight. Then ask whether to open the pull request, as a structured choice; open it only on a yes.
+Postflight: the path to `prs/<NN>-<slug>.md`, the door and the blast radius in one line, anything listed as not verified, and the skill's Postflight. Then ask whether to open the pull request, as a structured choice (gate `pr: open`); open it only on a yes. Once it is open, a standing answer for gate `pr: after-open` lists what the owner wants done next (the tracker's fields, the reviewer, following CI): do each one and report it.

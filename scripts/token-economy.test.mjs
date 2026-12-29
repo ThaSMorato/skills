@@ -59,7 +59,7 @@ test('the stages that meet an old PRD name the section it carried by its heading
 test('every citation of an asking section lands in the file that holds it', () => {
   const core = read('skills/asking/SKILL.md')
   const holds = (file, number) => new RegExp(`^## ${number}\\. `, 'm').test(read(`skills/asking/${file}`))
-  const homeOf = (number) => (holds('SKILL.md', number) ? 'SKILL.md' : core.match(new RegExp(`\\[\`([a-z]+\\.md)\`\\][^\\n]*§${number}\\b`))?.[1])
+  const homeOf = (number) => (holds('SKILL.md', number) ? 'SKILL.md' : core.match(new RegExp(`\\[\`([a-z-]+\\.md)\`\\][^\\n]*§${number}\\b`))?.[1])
   const sources = ['skills', 'commands', 'agents', 'templates', 'docs/anatomy'].flatMap(markdownFiles)
   const cited = new Set(sources.flatMap((path) => [...read(path).matchAll(/`asking`[^\n§]{0,60}((?:§\d(?:[^\n§]{0,12})?)+)/g)].flatMap(([, list]) => [...list.matchAll(/§(\d)/g)].map(([, number]) => number))))
 

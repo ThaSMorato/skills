@@ -5,12 +5,12 @@ disable-model-invocation: true
 user-invocable: false
 ---
 
-Review the diff between `HEAD` and the fixed point `$thasmorato-skills:tm-review` was given.
+`$thasmorato-skills:tm-review [<ticket slug>] [<fixed point>]` reviews the diff between `HEAD` and the fixed point.
 
 ## 1. Preflight
-If no fixed point was given, ask for one (a commit SHA, branch, tag, or merge-base like `main`). Then confirm it resolves (`git rev-parse`) and the diff is non-empty: a bad ref or an empty diff fails here, not inside six agents.
+**What the disk says is not asked.** With no fixed point, take the `fixed_point` of the ticket's review file; with no review yet, the `base` that `node "references/scripts/blocker-state.mjs" <ticket file>` prints. Say which it was. With neither a slug nor a fixed point, ask for the ticket. Then confirm the fixed point resolves (`git rev-parse`) and the diff is non-empty: a bad ref or an empty diff fails here, not inside six agents.
 
-**Uncommitted work.** With `--worktree <manifest>` (the list of files `$thasmorato-skills:tm-implement` wrote to `.scratch/<feature-slug>/plans/<NN>-<slug>/manifest.txt`), the review compares the working tree with the fixed point for exactly the manifest's files: `git diff <fixed-point> -- <files>` for the tracked ones, and `git diff --no-index /dev/null <file>` for each new one. A change outside the manifest is someone else's (another session, the owner's own edit): it stays out of the diff and out of the findings, as it does in the committed mode; tell every lens so, and name it once in the report as outside this review. Without the flag, when the ticket's files have uncommitted changes, say so and offer the mode. **Never commit to satisfy this preflight**: committing is the owner's call, and a commit made to get a non-empty diff takes it from them.
+**Uncommitted work.** With `--worktree <manifest>` (the list of files `$thasmorato-skills:tm-implement` wrote to `.scratch/<feature-slug>/plans/<NN>-<slug>/manifest.txt`), the review compares the working tree with the fixed point for exactly the manifest's files: `git diff <fixed-point> -- <files>` for the tracked ones, and `git diff --no-index /dev/null <file>` for each new one. A change outside the manifest is someone else's (another session, the owner's own edit): it stays out of the diff and out of the findings, as it does in the committed mode; tell every lens so, and name it once in the report as outside this review. Without the flag, when the ticket's `manifest.txt` exists and its files have uncommitted changes, the review runs in this mode on that manifest, and says so. **Never commit to satisfy this preflight**: committing is the owner's call, and a commit made to get a non-empty diff takes it from them.
 
 **Second opinion.** With `--second-opinion`, read `references/skills/change-review/second-opinion.md` before the diff: it says what this run is and what it must not read.
 

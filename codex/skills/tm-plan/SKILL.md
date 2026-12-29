@@ -28,4 +28,6 @@ Read `references/skills/ticket-plan/index.md` and follow it to turn this into an
 
 **Preflight:** run `node "references/scripts/blocker-state.mjs" <ticket file>`: a blocker that is not `merged` or `done` is said before slicing, with its state.
 
+**Standing answers:** before a gate, read `references/skills/asking/standing-answers.md`: what `docs/standing-answers.md` answers is applied and said, not asked.
+
 **Postflight:** the report names one next command: a plan of one SI has one start, not one for the plan and another for its SI.

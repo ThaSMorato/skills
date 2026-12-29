@@ -28,6 +28,7 @@
 | `e2e-spec.md` | `$thasmorato-skills:tm-plan`, when the repo has an E2E runner | `.scratch/<feature>/plans/<NN>-<slug>/e2e.md` |
 | `system-profile.md` | `architectural-analyzer` | `docs/analysis/system-profile.md` |
 | `declined.md` | `$thasmorato-skills:tm-tidy`, `$thasmorato-skills:tm-trim`, `$thasmorato-skills:tm-review` (append-only) | `docs/declined.md` |
+| `standing-answers.md` | any stage, on the owner's yes (the `asking` skill, §8) | `docs/standing-answers.md` |
 | `component-analysis.md` | `component-analyzer` | `docs/analysis/components/<component>.md` |
 | `dependency-graph.md` | `architectural-analyzer` (read by `reconciler`) | `docs/analysis/dependency-graph.md` |
 | `retro.md` | `$thasmorato-skills:tm-retro` | `docs/retro/<YYYY-MM-DD>-<scope>.md` |
