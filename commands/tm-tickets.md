@@ -1,4 +1,5 @@
 ---
+name: tm-tickets
 description: Break an FDD into tracer-bullet tickets with blocking edges, then publish them (local files or a real tracker).
 argument-hint: "<feature name or slug> (or a path/issue reference)"
 disable-model-invocation: true

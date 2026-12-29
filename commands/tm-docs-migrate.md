@@ -1,4 +1,5 @@
 ---
+name: tm-docs-migrate
 description: Move a project's docs from the layout before 0.7.0 (one document per task) to the living docs (one folder per feature), with the owner confirming the map first. Temporary; leaves the plugin when no project needs it.
 argument-hint: "(optional) the effort slug for the brief and the decomposition being moved"
 disable-model-invocation: true

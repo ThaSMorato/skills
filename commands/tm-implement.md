@@ -1,4 +1,5 @@
 ---
+name: tm-implement
 description: Execute a validated plan one SI at a time, test-first (red → green → refactor), run the SI's tests, then STOP before the next SI.
 argument-hint: "<plan slug> [continuous]"
 disable-model-invocation: true

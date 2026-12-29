@@ -1,4 +1,5 @@
 ---
+name: tm-steering-validate
 description: Check that the instructions an agent follows in this repo agree with each other (CLAUDE.md and AGENTS.md at every level, path-scoped rules, stack and testing guides, the guidelines router) and give a clean/dirty verdict.
 argument-hint: "(none): the whole repo"
 disable-model-invocation: true

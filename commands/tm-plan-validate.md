@@ -1,4 +1,5 @@
 ---
+name: tm-plan-validate
 description: Validate an implementation plan before coding (gaps, ambiguity, dependency cycles, untestable criteria) and emit a clean/dirty verdict that gates /tm-implement.
 argument-hint: "<plan slug, e.g. 03-checkout>"
 disable-model-invocation: true

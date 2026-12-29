@@ -1,4 +1,5 @@
 ---
+name: tm-decompose
 description: Cut the product into epics and features, ordered by risk, with cross-feature dependencies and requirement coverage.
 argument-hint: "(optional) the effort slug; runs once per effort, re-run when its scope changes"
 disable-model-invocation: true

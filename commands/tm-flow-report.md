@@ -1,4 +1,5 @@
 ---
+name: tm-flow-report
 description: 'Gather what several projects learned about the plugin itself: their flow-tagged retro and session findings grouped by the stage they would change, and the flow measurements per plugin version, ranked into proposals for the next version.'
 argument-hint: "(none): the reports registry · or <project paths, or a file listing them one per line>"
 disable-model-invocation: true

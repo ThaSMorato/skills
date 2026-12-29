@@ -1,4 +1,5 @@
 ---
+name: tm-test-audit
 description: Audit a whole test suite (or a path) for missing and useless tests, with mutation over the suite at the report level; report only, remove with your confirmation, or also write the missing tests.
 argument-hint: "<path> [report | confirm | full]  (default: the test roots, report)"
 disable-model-invocation: true

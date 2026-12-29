@@ -18,6 +18,7 @@ Each stage command carries a **preflight** (does the input exist? if not, name t
 
 ```markdown
 ---
+name: tm-<name>                                             # required, the file name: without it `/tm-<name> <args>` pasted with its arguments answers "Unknown command" (`scripts/command-names.test.mjs`)
 description: <what the command does (shown in the /command list)>
 argument-hint: "<e.g. [feature], or (none), runs once>"   # optional, always quoted
 allowed-tools: Read, Edit, Bash(git*)                       # optional (restricts)

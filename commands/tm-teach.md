@@ -1,4 +1,5 @@
 ---
+name: tm-teach
 description: Teach a topic over several sessions in a teaching workspace (mission, trusted sources, learning records, glossary), through short HTML lessons with practice, each pitched just past what you already know.
 argument-hint: "<what you want to learn>"
 disable-model-invocation: true

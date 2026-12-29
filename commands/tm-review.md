@@ -1,4 +1,5 @@
 ---
+name: tm-review
 description: Review the diff since a fixed point across narrow lenses in parallel (quality, tests, security, spec, standards, architecture, data, docs, and UI when the diff touches it), then synthesize, and verify every finding against the code before you decide.
 argument-hint: "<fixed point: commit/branch/tag, e.g. main or HEAD~5> [--worktree <manifest>] [--second-opinion]"
 disable-model-invocation: true

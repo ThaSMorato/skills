@@ -18,6 +18,16 @@ sentence, and a document that grew is refused.
   there, and the checklist of each anatomy points at the fan-out.
   `scripts/repo-instructions.test.mjs` fails when the two files hold more than one copy of the
   text, or when either cites a path the repository lacks.
+- **`/tm-plan 03-checkout` pasted in the terminal opens the stage.** `/tm-plan` typed alone opened
+  the menu, but the line a postflight tells the owner to run, pasted with its arguments, answered
+  "Unknown command", and the owner went back and wrote `/thasmorato-skills:tm-plan 03-checkout`.
+  Each of the 54 commands now carries `name: tm-<file>` in its frontmatter, the one change of this
+  wave that someone who installs the plugin sees. The long name still answers and no name changes.
+  The accepted risk: the documentation promises the bare name in writing only for a plugin's
+  skills, and for a file under `commands/` it rests on "same frontmatter as skills" and on the
+  probes (Claude Code 2.1.358). If a later Claude Code stops honouring the field, the plugin is
+  back where it was. The Codex build ignores the field. `scripts/command-names.test.mjs` fails on a
+  command with no `name`, or with one that is not its file name.
 
 ## 0.7.3
 

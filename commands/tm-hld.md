@@ -1,4 +1,5 @@
 ---
+name: tm-hld
 description: Write the High-Level Design from the PRD (docs/product/prd.md).
 argument-hint: "(optional) path to the PRD, if not docs/product/prd.md"
 disable-model-invocation: true

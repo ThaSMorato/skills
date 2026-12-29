@@ -1,4 +1,5 @@
 ---
+name: tm-questionnaire
 description: Write the questions the owner cannot answer alone into a questionnaire for the person who can, or fold a filled questionnaire's answers back into the documents waiting on them.
 argument-hint: "<who it goes to and about what>, or <path to a filled questionnaire>"
 disable-model-invocation: true

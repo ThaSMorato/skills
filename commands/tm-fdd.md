@@ -1,4 +1,5 @@
 ---
+name: tm-fdd
 description: Write a Feature Design Doc for one feature, from the HLD (docs/architecture/hld.md).
 argument-hint: "<feature name or slug> [effort slug]"
 disable-model-invocation: true

@@ -1,4 +1,5 @@
 ---
+name: tm-interview
 description: Open the Doc-Dev flow with the requirements interview, producing the brief, glossary, and ADRs.
 argument-hint: "[feature or project name]"
 disable-model-invocation: true

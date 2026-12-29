@@ -1,4 +1,5 @@
 ---
+name: tm-trim
 description: After /tm-implement and before /tm-review, make a ticket's change smaller without changing behavior (revert incidental hunks, reuse what the repo already has, drop files and layers the change did not need, pull a spread-out behavior into fewer files). Proposed with evidence, applied only where you choose, tests untouched.
 argument-hint: "<ticket slug> <fixed point, the one /tm-review will use>"
 disable-model-invocation: true

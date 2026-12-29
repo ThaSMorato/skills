@@ -1,4 +1,5 @@
 ---
+name: tm-acceptance
 description: 'Check every acceptance criterion and every part of the owner''s request in the running software (by an agent that did not write the code: browser on the real controls, an HTTP request, a command, a measurement, a named test, or not verified with the reason) after the last change, and record it for /tm-pr.'
 argument-hint: "<ticket slug>"
 disable-model-invocation: true

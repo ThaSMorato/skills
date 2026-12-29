@@ -1,4 +1,5 @@
 ---
+name: tm-adr-propose
 description: Triage one decision the owner wants to make ("adopt X", "stop doing Y") before anything is planned on it (new, amends an ADR, supersedes one, or already decided) and record it as a Potential ADR.
 argument-hint: "\"<the decision, in your words>\""
 disable-model-invocation: true

@@ -1,4 +1,5 @@
 ---
+name: tm-pr-map
 description: 'Map a pull request before reviewing it, without touching it: what it changes and why, the attention it needs, every changed file once by role, the links between them, an order to read them, and what CI proved.'
 argument-hint: "<pull request number or URL | base..head>"
 disable-model-invocation: true

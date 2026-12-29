@@ -1,4 +1,5 @@
 ---
+name: tm-prd
 description: Write the PRD from the requirements brief (.scratch/<effort>/brief.md).
 argument-hint: "(optional) the effort slug, or a path to the brief"
 disable-model-invocation: true

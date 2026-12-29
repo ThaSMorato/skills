@@ -1,4 +1,5 @@
 ---
+name: tm-session-analyze
 description: Read a whole working session (every compaction segment) and report where the owner had to correct, reject or repeat something and what in the environment got in the way, each tagged with the level it would change (the plugin's flow, this repo's skills, or its code), with the repeats across segments first.
 argument-hint: "(optional) session id, default: the most recent session of this directory"
 disable-model-invocation: true

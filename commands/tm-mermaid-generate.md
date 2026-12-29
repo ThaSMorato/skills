@@ -1,4 +1,5 @@
 ---
+name: tm-mermaid-generate
 description: Generate Mermaid diagrams from an FDD into a single Markdown file.
 argument-hint: "<feature name or slug>"
 disable-model-invocation: true

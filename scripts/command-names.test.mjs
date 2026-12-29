@@ -29,6 +29,15 @@ test('every command carries the tm- prefix', () => {
   assert.deepEqual(commandNames.filter((name) => !name.startsWith('tm-')), [])
 })
 
+// `/tm-plan` typed alone opens the menu, but the line the postflights tell the owner to run,
+// `/tm-plan 03-checkout` pasted with its arguments, answered "Unknown command": a plugin command
+// answers to its bare name only when the frontmatter names it. Claude Code reads this field.
+test('every command answers to its file name, with or without the plugin prefix', () => {
+  const nameOf = (command) => frontmatterOf(join('commands', `${command}.md`)).match(/^name: (.*)$/m)?.[1]
+
+  assert.deepEqual(commandNames.filter((command) => nameOf(command) !== command).map((command) => `${command}: name is ${nameOf(command)}`), [])
+})
+
 test('every stage skill is out of the menu', () => {
   const listed = stageSkills.filter((name) => !/^user-invocable: false$/m.test(frontmatterOf(join('skills', name, 'SKILL.md'))))
 

@@ -1,4 +1,5 @@
 ---
+name: tm-plan
 description: Break one ticket into a validated implementation plan, vertical SIs with tests, dependencies, and acceptance criteria.
 argument-hint: "<ticket file/number, or the work to plan> [amend \"<the change>\"]"
 disable-model-invocation: true

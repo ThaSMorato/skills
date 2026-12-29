@@ -1,4 +1,5 @@
 ---
+name: tm-adr-link
 description: Maintain the ADR link graph (supersedes/amends inverses) and refresh the timeline index.
 disable-model-invocation: true
 ---

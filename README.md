@@ -80,7 +80,7 @@ The Codex package in `codex/` is generated: edit the source, then run `node scri
 
 ## Commands
 
-Every command carries the `tm-` prefix (since 0.7.0), so no Claude Code built-in or other plugin can take its name; the CHANGELOG has the table from the old names.
+Every command carries the `tm-` prefix (since 0.7.0), so no Claude Code built-in or other plugin can take its name; the CHANGELOG has the table from the old names. When the short name does not answer (`/tm-plan 03-checkout`), the long one does: `/thasmorato-skills:tm-<name>`.
 
 | Stage | Commands |
 |---|---|

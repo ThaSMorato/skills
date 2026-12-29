@@ -1,4 +1,5 @@
 ---
+name: tm-design
 description: Build and persist the node map for one ticket (deep modules behind small interfaces at clean seams) before planning or coding.
 argument-hint: "<ticket file/number, or the work to design>"
 disable-model-invocation: true
