@@ -28,6 +28,17 @@ sentence, and a document that grew is refused.
   probes (Claude Code 2.1.358). If a later Claude Code stops honouring the field, the plugin is
   back where it was. The Codex build ignores the field. `scripts/command-names.test.mjs` fails on a
   command with no `name`, or with one that is not its file name.
+- **`npm test` refuses a document that grew.** Nothing measured the plugin's own documents:
+  nineteen were past 10 KB as Codex reads them, the largest `commands/tm-flow.md` at 29,420 bytes,
+  and every wave adds text to one of them. The ceiling is a ratchet with two heights. One read in
+  Codex returns 40,000 bytes, so no document passes that, with no exception. Below it the target is
+  10,000 bytes, and `scripts/doc-ceiling.json` lists each document over it with the size it had
+  when listed. That number only goes down: a listed document that grew is refused, and so is one
+  that shrank while its number kept the slack, or that is back inside the target and still listed.
+  A change that needs the room cuts another passage or raises the number in the same diff, in
+  plain sight. A document is measured in the generated package, once per source file, at its
+  largest copy (`scripts/doc-ceiling.mjs`). `scripts/doc-size.mjs` is another check, for the living
+  documents of the repository that uses the plugin.
 
 ## 0.7.3
 

@@ -8,6 +8,10 @@ An edit under `skills/`, `commands/`, `agents/`, `templates/` or `adapters/`, or
 2. `npm test` is green. It fails on a stale `codex/`, and the pre-commit hook runs it.
 3. The wave's entry in `CHANGELOG.md` gains a line.
 
+## The size ceiling
+
+A stage document that grew fails `npm test`. A change that enlarges a document listed in `scripts/doc-ceiling.json` cuts another passage of it, or raises its number in the same diff, where the review sees it. Every other change to that list lowers a number or removes an entry, and no entry lifts the 40,000-byte limit (`scripts/doc-ceiling.mjs`).
+
 ## The changelog and the version
 
 A wave's entry is a `### Wave <id>: <title>` section under the first heading of `CHANGELOG.md`, `## <next version> (in progress)`. `.claude-plugin/plugin.json` keeps the last released version: only the release wave raises it, and drops `(in progress)` from that heading.

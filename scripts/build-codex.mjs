@@ -32,6 +32,18 @@ const INSTALLER_SOURCE = 'scripts/codex-install-agents.mjs'
 // Codex registers every SKILL.md under the skills root, nested ones too, so a copy goes by another name.
 const COPIED_SKILL_FILE = 'index.md'
 const copiedName = (path) => path.replace(/(^|\/)SKILL\.md$/, `$1${COPIED_SKILL_FILE}`)
+
+/** The source file a package document was generated from: the inverse of the paths the emitters write. */
+export function sourceOf(path) {
+  const [, copy] = path.match(new RegExp(`^(?:skills/[^/]+/references|${AGENT_REFERENCES})/(.+)$`)) ?? []
+  if (copy) return copy.startsWith('skills/') ? copy.replace(new RegExp(`(^|/)${COPIED_SKILL_FILE.replace('.', '\\.')}$`), '$1SKILL.md') : copy
+  const [, agent] = path.match(/^agents\/tm-(.+)\.toml$/) ?? []
+  if (agent) return `agents/${agent}.md`
+  const [, entry] = path.match(/^skills\/(tm-[^/]+)\/SKILL\.md$/) ?? []
+  if (entry) return entry === 'tm-setup' ? SETUP_SOURCE : `commands/${entry}.md`
+  return path
+}
+
 const CLAUDE_ONLY = /Skill tool|Agent tool|CLAUDE_PLUGIN_ROOT|\$ARGUMENTS|in a single message|(?:then|and) with `[a-z0-9-]+`/
 
 const ENTRY_PREAMBLE = [
