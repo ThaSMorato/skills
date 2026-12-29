@@ -2,6 +2,20 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 07: in Codex, a document is read whole
+
+- **The preamble of every Codex entry gains a reading rule:** one document per command, never less
+  output than the default, and when a result says `truncated output`, the missing lines are read by
+  range before the document is acted on. Codex returns at most 40,000 bytes for a read and cuts the
+  middle; no document of the package is longer, so the cut came from reading several at once. A test
+  holds the rule in every entry made from a command. The rule adds 323 bytes to each of them: the
+  three commands on the ceiling list (`tm-flow`, `tm-tickets`, `tm-session-analyze`) had their numbers
+  raised by that much in `scripts/doc-ceiling.json`.
+- **Two source lists stop reading as one command.** `/tm-plan` lists the documents that constrain a
+  ticket one per line, and where `/tm-implement` loads its four skills the Codex copy says one per
+  command. The lists of `/tm-plan-validate`, `/tm-pr` and `/tm-acceptance` were already one source
+  per line and are left as they are: the preamble is what reaches them.
+
 ### Wave 06: a document pair nobody touched is not read again
 
 - **`/tm-doc-validate` records what it validated and judges the delta.** The validation file of a
