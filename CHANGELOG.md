@@ -2,6 +2,21 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 10: a glossary per context
+
+- **A project with two conversations has two glossaries.** The root `CONTEXT.md` stays the door
+  every stage opens: with one context it is the glossary, and nothing changes; with several it is
+  the index of glossaries (`templates/context-index.md`), whose `## Contexts` table names each
+  context, its glossary file and what it covers. The index carries its own reading rule, so the
+  stages that cite `CONTEXT.md` did not change.
+- **`node scripts/glossary.mjs [<feature slug or path>]`** prints the glossaries to read for a
+  piece of work, in reading order, and the files the index names that the disk does not hold.
+- **`skills/domain-model/contexts.md`** says when to split (two groups use one word in two ways,
+  both right, and the prefixes keep growing), how, and that a glossary in another repository is
+  read and never edited.
+- Not done: an ADR scoped to one context. The ADR's `scope` field already names a layer or a
+  feature, and nothing measured asks for more.
+
 ### Wave 14: the short path in the code
 
 - **In the Direct gear, `/tm-flow` makes the change in the session** (`skills/flow/direct.md`):

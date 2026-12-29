@@ -10,6 +10,7 @@ As you design, actively sharpen the domain:
 - Invent edge-case scenarios to force precision on the boundaries between concepts.
 - Cross-reference the **codebase** and the **project's own documents** (`docs/`, prior ADRs, `docs/analysis/*`); if they contradict what was said, surface it.
 - Update `CONTEXT.md` inline the moment a term resolves: a pure glossary, with NO implementation detail.
+- When one word means two things in this project, both right, or the root `CONTEXT.md` is an index of glossaries, read `references/skills/domain-model/contexts.md`, beside this file: which glossary applies, and how one is split.
 - Offer an ADR sparingly, only for a decision that clears the ADR bar: read `references/skills/domain-model/adr-bar.md`, beside this file, before offering one. A decision that fails one of its tests stays in the brief's recorded decisions. The inline ADR follows the ADR template's floor: at least two considered options, each with pros and cons; with only one, it stays `proposed` and asks for the alternative.
 
 ## Load-bearing terms get two descriptions
