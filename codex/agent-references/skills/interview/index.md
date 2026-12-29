@@ -46,4 +46,6 @@ Record each challenge and its answer in the brief's **Assumptions challenged** t
 ## The ambiguity gate
 The gate is countable, not a judgement call: **every `(required)` section of the requirements-brief template is filled**, and everything still unsettled is written into `Open questions`. Nothing generates until that holds and the user confirms the shared understanding has been reached.
 
+**In brownfield, the interview ends by listing the drift.** `node "<plugin root>/agent-references/scripts/glossary-terms.mjs" drift <glossary>` prints where the code still says a word the glossary now lists under `Avoid`. Show the list and rename nothing: `$thasmorato-skills:tm-tidy` is where it is worked.
+
 **Early exit.** The user may stop before the gate. Then write the brief anyway with `Status: early-exit`, every unfilled required section named under `Open questions`, and say what the PRD will be missing. `$thasmorato-skills:tm-prd` sees the status and carries those gaps forward as `> Needs Input:` instead of filling them.

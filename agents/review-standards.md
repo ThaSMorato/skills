@@ -24,7 +24,7 @@ Your context is isolated; you receive:
 ## The bar
 **Every rule in the loaded guides, against every changed hunk.** Then:
 - **ADR compliance**: a diff that relitigates a recorded decision is a finding regardless of whether the new approach is better; the path is a new ADR, not a quiet reversal.
-- **Vocabulary**: a synonym introduced for a glossary term is drift, and it compounds.
+- **Vocabulary**: a synonym introduced for a glossary term is drift, and it compounds. A word a term lists under `Avoid`, in an identifier or in text the user reads (a screen, an e-mail, an error), is that drift already named: cite the term to use.
 - **Missing guide**: if the changed files match a routing row marked missing, say so: the review had no standard to apply there, and that gap is worth surfacing rather than substituting your own taste.
 
 Skip anything the linter or formatter enforces.

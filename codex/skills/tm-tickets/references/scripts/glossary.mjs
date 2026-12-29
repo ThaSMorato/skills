@@ -10,28 +10,23 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { readTable, sectionUnder } from './markdown-table.mjs'
+
 const DOOR = 'CONTEXT.md'
-const CONTEXTS_SECTION = /^## Contexts[^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m
+const CONTEXTS_HEADING = '## Contexts'
+const COLUMNS = ['Context', 'Glossary', 'Covers']
 const TERMS_SECTION = /^## Terms\b/m
-const SEPARATOR_ROW = /^\|\s*:?-+/
 const IN_BACKTICKS = /`([^`]+)`/g
 const OUTSIDE_THIS_ROOT = /^(?:[a-z]+:\/\/|\.\.\/|\/)/
 
-const cellsOf = (row) => row.split('|').slice(1, -1).map((cell) => cell.trim())
 const quoted = (cell) => [...cell.matchAll(IN_BACKTICKS)].map(([, text]) => text)
 
-function columnAt(header, name) {
-  const at = header.indexOf(name)
-  if (at === -1) throw new Error(`${DOOR}: the Contexts table has no "${name}" column`)
-  return at
-}
-
 function contextsIn(indexText) {
-  const table = indexText.match(CONTEXTS_SECTION)?.[1] ?? ''
-  const [header, ...rows] = table.split('\n').filter((line) => line.startsWith('|') && !SEPARATOR_ROW.test(line)).map(cellsOf)
-  if (!header) return []
-  const [name, glossary, covered] = ['Context', 'Glossary', 'Covers'].map((column) => columnAt(header, column))
-  return rows.map((cells) => ({ name: cells[name], glossary: quoted(cells[glossary])[0] ?? cells[glossary], covers: quoted(cells[covered]) }))
+  const { columns, rows } = readTable(sectionUnder(indexText, CONTEXTS_HEADING))
+  if (columns.length === 0) return []
+  const absent = COLUMNS.find((column) => !columns.includes(column))
+  if (absent) throw new Error(`${DOOR}: the Contexts table has no "${absent}" column`)
+  return rows.map((row) => ({ name: row.Context, glossary: quoted(row.Glossary)[0] ?? row.Glossary, covers: quoted(row.Covers) }))
 }
 
 // A folder covers what is under it; anything else is a name, and covers only itself.

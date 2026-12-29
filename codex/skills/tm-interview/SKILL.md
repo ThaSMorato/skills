@@ -44,4 +44,4 @@ Once the gate passes, write the artifacts the `$thasmorato-skills:tm-prd` agent 
 - `CONTEXT.md`: the glossary, including the two-axis definitions for load-bearing terms.
 - `docs/adr/NNNN-*.md`: any ADRs emitted inline during the interview. Allocate numbers per the rule in `$thasmorato-skills:tm-adr-generate`: the next free number across both `docs/adr/*.md` and `docs/adr/potential/`, four digits.
 
-Do NOT write the PRD here; that is the `$thasmorato-skills:tm-prd` step.
+Do NOT write the PRD here; that is the `$thasmorato-skills:tm-prd` step. When the interview listed drift (the code saying a word the glossary avoids), the closing offers `$thasmorato-skills:tm-tidy <path>` over it before `$thasmorato-skills:tm-prd`.

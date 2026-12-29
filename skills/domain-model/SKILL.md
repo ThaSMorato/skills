@@ -9,7 +9,7 @@ As you design, actively sharpen the domain:
 - Sharpen vague or overloaded language by proposing the canonical term ("you say 'account': Customer or User?").
 - Invent edge-case scenarios to force precision on the boundaries between concepts.
 - Cross-reference the **codebase** and the **project's own documents** (`docs/`, prior ADRs, `docs/analysis/*`); if they contradict what was said, surface it.
-- Update `CONTEXT.md` inline the moment a term resolves: a pure glossary, with NO implementation detail.
+- Update `CONTEXT.md` inline the moment a term resolves: a pure glossary, with NO implementation detail. Read `glossary-bar.md`, beside this file, before writing a term: what an entry needs, what does not belong, and how to choose between two words.
 - When one word means two things in this project, both right, or the root `CONTEXT.md` is an index of glossaries, read `contexts.md`, beside this file: which glossary applies, and how one is split.
 - Offer an ADR sparingly, only for a decision that clears the ADR bar: read `adr-bar.md`, beside this file, before offering one. A decision that fails one of its tests stays in the brief's recorded decisions. The inline ADR follows the ADR template's floor: at least two considered options, each with pros and cons; with only one, it stays `proposed` and asks for the alternative.
 

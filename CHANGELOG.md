@@ -2,6 +2,28 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 24: the terms of a glossary
+
+- **The glossary bar** (`skills/domain-model/glossary-bar.md`, beside the ADR bar) says what an
+  entry needs (one line, its own words defined, the synonyms to avoid), what does not belong
+  (implementation detail, a generic word, a word nobody uses, a value, a term out of scope), and
+  how to choose between two words: scenarios first, then the word the users say and the one the
+  code already writes. `domain-model` reads it before writing a term.
+- **`Avoid`** is a column of the glossary (`templates/context.md`): the synonyms nobody should
+  write. `/tm-doc-validate` (`GL-N`) and `review-standards` name a word found there.
+- **`node scripts/glossary-terms.mjs`** reads a glossary term by term: `check` prints the entries
+  that fail a mechanical test, with the reason, and the glossary's bytes and terms; `drift` prints
+  where the code and the text a user reads still say a word under `Avoid`; `count` prints how
+  often each candidate word is written. On a real glossary of 65 KB, past what one read returns,
+  it read 76 terms with a median definition of 435 characters.
+- **`/tm-doc-validate` reports the entries that fail the bar** (`GT-N`), and the owner confirms
+  each exit. This row can be cut without the rest; `skills/doc-validate/SKILL.md` grew by it, and
+  its number in `scripts/doc-ceiling.json` rose from 11,345 to 11,585.
+- **In brownfield, `/tm-interview` ends by listing the drift**, and its closing offers `/tm-tidy`
+  before `/tm-prd`. It renames nothing.
+- `scripts/markdown-table.mjs` reads a table by its column names, for `glossary.mjs` and
+  `glossary-terms.mjs`.
+
 ### Wave 13: the amendment in one pass
 
 - **After its gate, `/tm-change` amends the radius in one pass** (`skills/change/amend.md`): it
