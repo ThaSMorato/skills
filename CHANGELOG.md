@@ -2,6 +2,18 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 28: shallow modules
+
+- **`/tm-analyze shallow [<path>]`** hunts, in code that already exists, the modules worth
+  deleting or deepening. A new agent, `shallow-module-hunter`, applies the tests of
+  `architecture/rules/deep-modules.md` (the deletion test, the second adapter, the interface as
+  the test surface) and looks for the same logic written inline in several places and for a
+  domain rule nobody named. Each candidate carries counted evidence with the search that
+  produced it, the gain in locality and leverage, its strength, and where it goes: `/tm-tidy
+  <path>`, `/tm-interview` or `/tm-decision-map`, or the owner when copies diverge. With no path,
+  the repo is narrowed by churn, by risk paths or by the folders no test reaches. It writes
+  `docs/analysis/shallow-modules.md` and changes nothing.
+
 ### Wave 27: rules of the lenses
 
 - **Data Clumps** is a smell of the catalog (`skills/code-smells/rules/data-clumps.md`): the same

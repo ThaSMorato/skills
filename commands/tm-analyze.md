@@ -1,12 +1,17 @@
 ---
 name: tm-analyze
-description: Analyze an existing codebase (brownfield), the structural profile and architecture report, then optional per-component deep dives.
-argument-hint: "(optional) component name to deep-analyze; omit for the whole system"
+description: Analyze an existing codebase (brownfield), the structural profile and architecture report, then optional per-component deep dives. With `shallow`, hunt the modules worth deleting or deepening.
+argument-hint: "(optional) a component name to deep-analyze | shallow [<path>]: hunt modules to delete or deepen; omit for the whole system"
 disable-model-invocation: true
 ---
 
 ## One component named
 If $ARGUMENTS names a component, call the Agent tool with `component-analyzer` to deep-analyze it into `docs/analysis/components/<component>.md`.
+
+## Shallow modules
+If $ARGUMENTS starts with `shallow`, this run hunts modules worth deleting or deepening, in the path that follows the word. With no path, ask how to narrow the repo, one structured choice: by churn (recommended), by the guidelines' risk paths, by the folders no test reaches, or a path the owner names.
+
+Call the Agent tool with `shallow-module-hunter`, passing the scope. It writes `docs/analysis/shallow-modules.md`. Check the file is on disk and starts with its frontmatter, then show the candidates strongest first, each with its counted evidence and where it goes, and what was left out. Offer the HTML report as below. **Nothing is changed here:** the owner picks a candidate and runs the command it names.
 
 ## Whole system
 Otherwise, run in two passes: the global map first, then depth, because coupling and seams live *between* parts and an analysis that starts inside one part cannot see them.
