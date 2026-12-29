@@ -2,6 +2,17 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 06: a document pair nobody touched is not read again
+
+- **`/tm-doc-validate` records what it validated and judges the delta.** The validation file of a
+  pair gains `## Validated state`, written by the same `scripts/validated-state.mjs` the plan
+  validator uses, one row per section of the pair's two sides. On a later run an untouched pair keeps
+  its verdict without its documents being opened; in a pair that changed, the changed sections and
+  what cites them are judged again, and the others keep the verdict they had
+  (`skills/doc-validate/delta.md`).
+- `skills/doc-validate/SKILL.md` lost its paragraph of history and its number in
+  `scripts/doc-ceiling.json` went from 11,387 to 11,345.
+
 ### Wave 05: a plan is checked by a script before a validator spends a round on it
 
 - **`scripts/plan-check.mjs`.** `/tm-plan` runs it before handing the plan over and after every

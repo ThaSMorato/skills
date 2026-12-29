@@ -7,8 +7,6 @@ user-invocable: false
 
 Read a source document and the document derived from it, and decide whether the derivation holds. This skill **finds problems**; it does not fix them and it does not write documents.
 
-The code phase already works this way: `plan` writes, `plan-validate` judges, `implement` refuses to start on a dirty verdict. The doc phase had authoring and a human gate and nothing in between, so the person at the gate reads four pages looking for what is missing, which is the hardest thing for a reader to see. This stage turns *"read this and approve"* into *"resolve these three conflicts"*.
-
 ## Input
 `$thasmorato-skills:tm-doc-validate <from> <to>`: the pair to check. Recognised pairs:
 
@@ -24,6 +22,8 @@ The code phase already works this way: `plan` writes, `plan-validate` judges, `i
 | `adr → features` | `docs/adr/*.md` ↔ `docs/features/README.md` and `docs/product/prd.md` | both directions |
 
 With no argument, validate every pair whose two sides both exist. A pair with an effort side (`.scratch/<effort>/…`) runs once per effort folder that has the file; an argument after the pair (`brief prd checkout-v2`) picks one.
+
+**When a pair already has its validation file**, read `references/skills/doc-validate/delta.md` first: this run judges what changed since that verdict, and an untouched pair is not read again.
 
 If the target doesn't exist, abort: *"No `<to>` at `<path>`. Run `/<stage>` first."*
 
@@ -92,6 +92,9 @@ run: <1 on the first validation of this pair; +1 on every re-run>
 - **Where:** <source element and target location>
 - **Why it blocks:** <one or two sentences>
 - **Suggested resolution:** <the smallest change that would clear it>
+
+## Validated state
+<the table `node "references/scripts/validated-state.mjs" <every file of the pair's two sides>` prints>
 
 ## Resolved
 <issues cleared on a re-run, moved here with their ID>
