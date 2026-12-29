@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { readSteering } from './steering-files.mjs'
+import { readWorktrees } from './worktrees.mjs'
 
 // The repo's instructions reach the agent only when they are where the harness looks. These are the
 // names a harness, a script or another stage reads: where the guides are pointed at from, the column
@@ -25,7 +26,7 @@ test('the guidelines stage points Claude Code at each guide from a rules file sc
 test('the column that says where a command runs is the one the generator fills and the plan reads', () => {
   assert.deepEqual(
     {
-      template: /^\| Purpose \| Command \| Runs in \|$/m.test(read('templates/guidelines.md')),
+      template: /^\| Purpose \| Command \| Runs in \| Symptom \|$/m.test(read('templates/guidelines.md')),
       namedBy: ['agents/guideline-generator.md', 'skills/ticket-plan/SKILL.md'].filter((path) => !read(path).includes('`Runs in`')),
     },
     { template: true, namedBy: [] },
@@ -76,5 +77,33 @@ test('the pruning pass is reached from the command, and the headings it cites ex
       missing: cited.filter(({ heading, file }) => !pruning.includes(`*${heading}*`) || !headingsOf(file).includes(heading)),
     },
     { argument: true, pointer: true, missing: [] },
+  )
+})
+
+// What a project can tell an agent is written once in the router: the script that fixes a symptom, and
+// the sources that show what happened. Each is a column or a table one stage fills and others read.
+test('the symptom column of the commands table is filled by the generator and checked by the docs lens', () => {
+  assert.deepEqual(['agents/guideline-generator.md', 'agents/review-docs.md'].filter((path) => !read(path).includes('`Symptom`')), [])
+})
+
+test('the data sources table is filled by the generator and read by the stages that would ask for access', () => {
+  const readers = ['agents/guideline-generator.md', 'skills/diagnose/SKILL.md', 'skills/acceptance/SKILL.md']
+
+  assert.deepEqual(
+    { template: /^\| Source \| Holds \| How to read it \|$/m.test(read('templates/guidelines.md')), named: readers.filter((path) => !read(path).includes('**Data sources**')) },
+    { template: true, named: [] },
+  )
+})
+
+test('the runners table of the parallel page is filled from what the worktrees script calls nested', () => {
+  const generator = read('agents/guideline-generator.md')
+
+  assert.deepEqual(
+    {
+      template: /^\| Runner \| Config \| Excludes nested worktrees \|$/m.test(read('templates/parallel-sessions.md')),
+      script: generator.includes('scripts/worktrees.mjs"') && generator.includes('`nested`'),
+      printed: 'nested' in readWorktrees({ cwd: root }),
+    },
+    { template: true, script: true, printed: true },
   )
 })

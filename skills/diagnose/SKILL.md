@@ -29,7 +29,7 @@ Every command, output and captured artifact you show has its secrets replaced by
 - **fast**: seconds, not minutes;
 - **unattended**: you can run it alone (a human only through the HITL script).
 
-When the loop cannot be built, stop and say so: list what you tried, and ask the owner for access to an environment that reproduces it, a redacted captured artifact, or permission to add temporary instrumentation where it fails. Hypotheses come after the loop, never instead of it.
+When the loop cannot be built, stop and say so: list what you tried (the **Data sources** of `docs/guidelines.md` among them), and ask the owner for access to an environment that reproduces it, a redacted captured artifact, or permission to add temporary instrumentation where it fails. Hypotheses come after the loop, never instead of it.
 
 ## 2. Three hypotheses, of different kinds
 Name at least three, **deliberately from different kinds**, so the search is not three variations of the first idea:

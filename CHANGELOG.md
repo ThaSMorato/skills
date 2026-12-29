@@ -2,6 +2,22 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 18: the facts of a project
+
+- **A script someone runs by hand is a row of the commands table**, with a `Symptom` column
+  (`templates/guidelines.md`): what the agent sees when that script is the answer. `review-docs`
+  reports a diff that adds such a script with no row, or a row without its symptom; the fix is
+  `/tm-guidelines`.
+- **Data sources** is a table of the router, beside the seeds and the test accounts: each source
+  the agent can reach in the project and how to read it, no secret. `/tm-diagnose` and
+  `/tm-acceptance` read it before asking the owner for access.
+- **The parallel-sessions page says whether each runner leaves nested worktrees out**
+  (`templates/parallel-sessions.md`, section 7). `worktrees.mjs` prints the worktrees that are
+  `nested` in the repository's folder; on a real project it listed 2 of 7.
+- The ceiling list: `agents/guideline-generator.md` rose from 10,288 to 10,619 and
+  `skills/diagnose/SKILL.md` from 10,608 to 10,666, by the sentences that point at the new
+  tables; `skills/acceptance/SKILL.md` fell from 13,925 to 13,905.
+
 ### Wave 17: review and retro
 
 - **The pair table counts the first round and who implemented.** A re-run of the review used to
