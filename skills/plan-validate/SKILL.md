@@ -78,6 +78,8 @@ For a plan with `type: structural`, also check that no SI modifies an existing t
 
 **`AS` is `GR`'s other half.** `GR` catches a fact nobody looked up: the repository had the answer. `AS` catches a decision nobody could have looked up: the repository never has that answer, and the plan filled one in as though it did. A `GR` is fixed by searching; an `AS` is fixed by marking it, so the user sees it at the gate. By this stage most assumptions should already have been caught upstream; the ones that reach a plan are usually small and local, so hold them to the ceiling hard.
 
+**Before the verdict, read `${CLAUDE_PLUGIN_ROOT}/skills/plan-validate/standards-pass.md`**: a lens with no stake in the plan reads it against the guides, rule by rule.
+
 ## Output
 Write `.scratch/<feature-slug>/plans/<NN>-<slug>/validation.md`:
 

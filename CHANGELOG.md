@@ -2,6 +2,19 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 15: the plan is read against the guides before the code is written
+
+- **`/tm-plan-validate` dispatches the standards lens over the plan**, once, in a context of its own
+  (`skills/plan-validate/standards-pass.md`). The validator already opened the rules file in 12 of
+  the 13 plan defects the review's standards lens found afterwards, and let the rule pass; a reader
+  holding only the rules goes rule by rule. Each rule it reports is an `IC` finding. On a delta it
+  reads only the SIs judged again. `review-standards` learns to read a plan as the change when no
+  diff exists.
+- This wave stands or falls by its exit: the pass run over the plans of those 13 defects. If it
+  finds half or fewer of the ones that can be repeated, the wave is reverted.
+- `skills/plan-validate/SKILL.md` grew by the pointer, and its number in `scripts/doc-ceiling.json`
+  rose from 17,109 to 17,268.
+
 ### Wave 07: in Codex, a document is read whole
 
 - **The preamble of every Codex entry gains a reading rule:** one document per command, never less
