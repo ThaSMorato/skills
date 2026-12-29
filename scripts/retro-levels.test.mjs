@@ -1,104 +1,80 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// The stages that look back write a report and stop. A finding about the plugin is never fixed from
-// inside a project: it waits for /tm-flow-report. A convention of one team lands in that repo's own
-// skills, and a defect in its code. The reports record themselves, so the cross-project report finds
-// them, and the counts they rest on are read by a script, not out of prose.
+// The stages that look back write a report and stop. A finding carries its level (the plugin's flow,
+// this repo's skills, its code), the reports count their findings by level and record themselves, so
+// the cross-project report finds them. These are the tokens that pass between those stages, the
+// reports and the scripts.
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const read = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : '')
-const LEVELS = '${CLAUDE_PLUGIN_ROOT}/skills/retro/levels.md'
+const read = (path) => readFileSync(join(root, path), 'utf8')
 const REGISTRY = '${CLAUDE_PLUGIN_ROOT}/scripts/report-registry.mjs'
-const FLOW_STATE = '${CLAUDE_PLUGIN_ROOT}/scripts/flow-state.mjs'
-const RETRO_MEASURE = '${CLAUDE_PLUGIN_ROOT}/scripts/retro-measure.mjs'
-const LOOKING_BACK = ['skills/retro/SKILL.md', 'commands/tm-session-analyze.md', 'agents/session-segment-analyst.md', 'skills/flow-report/SKILL.md']
 
-test('the three levels are written once and cited by every stage that tags a finding', () => {
+function markdownFiles(dir) {
+  return readdirSync(join(root, dir), { recursive: true })
+    .filter((path) => path.endsWith('.md'))
+    .map((path) => join(dir, path))
+}
+
+// scripts/report-registry.mjs copies the `findings` counts of a report into the registry.
+test('the three levels are the ones the analyst tags a finding with and both reports count', () => {
   const levels = read('skills/retro/levels.md')
 
   assert.deepEqual(
     {
       levels: ['`flow`', '`repo-skill`', '`repo-code`'].filter((level) => !levels.includes(level)),
-      lowest: /lowest level that resolves/.test(levels),
-      extends: /extends the plugin's[^\n]*without copying/.test(levels),
-      citing: LOOKING_BACK.filter((path) => !read(path).includes(LEVELS)),
-    },
-    { levels: [], lowest: true, extends: true, citing: [] },
-  )
-})
-
-test('the old two-level tag is gone from the stages that tag', () => {
-  assert.deepEqual(LOOKING_BACK.filter((path) => /tag: flow \| project|`flow` \/ `project`|`flow` or `project`/.test(read(path))), [])
-})
-
-test('retro and session-analyze write the report and stop, with no invitation to act', () => {
-  const stages = ['skills/retro/SKILL.md', 'commands/tm-session-analyze.md']
-
-  assert.deepEqual(
-    { invites: stages.filter((path) => /ask what to act on/i.test(read(path))), stops: stages.filter((path) => !/\*\*Then stop\.\*\*/.test(read(path))) },
-    { invites: [], stops: [] },
-  )
-})
-
-test('no stage that looks back edits a plugin file', () => {
-  assert.deepEqual(
-    {
-      editing: LOOKING_BACK.filter((path) => /\b(edit|modify|patch|rewrite)\b[^.\n]*\$\{CLAUDE_PLUGIN_ROOT\}/i.test(read(path))),
-      neverHere: /never edited from inside a project/.test(read('skills/retro/levels.md')),
-      analystTools: /^tools: .*\b(Edit|Write)\b/m.test(read('agents/session-segment-analyst.md')),
-    },
-    { editing: [], neverHere: true, analystTools: false },
-  )
-})
-
-test('both reports count their findings by level', () => {
-  assert.deepEqual(
-    {
+      tag: /^- tag: flow \| repo-skill \| repo-code$/m.test(read('agents/session-segment-analyst.md')),
       retro: /^findings: \{flow: <n>, repo-skill: <n>, repo-code: <n>, product: <n>\}$/m.test(read('templates/retro.md')),
       metaRetro: /^findings: \{flow: <n>, repo-skill: <n>, repo-code: <n>\}$/m.test(read('templates/meta-retro.md')),
     },
-    { retro: true, metaRetro: true },
+    { levels: [], tag: true, retro: true, metaRetro: true },
   )
 })
 
-test('every report records itself, and the cross-project report reads the registry when given no path', () => {
+test('no document tags a finding with the old two levels', () => {
+  const sources = [...['skills', 'agents', 'commands', 'templates', 'adapters'].flatMap(markdownFiles), 'README.md']
+
+  assert.deepEqual(sources.filter((path) => /tag: flow \| project|`flow` \/ `project`|`flow` or `project`/.test(read(path))), [])
+})
+
+// The harness gives an agent only the tools its frontmatter lists.
+test('the analyst of a session has no tool that writes', () => {
+  assert.doesNotMatch(read('agents/session-segment-analyst.md'), /^tools: .*\b(Edit|Write)\b/m)
+})
+
+// scripts/report-registry.mjs takes `record <report file>` or `list`.
+test('every report records itself, and the cross-project report lists the registry, with the subcommands the script parses', () => {
   assert.deepEqual(
     {
       retro: read('skills/retro/SKILL.md').includes(`${REGISTRY}" record`),
       session: read('commands/tm-session-analyze.md').includes(`${REGISTRY}" record`),
       flowReport: read('skills/flow-report/SKILL.md').includes(`${REGISTRY}" list`),
-      neutralPath: read('scripts/report-registry.mjs').includes("'.thasmorato-skills', 'reports.json'"),
     },
-    { retro: true, session: true, flowReport: true, neutralPath: true },
+    { retro: true, session: true, flowReport: true },
   )
 })
 
-test('the matrix comes from the flow-state script, and the counts from the script that sums them', () => {
+test('the state the flow-state script gives a finished feature is the one the implement stage looks for', () => {
   assert.deepEqual(
-    {
-      matrix: read('commands/tm-flow.md').includes(FLOW_STATE),
-      counts: ['skills/retro/SKILL.md', 'skills/flow-report/SKILL.md'].filter((path) => !read(path).includes(RETRO_MEASURE)),
-    },
-    { matrix: true, counts: [] },
+    { script: read('scripts/flow-state.mjs').includes("'awaiting-retro'"), implement: read('skills/implement/SKILL.md').includes('`awaiting-retro`') },
+    { script: true, implement: true },
   )
 })
 
-test('the last ticket of a feature names the retro as what comes next, for the owner', () => {
-  assert.match(read('skills/implement/SKILL.md'), /awaiting-retro[^\n]*the owner runs `\/tm-retro/)
-})
+// The verifier writes the verdict into the review file, the review its count into the frontmatter,
+// and the retro reads the verdict to rank the finding.
+test('a pre-existing finding that a new one copies carries a verdict the retro reads', () => {
+  const verdict = 'pre-existing (precedent of <n>)'
 
-test('a pre-existing finding that a new one copies is marked as its precedent, and the retro ranks it first', () => {
   assert.deepEqual(
     {
-      verifier: /pre-existing \(precedent of <n>\)/.test(read('agents/review-verifier.md')),
+      verdict: ['agents/review-verifier.md', 'skills/retro/SKILL.md'].filter((path) => !read(path).includes(verdict)),
       counted: /^precedents: <n>/m.test(read('agents/review-verifier.md')),
-      review: /precedents/.test(read('commands/tm-review.md')),
-      retro: /precedent[^\n]*ahead of/.test(read('skills/retro/SKILL.md')),
+      review: read('commands/tm-review.md').includes('`precedents`'),
     },
-    { verifier: true, counted: true, review: true, retro: true },
+    { verdict: [], counted: true, review: true },
   )
 })

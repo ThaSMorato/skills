@@ -114,57 +114,36 @@ describe('openElsewhere', () => {
   })
 })
 
-describe('the decision map stage', () => {
+// The map is a file the stage writes and the script reads, and the stage and the flow call the script.
+describe('the decision map file and the script that reads it', () => {
   const skill = read('skills/decision-map/SKILL.md')
+  const template = read('templates/decision-map.md')
+  const flow = read('commands/tm-flow.md')
 
-  test('the command reads the stage skill and stops at its postflight', () => {
-    const command = read('commands/tm-decision-map.md')
+  test('a Decided line has one shape, the same in the stage and in the template', () => {
+    const decidedLine = '`- **D-<n>** (<YYYY-MM-DD>): <the decision>. Lives in: <path#anchor | here>`'
 
-    assert.match(command, /skills\/decision-map\/SKILL\.md/)
-    assert.match(command, /Postflight/)
+    assert.deepEqual([skill, template].map((text) => text.includes(decidedLine)), [true, true])
   })
 
-  test('the destination is agreed before any decision, and a map with no fog is skipped', () => {
-    assert.match(skill, /destination first/i)
-    assert.match(skill, /skip the map/)
+  // scripts/decision-map.mjs takes `frontier`, `elsewhere` or `decided`, and `--effort`.
+  test('the stage and the flow call the script with a subcommand and the flag it parses', () => {
+    assert.deepEqual(
+      {
+        decided: skill.includes('decision-map.mjs" decided --effort <effort>'),
+        frontier: [skill, flow].map((text) => text.includes('decision-map.mjs" frontier --effort <effort>')),
+      },
+      { decided: true, frontier: [true, true] },
+    )
   })
 
-  test('each decision type names the stage that resolves it, and the owner runs it', () => {
-    for (const command of ['/tm-interview', '/tm-prototype', '/tm-research', '/tm-questionnaire', '/tm-analyze']) assert.match(skill, new RegExp(command))
-    assert.match(skill, /owner task/)
-  })
-
-  test('one decision per session, recorded where it lives, a revision dated with what it replaced', () => {
-    assert.match(skill, /one decision per session/i)
-    assert.match(skill, /was:/)
-    assert.match(skill, /`- \*\*D-<n>\*\* \(<YYYY-MM-DD>\): <the decision>\. Lives in: <path#anchor \| here>`/)
-    assert.match(skill, /the next free id/)
-  })
-
-  test('every session sweeps decisions taken elsewhere, with the script, and reviews each fog item against them', () => {
-    assert.match(skill, /decided elsewhere/i)
-    assert.match(skill, /decision-map\.mjs" decided --effort <effort>/)
-    assert.match(skill, /every fog item/i)
-  })
-
-  test('the map never writes code and never becomes the plan', () => {
-    assert.match(skill, /never writes code/i)
-    assert.match(skill, /`\/tm-decompose`/)
-    assert.match(skill, /closes when/i)
-  })
-
-  test('the template has the sections the map is made of', () => {
-    const template = read('templates/decision-map.md')
-
+  // The script reads the table under `Open decisions` by its column names.
+  test('the template has the sections the map is made of, and the table the script reads', () => {
     for (const section of ['Destination', 'Decided', 'Open decisions', 'Open elsewhere', 'Fog', 'Out of scope', 'Next step']) assert.match(template, new RegExp(`## ${section}`))
     assert.match(template, /\| Id \| Decision \| Type \| Blocks \| Blocked by \|/)
   })
 
-  test('the flow shows the frontier of an open map and offers the map before the interview', () => {
-    const flow = read('commands/tm-flow.md')
-
-    assert.match(flow, /`\.scratch\/<effort>\/decision-map\.md`/)
-    assert.match(flow, /decision-map\.mjs" frontier/)
-    assert.match(flow, /`\/tm-decision-map <effort>`/)
+  test('the map is written where the script and the flow look for it', () => {
+    assert.deepEqual([skill, flow].map((text) => text.includes('`.scratch/<effort>/decision-map.md`')), [true, true])
   })
 })

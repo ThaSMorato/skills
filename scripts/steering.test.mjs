@@ -1,75 +1,42 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// The repo's instructions reach the agent only when they are where the harness looks, and they help
-// only when they agree with each other. The guidelines stage points every harness at the guides,
-// path by path, before the files exist; a validator reads them all for contradictions; the commands
-// say where they run; and the guardrails catch dead code, cycles and warnings, and say how to fix an
-// illegal import.
+// The repo's instructions reach the agent only when they are where the harness looks. These are the
+// names a harness, a script or another stage reads: where the guides are pointed at from, the column
+// that says where a command runs, and the verdict file of the steering validator.
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const read = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : '')
-const STEERING_FILES = '${CLAUDE_PLUGIN_ROOT}/scripts/steering-files.mjs'
+const read = (path) => readFileSync(join(root, path), 'utf8')
 
-test('the guidelines stage points both harnesses at the guides, path by path, without copying them', () => {
+// Claude Code loads a file of `.claude/rules/` for the paths its `paths:` frontmatter lists.
+test('the guidelines stage points Claude Code at each guide from a rules file scoped by paths', () => {
   const generator = read('agents/guideline-generator.md')
 
+  assert.deepEqual({ rulesFile: generator.includes('`.claude/rules/<tech>.md`'), scope: generator.includes('`paths:`') }, { rulesFile: true, scope: true })
+})
+
+test('the column that says where a command runs is the one the generator fills and the plan reads', () => {
   assert.deepEqual(
     {
-      rules: /`\.claude\/rules\/<tech>\.md`[^\n]*`paths:`/.test(generator),
-      subprojects: /`CLAUDE\.md`[^\n]*`AGENTS\.md`[^\n]*subproject/.test(generator),
-      pointer: /a pointer, never the rule copied/.test(generator),
+      template: /^\| Purpose \| Command \| Runs in \|$/m.test(read('templates/guidelines.md')),
+      namedBy: ['agents/guideline-generator.md', 'skills/ticket-plan/SKILL.md'].filter((path) => !read(path).includes('`Runs in`')),
     },
-    { rules: true, subprojects: true, pointer: true },
+    { template: true, namedBy: [] },
   )
 })
 
-test('the plan loads the guides of the files it will create, not only of those that exist', () => {
-  assert.deepEqual(
-    ['skills/ticket-plan/SKILL.md', 'skills/ticket-design/SKILL.md'].filter((path) => !/files it will create[^\n]*routing table/.test(read(path))),
-    [],
-  )
-})
-
-test('every command says where it runs: the host, a container, or either', () => {
-  assert.deepEqual(
-    {
-      template: /\| Purpose \| Command \| Runs in \|/.test(read('templates/guidelines.md')),
-      detected: /`Runs in`[^\n]*compose/.test(read('agents/guideline-generator.md')),
-      plan: /`Runs in`/.test(read('skills/ticket-plan/SKILL.md')),
-    },
-    { template: true, detected: true, plan: true },
-  )
-})
-
-test('a steering validator reads every instruction file and gives a verdict', () => {
+// The finding codes are written into the verdict file, which `/tm-flow` reads for the verdict.
+test('the steering validator has its finding codes, and writes its verdict where the flow looks for it', () => {
   const skill = read('skills/steering-validate/SKILL.md')
 
   assert.deepEqual(
     {
-      command: read('commands/tm-steering-validate.md').includes('skills/steering-validate/SKILL.md'),
-      script: skill.includes(STEERING_FILES),
       categories: ['`CT`', '`SR`', '`DP`', '`SH`', '`PL`'].filter((id) => !skill.includes(id)),
-      pluginIsInfo: /`PL`[^\n]*never makes it `dirty`/.test(skill),
-      output: skill.includes('docs/validation/steering.md'),
-      listed: [read('.claude-plugin/plugin.json').includes('./skills/steering-validate'), read('README.md').includes('/tm-steering-validate'), read('skills/README.md').includes('`steering-validate`'), read('commands/tm-flow.md').includes('docs/validation/steering.md')],
+      verdictFile: [skill, read('commands/tm-flow.md')].map((text) => text.includes('`docs/validation/steering.md`')),
     },
-    { command: true, script: true, categories: [], pluginIsInfo: true, output: true, listed: [true, true, true, true] },
+    { categories: [], verdictFile: [true, true] },
   )
-})
-
-test('the guardrails inventory looks for dead code, cycles and warnings let through', () => {
-  const guardrails = read('skills/guardrails/SKILL.md')
-
-  assert.deepEqual(
-    ['**dead code**', '**cycles**', '**warnings as errors**', '`knip`', '`vulture`', '`deadcode`', '`madge`'].filter((term) => !guardrails.includes(term)),
-    [],
-  )
-})
-
-test('each dependency-linter rule says what to do instead', () => {
-  assert.match(read('skills/guardrails/SKILL.md'), /message names the fix[^\n]*call the service/)
 })

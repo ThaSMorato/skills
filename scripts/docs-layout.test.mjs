@@ -35,19 +35,9 @@ test('no stage cites a path of the old docs layout', () => {
   assert.deepEqual(stale, [])
 })
 
+// The migration is the one reader of the old paths: it looks for them in a project an earlier version wrote.
 test('the migration knows every old path', () => {
   const text = existsSync(join(root, MIGRATION)) ? read(MIGRATION) : ''
 
   assert.deepEqual(OLD_PATHS.filter((old) => !text.includes(old)), [])
-})
-
-// The decomposition was one file holding two lifetimes: which features the system has (living) and
-// how this effort cuts and orders them (temporary). Each now has its own template.
-test('the feature index and the effort decomposition have their own templates', () => {
-  const templates = readdirSync(join(root, 'templates'))
-
-  assert.deepEqual(
-    { index: templates.includes('features-index.md'), decomposition: templates.includes('decomposition.md'), old: templates.includes('features.md') },
-    { index: true, decomposition: true, old: false },
-  )
 })

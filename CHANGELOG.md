@@ -115,6 +115,43 @@ sentence, and a document that grew is refused.
     by a value; `/tm-flow` reads every worktree before it builds the matrix, keeps the worktree
     column, asks the worktree question when frontier tickets can run at once, and prints the
     worktree commands only when asked, never running them.
+  - **The ADR bar** (0.7.2): the bar is structural, evident, stable and costly to reverse; a base
+    technology clears it when chosen or replaced, not when used; a change of mind that is cheap to
+    undo stays where it is written; a recorded decision is amended only when the change contradicts
+    it; the bar's sections apply in the order its file gives, a temporary choice below, and the
+    analyzer follows that order and takes a changed section only through the bar; a writer reports
+    each changed decision with its record (`recorded:`, `contradicts:`, `below the bar:`,
+    `clears the bar:`); the five stage commands hand a changed decision off through
+    `changed-decisions.md` and name no ADR command of their own, and that file names
+    `/tm-adr-propose "<decision>"`, never the sweep; a regression is a change that contradicts an
+    accepted ADR, never "a changed decision with no ADR"; the back-edge of `/tm-flow` proposes one
+    decision.
+  - **The decision map** (0.7.0, Wave J): the destination is agreed first, and a map with no fog is
+    skipped; each decision type names the stage that resolves it, which the owner runs; one decision
+    per session, a revision keeping what it replaced (`was:`) and a new decision taking the next free
+    id; each session sweeps what was decided elsewhere and reviews every fog item against it; the map
+    never writes code, and closes into `/tm-decompose`; `/tm-flow` offers `/tm-decision-map <effort>`.
+  - **The retro and the reports** (0.7.0, Waves I1 and I2, and 0.7.1, Wave B): a finding takes the
+    lowest level that resolves it, and a repo's skill extends the plugin's without copying it; the
+    four stages that tag a finding cite `levels.md`; `/tm-retro` and `/tm-session-analyze` write the
+    report and stop, with no invitation to act, and no stage that looks back edits a plugin file; the
+    matrix comes from `flow-state.mjs` and the counts from `retro-measure.mjs`; the last ticket of a
+    feature names `/tm-retro` for the owner; the retro ranks a precedent ahead of its copies; the
+    retro's command is a pointer with no rule of its own; every step of the retro's workflow ends on
+    `**Done when**`; a defect is a `repo-code` finding, never a third kind; a mechanical finding goes
+    straight to a check, without the promotion filter; the environment lens says which stage reads
+    each category; the session analysis reports the wasted calls, and its analyst reads a `queued`
+    turn as the owner's; the flow report puts the other answers, clarifications and overrules beside
+    the cost.
+  - **Living documents and ADRs** (0.7.0, Waves E2 and E3): the six writers of a living document
+    follow `living.md`; `/tm-acceptance` absorbs through `absorb.md`; `/tm-adr-propose` delegates to
+    `adr-analyzer`.
+  - **Steering and guardrails** (0.7.0, Wave I3): the guidelines generator writes a pointer, never the
+    rule copied, into the `CLAUDE.md` and `AGENTS.md` of each subproject; the plan and the design load
+    the guides of the files they will create; `Runs in` is detected from the compose file; a `PL`
+    finding never makes the steering verdict `dirty`; the guardrails inventory looks for dead code,
+    cycles and warnings let through (`knip`, `vulture`, `deadcode`, `madge`), and the message of a
+    dependency-linter rule names the fix.
 
 ## 0.7.3
 

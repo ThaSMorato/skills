@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -14,9 +14,8 @@ const read = (path) => readFileSync(join(root, path), 'utf8')
 const frontmatterOf = (path) => read(path).match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? ''
 const headingsOf = (path) => read(path).match(/^## .*$/gm) ?? []
 
-const LIVING_RULES = 'skills/doc-validate/living.md'
-const ABSORB_RULES = 'skills/acceptance/absorb.md'
 const LIVING_WRITERS = ['prd-writer', 'hld-writer', 'component-mapper', 'boundary-architect', 'fdd-writer', 'decomposer']
+const LIVING_TEMPLATES = ['fdd.md', 'prd.md', 'hld.md', 'components.md', 'boundaries.md', 'features-index.md', 'feature-readme.md']
 
 function markdownFiles(dir) {
   return readdirSync(join(root, dir), { recursive: true })
@@ -24,38 +23,30 @@ function markdownFiles(dir) {
     .map((path) => join(dir, path))
 }
 
+// The harness gives an agent only the tools its frontmatter lists.
 test('every writer of a living document can amend it by section', () => {
   const withoutEdit = LIVING_WRITERS.filter((agent) => !/^tools:.*\bEdit\b/m.test(frontmatterOf(`agents/${agent}.md`)))
 
   assert.deepEqual(withoutEdit, [])
 })
 
-test('every writer of a living document follows the amendment rules', () => {
-  const unaware = LIVING_WRITERS.filter((agent) => !read(`agents/${agent}.md`).includes(LIVING_RULES))
-
-  assert.deepEqual({ rules: existsSync(join(root, LIVING_RULES)), unaware }, { rules: true, unaware: [] })
-})
-
-test('no living-document template carries acceptance criteria or a milestone', () => {
+// The stages read a criterion and a milestone from `.scratch/<effort>/`, where their own templates put them.
+test('no living-document template carries acceptance criteria, a milestone or a milestone tag', () => {
   const effortOnly = /^## (Acceptance criteria|First milestone)\b/
-  const carrying = ['fdd.md', 'prd.md', 'hld.md', 'components.md', 'boundaries.md', 'features-index.md', 'feature-readme.md']
-    .flatMap((template) => headingsOf(`templates/${template}`).filter((heading) => effortOnly.test(heading)).map((heading) => `${template}: ${heading}`))
+  const carrying = LIVING_TEMPLATES.flatMap((template) => [
+    ...headingsOf(`templates/${template}`).filter((heading) => effortOnly.test(heading)).map((heading) => `${template}: ${heading}`),
+    ...(/`M1`|`M2`/.test(read(`templates/${template}`)) ? [`${template}: a milestone tag`] : []),
+  ])
 
   assert.deepEqual(carrying, [])
 })
 
-test('the requirements of the living PRD carry no milestone tag', () => {
-  assert.equal(/`M1`|`M2`/.test(read('templates/prd.md')), false)
-})
-
-test('the FDD states delivered behavior as rules', () => {
-  assert.ok(headingsOf('templates/fdd.md').some((heading) => heading.startsWith('## Rules')))
-})
-
-test('what belongs to one effort has its own templates', () => {
-  const templates = readdirSync(join(root, 'templates'))
-
-  assert.deepEqual(['scope.md', 'criteria.md', 'feature-readme.md'].filter((name) => !templates.includes(name)), [])
+// `skills/acceptance/absorb.md` writes each delivered criterion under this section.
+test('the FDD has the Rules section the delivered criteria are absorbed into', () => {
+  assert.deepEqual(
+    { template: headingsOf('templates/fdd.md').some((heading) => heading.startsWith('## Rules')), absorbedInto: read('skills/acceptance/absorb.md').includes('`## Rules`') },
+    { template: true, absorbedInto: true },
+  )
 })
 
 // Criteria now live per effort, so a stage that still reads them from the FDD finds a section that
@@ -69,18 +60,12 @@ test('no stage reads acceptance criteria from the FDD', () => {
   assert.deepEqual(stale, [])
 })
 
-test('acceptance absorbs the delivered criteria into the feature docs', () => {
-  assert.deepEqual(
-    { rules: existsSync(join(root, ABSORB_RULES)), acceptance: read('skills/acceptance/SKILL.md').includes(ABSORB_RULES) },
-    { rules: true, acceptance: true },
-  )
-})
-
-test('doc validation checks an amended document against its previous version', () => {
+// The finding code is written into the validation file, and `living.md` gives its rules by the code.
+test('doc validation has a finding code for a regression and a pair for the criteria of an effort', () => {
   const skill = read('skills/doc-validate/SKILL.md')
 
   assert.deepEqual(
-    { regression: /\| `RG-N` \|/.test(skill), criteriaPair: /\| `scope → criteria` \|/.test(skill), rules: skill.includes(LIVING_RULES) },
-    { regression: true, criteriaPair: true, rules: true },
+    { regression: /\| `RG-N` \|/.test(skill), regressionRules: read('skills/doc-validate/living.md').includes('`RG-N`'), criteriaPair: /\| `scope → criteria` \|/.test(skill) },
+    { regression: true, regressionRules: true, criteriaPair: true },
   )
 })

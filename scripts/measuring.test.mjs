@@ -1,18 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // What a stage cost is measured, not guessed: minutes and tool calls per stage from the session,
-// the owner's re-invocations, answers outside the options, clarifications and overruled
-// recommendations; per ticket in the retro, with the model and effort that did the work, and whether
-// CI went red after the pull request opened. The cross-project report puts it beside the rest.
+// per ticket in the retro, with the model and effort that did the work, and whether CI went red
+// after the pull request opened. Each number is a field or a table one stage writes and a script or
+// another stage sums.
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const read = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : '')
+const read = (path) => readFileSync(join(root, path), 'utf8')
 
-test('the meta-retro records the cost by stage, from the extract', () => {
+// scripts/session-extract.mjs writes the table and scripts/retro-measure.mjs reads it, both by its heading.
+test('the meta-retro has the Cost by stage section the scripts write and read, and its sum in the frontmatter', () => {
   const metaRetro = read('templates/meta-retro.md')
 
   assert.deepEqual(
@@ -20,21 +21,25 @@ test('the meta-retro records the cost by stage, from the extract', () => {
       frontmatter: /^cost: \{minutes: <n>, idle_minutes: <n>, tool_calls: <n>, failed_calls: <n>, result_chars: <n>, invocations: <n>, other_answers: <n>, clarifications: <n>, overrules: <n>\}$/m.test(metaRetro),
       columns: /^\| Stage \| Minutes \| Idle \| Tool calls \| Failed calls \| Result chars \| Invocations \|/m.test(metaRetro),
       section: /^## Cost by stage \(required\)$/m.test(metaRetro),
-      stage: /Cost by stage[^\n]*index\.md/.test(read('commands/tm-session-analyze.md')),
-      wasted: /wasted calls[^\n]*tool-economy/.test(read('commands/tm-session-analyze.md')),
+      namedBy: ['commands/tm-session-analyze.md', 'scripts/session-extract.mjs', 'scripts/retro-measure.mjs'].filter((path) => !read(path).includes('Cost by stage')),
     },
-    { frontmatter: true, columns: true, section: true, stage: true, wasted: true },
+    { frontmatter: true, columns: true, section: true, namedBy: [] },
   )
 })
 
-test('a message the owner sent mid-turn is read as an owner turn', () => {
-  assert.match(read('agents/session-segment-analyst.md'), /`queued`[^\n]*mid-turn/)
+test('the kind the extract gives a message sent mid-turn is one the analyst knows', () => {
+  assert.deepEqual(
+    { extract: read('scripts/session-extract.mjs').includes("'queued'"), analyst: read('agents/session-segment-analyst.md').includes('`queued`') },
+    { extract: true, analyst: true },
+  )
 })
 
+// scripts/retro-measure.mjs groups the totals by the author fields of progress.md.
 test('the progress file records the effort the work ran at', () => {
   assert.match(read('skills/implement/SKILL.md'), /^effort: <the effort level/m)
 })
 
+// scripts/flow-state.mjs opens the record; scripts/retro-measure.mjs sums the field.
 test('the pull request leaves a record beside its body, with whether CI went red after it opened', () => {
   const pr = read('skills/pr/SKILL.md')
 
@@ -44,9 +49,6 @@ test('the pull request leaves a record beside its body, with whether CI went red
   )
 })
 
-test('the cross-project report puts the cost beside the other measurements', () => {
-  assert.deepEqual(
-    { skill: /Cost by stage tables[^\n]*other answers, clarifications and overrules per stage/.test(read('skills/flow-report/SKILL.md')), template: /Cost per ticket/.test(read('templates/flow-report.md')) },
-    { skill: true, template: true },
-  )
+test('the cross-project report has a row for the cost per ticket', () => {
+  assert.match(read('templates/flow-report.md'), /^\| Cost per ticket /m)
 })

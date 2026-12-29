@@ -2,10 +2,10 @@ import { test, describe, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { recordReport, listReports } from './report-registry.mjs'
+import { DEFAULT_REGISTRY, recordReport, listReports } from './report-registry.mjs'
 
 // /tm-flow-report reads what several projects learned about the plugin. Each retro and meta-retro
 // records itself in one registry outside any project, so the report finds them without being handed
@@ -103,4 +103,9 @@ describe('report registry', () => {
     assert.throws(() => recordReport({ report: report(), registry: registry() }), /reports\.json.*not valid JSON/)
     assert.equal(readFileSync(registry(), 'utf8'), '{ broken')
   })
+})
+
+// A harness's own folder (`~/.claude`, `~/.codex`) is read by one harness; the reports come from both.
+test('with no registry given, it is one file in the home folder, in no harness\'s folder', () => {
+  assert.equal(DEFAULT_REGISTRY, join(homedir(), '.thasmorato-skills', 'reports.json'))
 })
