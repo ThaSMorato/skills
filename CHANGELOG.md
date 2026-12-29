@@ -2,6 +2,26 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 03: a run nobody answers has its own branch
+
+- **`unattended`, a word of the arguments.** Nine commands take it (`/tm-implement`, `/tm-review`,
+  `/tm-acceptance`, `/tm-pr`, `/tm-tidy`, `/tm-trim`, `/tm-plan`, `/tm-plan-validate`,
+  `/tm-diagnose`) and read `skills/asking/unattended.md` (§9) before any gate. Without the word every
+  gate is asked as before; `continuous` still only skips the pause between SIs.
+- **A gate nobody answers takes one of three exits**, after a standing answer was looked for: decide
+  from the approved documents and record the decision; go on with the item flagged under
+  `## Flagged for the owner`; or keep it as the run's one question, asked last. A change of scope, a
+  product choice, a value no source gives, a consent, and any act that leaves the machine are never
+  decided there. The file carries the rule gate by gate for the stages a wrapper runs: a failure that
+  does not reproduce is recorded as not reproduced and the run goes on, the pinned tests of a bug stay
+  skipped and flagged, a suppression is not added.
+- **Who wins against the prompt that started the run is settled by subject:** what the session cannot
+  do and what happens between stages are the wrapper's; how a stage works inside is the plugin's.
+- **`/tm-pr` opens the body with what was flagged.** The `pr` skill grew 163 bytes and its number in
+  `scripts/doc-ceiling.json` rose to 12,904.
+- The rule that a stage names the next stage for the owner (`scripts/skill-invocation.test.mjs`) did
+  not need to change: the branch never tells the run to start a stage.
+
 ### Wave 02: an answer the owner gives every time is read, not asked
 
 - **`docs/standing-answers.md`, one file per repo.** A decision the owner takes the same way on every

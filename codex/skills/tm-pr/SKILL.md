@@ -19,10 +19,12 @@ description: "Write a ticket's pull request body from what the work left on disk
 > is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
-**Argument** (the text after the skill name): <ticket slug> [<fixed point; default: the one in the review file>]
+**Argument** (the text after the skill name): <ticket slug> [<fixed point; default: the one in the review file>] [unattended]
 
 
 Read `references/skills/pr/index.md` and follow it for: the text after the skill name
+
+With `unattended`, read `references/skills/asking/unattended.md` before any gate.
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
 

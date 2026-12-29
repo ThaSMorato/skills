@@ -19,10 +19,12 @@ description: "Check every acceptance criterion and every part of the owner's req
 > is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
-**Argument** (the text after the skill name): <ticket slug>
+**Argument** (the text after the skill name): <ticket slug> [unattended]
 
 
 Read `references/skills/acceptance/index.md` and follow it for: the text after the skill name
+
+With `unattended`, read `references/skills/asking/unattended.md` before any gate.
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
 

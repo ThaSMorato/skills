@@ -24,7 +24,7 @@ Committing and pushing stay with the owner: this stage checks that both are done
 ## Sources
 Read, do not recall:
 - the diff: `git diff <fixed-point>...HEAD`, from the review file's `fixed_point` when none was given;
-- the ticket (acceptance criteria, `Type`), the plan and its `progress.md` (the test results per SI, the **Not verified** list);
+- the ticket (acceptance criteria, `Type`), the plan and its `progress.md` (the test results per SI, the **Not verified** list), and every `## Flagged for the owner` an unattended run left in it or in the review file;
 - the acceptance record, `.scratch/<feature-slug>/acceptance/<NN>-<slug>.md`: its screenshots are the evidence, and when production code (anything outside the tests and `docs/`) changed after its `verified_at`, say it is stale and offer `$thasmorato-skills:tm-acceptance` again;
 - the review file under `.scratch/<feature-slug>/reviews/`: lenses run, findings and their verdicts;
 - the `trim/` and `tidy/` files, when they exist: which commits are structural;
@@ -36,6 +36,8 @@ Use the glossary's terms (`CONTEXT.md`), and resolve every id as the `asking` sk
 ## The body
 
 ```markdown
+<flagged for the owner, when anything is: first, each with its evidence>
+
 ## Summary
 <one sentence of why: the problem or the acceptance criterion this change answers, in domain words>
 <one or two sentences: what the change does, in domain words>

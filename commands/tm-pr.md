@@ -1,11 +1,13 @@
 ---
 name: tm-pr
 description: 'Write a ticket''s pull request body from what the work left on disk: a summary drawn as the smallest view, before-and-after evidence, and the merge danger (one-way or two-way door, blast radius).'
-argument-hint: "<ticket slug> [<fixed point; default: the one in the review file>]"
+argument-hint: "<ticket slug> [<fixed point; default: the one in the review file>] [unattended]"
 disable-model-invocation: true
 ---
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/pr/SKILL.md` and follow it for: $ARGUMENTS
+
+With `unattended`, read `${CLAUDE_PLUGIN_ROOT}/skills/asking/unattended.md` before any gate.
 
 > Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
 

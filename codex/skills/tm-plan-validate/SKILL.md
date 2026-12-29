@@ -14,9 +14,11 @@ description: "Validate an implementation plan before coding (gaps, ambiguity, de
 > Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step
 > finishes, not while it runs.
 
-**Argument** (the text after the skill name): <plan slug, e.g. 03-checkout>
+**Argument** (the text after the skill name): <plan slug, e.g. 03-checkout> [unattended]
 
 
 Read `references/skills/plan-validate/index.md` and follow it to validate the plan for: the text after the skill name
+
+With `unattended`, read `references/skills/asking/unattended.md` before any gate.
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.

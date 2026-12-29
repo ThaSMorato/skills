@@ -51,8 +51,6 @@ When you know the options, present them as **options** rather than asking an ope
 
 Look it up before you ask. The code, the docs, `CONTEXT.md`, the config, the tool output: anything you can discover is a **fact**, and facts are yours to find. Only **decisions** go to the user: trade-offs, preferences, priorities, things the environment genuinely does not record.
 
-A question whose answer is in a file you could have read is a question that teaches the user their attention is cheap to you.
-
 **Check the premises before the question.** A question rests on facts ("the URL would exceed the limit", "there is no external API", "the list was not provided"). Before sending it, name each one and verify the cheap ones: measure it, search the repo and this session's `.scratch/` for what was already captured, look for the flag, the enum, the history, before claiming something is absent, and pull a real sample from the integration when one is reachable. The cheap ones come first: the **literal value** (the string, the number, the config key as the file has it, not as remembered), the integration's **raw response**, the **remote state** (`git fetch`, then whether a blocker's pull request merged), the **worktree and branch** of the current directory, and a **size measured** rather than estimated. For a ticket, `node "${CLAUDE_PLUGIN_ROOT}/scripts/blocker-state.mjs" <ticket file>` answers the remote state and the worktree at once (§7, `handoff.md`). The question says where it looked (*"checked `gh pr list` and ticket 01's progress file"*). Each option says what it rests on: *"the task says X"*, *"inferred from Y"*. A question built on an absence ("I found no Z") offers **investigate further** as one of its options. Something the owner already answered or supplied is a fact: never ask it again. What they answered for good is in `docs/standing-answers.md`: read [`standing-answers.md`](standing-answers.md) before opening a gate.
 
 ## Every stage ends on `/clear`, then the next command
@@ -61,7 +59,7 @@ A stage reads its input from disk, so the conversation that produced it is dead 
 What only this conversation holds does not survive `/clear`: a preference or a correction the owner gave in chat, a decision no artifact records yet. Write it into the artifact that owns it before closing; when it has no artifact, the closing line names `/tm-handoff` first: *"you run: `/tm-handoff`, then `/clear`, then `/tm-implement 03-checkout`"*.
 
 ## The rest, by what you are doing
-Sections 4 to 8 live beside this file. Read the one your next move needs:
+Sections 4 to 9 live beside this file. Read the one your next move needs:
 
 | When you are | Read | It holds |
 |---|---|---|
@@ -69,3 +67,4 @@ Sections 4 to 8 live beside this file. Read the one your next move needs:
 | putting a gate to the owner: the approval of what a stage produced | [`gates.md`](gates.md) | §5 the brief, what the approval covers, the assumptions at the gate |
 | ending a stage: naming what comes next, a ticket's criteria or its blockers | [`handoff.md`](handoff.md) | §7 the stop report, open prerequisites, blocker states |
 | opening a gate the owner may have answered for good, or hearing "always" | [`standing-answers.md`](standing-answers.md) | §8 reading the answer, applying it out loud, recording one |
+| run with `unattended` in the arguments: nobody answers | [`unattended.md`](unattended.md) | §9 a gate's three exits, what stays the owner's, each stage's gates |

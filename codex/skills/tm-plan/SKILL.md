@@ -19,10 +19,12 @@ description: "Break one ticket into a validated implementation plan, vertical SI
 > is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
-**Argument** (the text after the skill name): <ticket file/number, or the work to plan> [amend "<the change>"]
+**Argument** (the text after the skill name): <ticket file/number, or the work to plan> [amend "<the change>"] [unattended]
 
 
 Read `references/skills/ticket-plan/index.md` and follow it to turn this into an implementation plan: the text after the skill name
+
+With `unattended`, read `references/skills/asking/unattended.md` before any gate.
 
 **Re-entry:** `amend "<the change>"` amends the plan in place, as the skill does for a plan in execution.
 

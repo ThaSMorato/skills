@@ -1,11 +1,13 @@
 ---
 name: tm-diagnose
 description: Find the cause of a bug by evidence (reproduce, three hypotheses of different kinds, evidence for and against, one discriminating probe at a time) and pin it with tests before anything is fixed.
-argument-hint: "<the symptom: a failing test, an error, a bug report, or a ticket>"
+argument-hint: "<the symptom: a failing test, an error, a bug report, or a ticket> [unattended]"
 disable-model-invocation: true
 ---
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/diagnose/SKILL.md` and follow it for: $ARGUMENTS
+
+With `unattended`, read `${CLAUDE_PLUGIN_ROOT}/skills/asking/unattended.md` before any gate.
 
 > Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
 

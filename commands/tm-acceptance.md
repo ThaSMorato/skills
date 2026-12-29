@@ -1,11 +1,13 @@
 ---
 name: tm-acceptance
 description: 'Check every acceptance criterion and every part of the owner''s request in the running software (by an agent that did not write the code: browser on the real controls, an HTTP request, a command, a measurement, a named test, or not verified with the reason) after the last change, and record it for /tm-pr.'
-argument-hint: "<ticket slug>"
+argument-hint: "<ticket slug> [unattended]"
 disable-model-invocation: true
 ---
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/acceptance/SKILL.md` and follow it for: $ARGUMENTS
+
+With `unattended`, read `${CLAUDE_PLUGIN_ROOT}/skills/asking/unattended.md` before any gate.
 
 > Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
 

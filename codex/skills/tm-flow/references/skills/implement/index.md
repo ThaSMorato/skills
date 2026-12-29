@@ -8,7 +8,7 @@ user-invocable: false
 Execute a plan **SI by SI**. The plan is the contract; this skill follows the technical decisions, it does not make them. An SI is done only when its code exists **and** (if it has a Tests section) its tests pass.
 
 ## Input
-`$thasmorato-skills:tm-implement <slug> [continuous]` → resolve `.scratch/<feature-slug>/plans/<NN>-<slug>/plan.md`. If missing, abort: *"No plan at <path>. Run $thasmorato-skills:tm-plan then $thasmorato-skills:tm-plan-validate first."*
+`$thasmorato-skills:tm-implement <slug> [continuous] [unattended]` → resolve `.scratch/<feature-slug>/plans/<NN>-<slug>/plan.md`. If missing, abort: *"No plan at <path>. Run $thasmorato-skills:tm-plan then $thasmorato-skills:tm-plan-validate first."*
 
 `continuous` (only when the user asks for it upfront: "run all", "autopilot", "don't pause") skips the pause of step 6, and so does a standing answer for gate `implement: pause`.
 
