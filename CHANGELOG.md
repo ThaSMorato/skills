@@ -24,6 +24,13 @@
   with nothing to fix reads 13.8 KB where it read 18.5. The text moved as it was, the call and the
   review file are the same, and `commands/tm-review.md` leaves the ceiling's exception list.
 
+- **Three commands stop repeating their skill.** `/tm-plan` restated the re-entry of a plan and
+  the stop without a node map, `/tm-plan-validate` the list of checks, `/tm-pr` the lists of the
+  skill's preflight and postflight. Each sense is in the skill only. A command keeps what only it
+  says: `/tm-plan` the `amend` argument, the blockers read before slicing and the one next
+  command; `/tm-pr` the review that must exist before the body and the question before opening
+  the pull request.
+
 ### Wave 00: the repository's own tooling
 
 No stage changes what it does in this wave. Every wave after it edits the text of a stage, and this
