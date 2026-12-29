@@ -17,7 +17,7 @@
 
 - **`/tm-review` is a pointer, and the review is a stage skill.** The command held the whole
   process, 18,538 bytes, against the anatomy's thin command. It is the `change-review` skill now
-  (`review` and `code-review` are names of Claude Code). `SKILL.md` (9,146 bytes) is the path every
+  (`review` and `code-review` are names of Claude Code). `SKILL.md` (9,113 bytes) is the path every
   review walks; `dispatch.md` says which lenses a diff leaves out and what every lens is told;
   `review-file.md` is the frontmatter of the review file; `fixing.md` is read when a finding is
   confirmed; `second-opinion.md` with `--second-opinion` and once the review is closed. A review
