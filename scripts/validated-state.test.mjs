@@ -1,0 +1,102 @@
+import { test, describe, beforeEach, afterEach } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { STATE_HEADING, deltaSince, renderState, validatedState } from './validated-state.mjs'
+
+// A validator's verdict is for one version of what it read. Recording that version part by part is
+// what lets the next run judge the parts that changed and leave the others with the verdict they had.
+
+let repo
+const put = (path, text) => {
+  mkdirSync(dirname(join(repo, path)), { recursive: true })
+  writeFileSync(join(repo, path), text)
+}
+const PLAN = 'plans/01-ledger/plan.md'
+const plan = ({ revision = 1, first = 'Builds the read model.', second = 'Exports it as CSV.', extra = '' } = {}) =>
+  `---\nkind: plan\nrevision: ${revision}\n---\n\n# Plan: 01 Ledger\n\n## Step Implementations\n\n### SI-1: read model\n${first}\n\n### SI-2: export\n${second}\n${extra}\n## Deliverables\n- [ ] tests green\n`
+const stateOf = (...documents) => validatedState({ root: repo, documents })
+const partsOf = (...documents) => stateOf(...documents).map(({ part }) => part)
+const validationRecording = (state) => `---\nkind: validation\n---\n\n## Findings\n\n## Validated state\n${renderState(state)}\n\n## Notes\n`
+
+beforeEach(() => {
+  repo = mkdtempSync(join(tmpdir(), 'validated-state-'))
+})
+
+afterEach(() => rmSync(repo, { recursive: true, force: true }))
+
+describe('validatedState', () => {
+  test('a document is recorded by its sections of the second and third level', () => {
+    put(PLAN, plan())
+
+    assert.deepEqual(partsOf(PLAN), [`${PLAN}#(top)`, `${PLAN}#Step Implementations`, `${PLAN}#SI-1: read model`, `${PLAN}#SI-2: export`, `${PLAN}#Deliverables`])
+  })
+
+  test('a heading inside a code fence starts no part', () => {
+    put('docs/fdd.md', '## Contracts\n\n```markdown\n## Not a section\n```\n\n## Rules\ntext\n')
+
+    assert.deepEqual(partsOf('docs/fdd.md'), ['docs/fdd.md#(top)', 'docs/fdd.md#Contracts', 'docs/fdd.md#Rules'])
+  })
+
+  test('two sections with one heading are two parts', () => {
+    put('docs/fdd.md', '## Flow\n### Errors\none\n## Other flow\n### Errors\ntwo\n')
+
+    assert.deepEqual(partsOf('docs/fdd.md').filter((part) => part.includes('Errors')), ['docs/fdd.md#Errors', 'docs/fdd.md#Errors (2)'])
+  })
+})
+
+describe('deltaSince', () => {
+  const deltaAfter = (rewrite) => {
+    put(PLAN, plan())
+    const validation = validationRecording(stateOf(PLAN))
+    rewrite()
+    return deltaSince({ validation, current: stateOf(PLAN) })
+  }
+
+  test('nothing changed: every part keeps the verdict it had', () => {
+    const sut = deltaAfter(() => {})
+
+    assert.deepEqual(sut, { recorded: true, changed: [], added: [], removed: [], unchanged: 5 })
+  })
+
+  test('an edit to one SI is the only part that changed', () => {
+    const sut = deltaAfter(() => put(PLAN, plan({ second: 'Exports it as CSV, one row per entry.' })))
+
+    assert.deepEqual({ changed: sut.changed, unchanged: sut.unchanged }, { changed: [`${PLAN}#SI-2: export`], unchanged: 4 })
+  })
+
+  test('a revision number that moved changes no part: the frontmatter is not what was judged', () => {
+    const sut = deltaAfter(() => put(PLAN, plan({ revision: 2 })))
+
+    assert.deepEqual(sut.changed, [])
+  })
+
+  test('an SI the plan gained is added, and one it lost is removed', () => {
+    const gained = deltaAfter(() => put(PLAN, plan({ extra: '\n### SI-3: totals\nSums the month.\n' })))
+    const lost = deltaAfter(() => put(PLAN, plan().replace(/### SI-2[\s\S]*?(?=## Deliverables)/, '')))
+
+    assert.deepEqual({ added: gained.added, removed: lost.removed }, { added: [`${PLAN}#SI-3: totals`], removed: [`${PLAN}#SI-2: export`] })
+  })
+
+  test('a validation that recorded no state has no delta to give: the whole document is judged', () => {
+    put(PLAN, plan())
+
+    const sut = deltaSince({ validation: '---\nkind: validation\n---\n\n## Findings\n', current: stateOf(PLAN) })
+
+    assert.deepEqual(sut, { recorded: false })
+  })
+})
+
+// A validator writes the table under this heading, and the script finds the recorded state by it.
+test('a validator that runs the script with --since writes the heading the script reads', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+  const skills = readdirSync(join(root, 'skills'), { recursive: true }).filter((file) => file.endsWith('.md')).map((file) => join('skills', file))
+  const skillOf = (path) => path.split('/')[1]
+  const asksForTheDelta = [...new Set(skills.filter((path) => /validated-state\.mjs" --since/.test(readFileSync(join(root, path), 'utf8'))).map(skillOf))]
+  const writesTheHeading = (skill) => skills.some((path) => skillOf(path) === skill && new RegExp(`^${STATE_HEADING}$`, 'm').test(readFileSync(join(root, path), 'utf8')))
+
+  assert.deepEqual({ some: asksForTheDelta.length > 0, withoutTheHeading: asksForTheDelta.filter((skill) => !writesTheHeading(skill)) }, { some: true, withoutTheHeading: [] })
+})

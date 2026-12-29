@@ -49,6 +49,14 @@ describe('classifyBlocker', () => {
     assert.deepEqual(classifyBlocker({ progressStatus: 'completed' }), { state: 'implemented, no PR', resolved: false })
   })
 
+  test('a blocker marked done with a note after the word no longer blocks', () => {
+    assert.deepEqual(classifyBlocker({ ticketStatus: 'done (PR on #123)' }), { state: 'done', resolved: true })
+  })
+
+  test('a status that only starts with the letters of done still blocks', () => {
+    assert.equal(classifyBlocker({ ticketStatus: 'done-ish, waiting on QA' }).resolved, false)
+  })
+
   test('a blocker its ticket marks done no longer blocks', () => {
     assert.deepEqual(classifyBlocker({ ticketStatus: 'done' }), { state: 'done', resolved: true })
   })

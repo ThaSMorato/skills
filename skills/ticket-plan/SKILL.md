@@ -12,7 +12,7 @@ Turn one ticket into a **plan** the `implement` loop can execute SI by SI. This 
 ## 1. Gather context
 Read the ticket (`.scratch/<feature-slug>/issues/<NN>-<slug>.md` or the reference passed as an argument) plus the docs that constrain it: the **node map** (`.scratch/<feature-slug>/design/<NN>-<slug>.md`), the feature spec (`docs/features/*/fdd.md`), the boundary contract (`docs/architecture/boundaries.md`), the decisions (`docs/adr/*.md`), the repo standard (`docs/guidelines.md`, plus the stack guides its routing table names for the files involved, the files it will create included: match their planned paths and what each SI does against the routing table, since a path-scoped rule cannot fire for a file that does not exist yet, and read each rules file a row names), and the glossary (`CONTEXT.md`). Commands come from the router's commands table with where they run (`Runs in`): a container-only command is copied as its full call from the host. A library or framework behavior the plan leans on is read in the version the repo installs, by `${CLAUDE_PLUGIN_ROOT}/skills/ticket-design/library-docs.md`. SI names and interface vocabulary come from the glossary; the ADRs, the boundary contract and the guidelines are binding in the area you touch.
 
-**Read what earlier tickets left open.** For every earlier ticket of this feature with a review (`.scratch/<feature-slug>/reviews/*.md`), read its Resolutions and the findings deferred or left unfixed: one that lands in a file this plan touches is handled by an SI here or named as still deferred, never rediscovered by the next review.
+**Read what earlier tickets left open.** For every earlier ticket of this feature with a review (`.scratch/<feature-slug>/reviews/<NN>-<slug>.md`, never a kept `.run-<n>.md`), read its Resolutions and the findings deferred or left unfixed: one that lands in a file this plan touches is handled by an SI here or named as still deferred, never rediscovered by the next review.
 
 **When `plan.md` already exists**, this is a re-entry. Read its `validation.md` first:
 - `dirty`: revise the plan against the open findings, without asking whether to; that is what the verdict is for.
@@ -58,7 +58,7 @@ Present the SI breakdown to the user (per SI: name, what it delivers, its blocke
 **Write it incrementally.** Write the frontmatter, the Objective and SI-1 first, then add each SI, the Dependency Map, the prerequisites, the coverage and the Deliverables with `Edit`, one section per edit. A long plan written in one call is lost whole when the call is cut; written in sections, it resumes at the last one.
 
 **Check it before you hand it over**, and again after every amendment:
-- every ticket AC has an SI that owns it, by id;
+- `node "${CLAUDE_PLUGIN_ROOT}/scripts/plan-check.mjs" <plan.md>`, run from the repository root, prints no finding (a request that moved, a deliverable's command, a path, a dependency, an AC no SI owns), and what it lists as `not_judged` was read;
 - every clause of every AC, and every line of the FDD's errors, exclusions and limits this ticket touches, has a named test;
 - every `new` node has its row under the node map's Seams and Conventions, and every `Mirror:` cites a Conventions row;
 - every script the plan reuses or names was read;

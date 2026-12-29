@@ -13,7 +13,10 @@ Read the plan and decide whether it is safe to implement. This skill **finds pro
 `/tm-plan-validate <slug>` → resolve `.scratch/<feature-slug>/plans/<NN>-<slug>/plan.md`. If it does not exist, abort: *"No plan at <path>. Run /tm-plan <ticket> first."*
 
 ## Sources
+**When `validation.md` already exists**, read `${CLAUDE_PLUGIN_ROOT}/skills/plan-validate/delta.md` first: this run judges what changed since that verdict.
+
 Read the plan, and everything it is accountable to:
+- **the mechanical check**: `node "${CLAUDE_PLUGIN_ROOT}/scripts/plan-check.mjs" <plan.md>`, from the repository root. Each finding it prints is a finding here, under the prefix it carries; a command it lists as `not_judged` is still yours to read;
 - **the ticket** it points to: the acceptance criteria and exclusions;
 - **the node map** at the `design:` path: the modules, interfaces and seams the plan is supposed to encode;
 - **the FDD** the ticket names: the declared test seams and the public contracts;
@@ -42,7 +45,7 @@ Read the plan, and everything it is accountable to:
 | `PM-N` | Pre-mortem | A concrete failure scenario inside the ticket's scope that no SI handles, found by assuming the plan shipped exactly as written and failed (see below) |
 | `AS-N` | Unmarked assumption | A decision in one of the `asking` skill's assumption classes (§6: a threshold, a failure behavior, a visibility rule) that the ticket, node map and FDD do not give, written into an SI with no `> Assumed:` marker, and that would change what the SI builds if it were different |
 
-**`IC` against a rule holds even when the node map prescribes the departure.** A map that copies a sibling, or names a construct a rule forbids, has made no decision: the departure is cleared only by a `> Decided:` under the map's Open decisions that cites the rule's file and line. An SI that edits the ticket or the criteria file is `IC` too: the owner amends the ticket, and `/tm-acceptance` marks the criteria.
+**`IC` against a rule holds even when the node map prescribes the departure.** A map that copies a sibling, or names a construct a rule forbids, has made no decision: the departure is cleared only by a `> Decided:` under the map's Open decisions that cites the rule's file and line. An SI that edits the ticket or the criteria file is `IC` too: the owner amends the ticket, and `/tm-acceptance` marks the criteria. So is a step no agent can do (a login on a third party's dashboard, an SMS or identity prompt, a physical device) left without `Done by: owner`, or an owner step that names no evidence path.
 
 **Every state the plan keeps is traced.** For each value an SI stores, compares or recomputes later, name the function that writes it and the one that reads it, with the signature the node map declares. A declared signature that cannot carry the value (a query that returns only the visible items cannot also hand back the state that remembers them) is `IC` between the SI and the map.
 
@@ -63,15 +66,13 @@ For a plan with `type: bugfix`, also check that the ticket's Source is a diagnos
 
 For a plan with `type: structural`, also check that no SI modifies an existing test and that no SI adds behavior: a structural plan that changes behavior is an `IC` against its own ticket type.
 
-**`SZ` is a ceiling; `UZ` and `IV` are the floor.** Every size rule used to be a ceiling, and a ceiling cannot stop over-splitting: "write a test" fits comfortably under any of them. An SI is too small when **either** test fails. The first is **observable behavior**: its own red step fails because something a caller can see is missing. That rules out "write the test", since a test is how an SI verifies behavior, not an SI. The second is **trace**: it owns at least one ticket AC. That rules out "change the value", unless an AC asks for it. The quickest place to look is the count. **A plan with more SIs than the ticket has ACs** is where over-splitting lives, so read those SIs first. A prefactoring SI adds no behavior by definition; for it, the tests become *existing tests stay green, and it names the AC it makes easy* (`enables AC-2`). One that enables nothing is refactoring for its own sake.
+**`SZ` is a ceiling; `UZ` and `IV` are the floor.** An SI is too small when **either** test fails. The first is **observable behavior**: its own red step fails because something a caller can see is missing. That rules out "write the test", since a test is how an SI verifies behavior, not an SI. The second is **trace**: it owns at least one ticket AC. That rules out "change the value", unless an AC asks for it. The quickest place to look is the count. **A plan with more SIs than the ticket has ACs** is where over-splitting lives, so read those SIs first. A prefactoring SI adds no behavior by definition; for it, the tests become *existing tests stay green, and it names the AC it makes easy* (`enables AC-2`). One that enables nothing is refactoring for its own sake.
 
 `DS`'s 3× is a starting value, recalibrated from real plans; record the ratio in the finding. `DS` runs only above `gear: small`: across 1 to 3 SIs a ratio says nothing. `SZ` does not fire on an SI that is one red-green-refactor cycle at one seam because the slicing chose to verify it with one check, however many ACs it closes.
 
 **A slicing the owner decided is settled.** When the plan's `## Slicing` carries a `> Decided:` marker, `SZ` and `DS` do not raise an issue that would undo it: write what they would have said under `## Notes`, without an id, so the owner sees it and nothing is blocked. The other checks still apply in full: a merge that leaves an AC unowned (`CV`), untestable (`UT`) or off the node map (`DM`) is an issue whoever chose it. When a fix to another finding forces a new slicing, the plan goes back to the owner's slicing question; it is not re-sliced silently.
 
-`CV` and `SZ` are the two the author cannot reliably catch alone: coverage because omission is invisible from inside, and size because the author who wrote the slice believes it is one thing. `DM` exists because the plan claims to encode the node map and nothing used to check that claim.
-
-**`GR` is the only check in this suite that leaves the documents.** Every other category (here and in `/tm-doc-validate`) compares one artifact against another, which means a wrong assumption made early passes every gate, because it is internally consistent all the way down. Run the map's searches yourself: take each node marked `new`, grep the terms it says it searched for, and see whether the repository agrees. A node that turns out to already exist is the highest-value finding this stage can produce, because everything below it was about to be built twice.
+**`GR` is the only check in this suite that leaves the documents.** Run the map's searches yourself: take each node marked `new`, grep the terms it says it searched for, and see whether the repository agrees. A node that turns out to already exist is the highest-value finding this stage can produce, because everything below it was about to be built twice.
 
 **`PM` is the one check that reads the plan from the outside.** Every other category asks whether the plan is well-formed; this one asks whether it would survive. Assume the plan was implemented exactly as written, shipped, and failed. Then name the failure: a concrete input, state or sequence (an empty list, a retry after a partial write, two requests at once, the row that is not there, the dependency that times out) that no SI's actions or tests handle. Keep it inside the ticket's scope: a scenario only matters if an AC, the FDD or the node map implies the system must survive it; one outside that is a new requirement, which is scope, not a finding. **At most 3 per run, ranked by consequence.** A pre-mortem asked for failures will always produce some, and past three it is inventing them. A scenario an SI already handles is not a finding; name the SI and drop it.
 
@@ -109,6 +110,9 @@ fired: {<prefix>: <count>, ...}   # every id ever raised, open and resolved, by 
 |---|---|---|
 | <the ticket's Exclusions · an ADR · a guide and its rules file, with the router row that sent you there> | <the SIs or interfaces it binds> | <file:line of the rule applied> |
 
+## Validated state
+<the table `node "${CLAUDE_PLUGIN_ROOT}/scripts/validated-state.mjs" <plan.md> <the ticket> <the node map>` prints>
+
 ## Resolved
 <issues cleared on a re-run, moved here with their ID>
 
@@ -128,5 +132,3 @@ fired: {<prefix>: <count>, ...}   # every id ever raised, open and resolved, by 
 - **dirty** → tell the user exactly what to fix: *"validation.md has N open issues. Revise the plan (edit it or re-run /tm-plan <slug>), then re-run /tm-plan-validate <slug>."* Never auto-fix; never partially proceed.
   **The third `dirty` run stops the loop.** When `run` reaches 3 and the verdict is still `dirty`, say so at the top of the report and hand the decision to the owner as one structured choice: approve with the findings listed, amend what is upstream of the plan (the finding may come from the document it was derived from), or one more round, saying what changes this time. Agreement between models, or of one model with itself, does not prove the plan right: a round with nothing new repeats the last one.
 - **clean** → when the plan's `revision` is above 1, it changed after the owner approved its slicing: first show the SIs as they stand now next to the ones approved (added, merged, split, moved), so the owner sees what will be built. Then: *"Plan is clean. Run /tm-implement <slug> to build it SI by SI."* Starting `/tm-implement` is the owner's call. Recommend `/clear`, then `/tm-implement <slug>`: the plan and its validation are on disk, and the conversation that designed and planned the ticket is dead weight to the build. Name both modes (`/tm-implement <slug>` pauses after each SI, `/tm-implement <slug> continuous` does not), say that either begins writing code, and stop.
-
-`implement` reads this verdict and refuses to start on a `dirty` (or missing) validation. That refusal is the whole point of this stage.

@@ -2,6 +2,28 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 05: a plan is checked by a script before a validator spends a round on it
+
+- **`scripts/plan-check.mjs`.** `/tm-plan` runs it before handing the plan over and after every
+  amendment, and `/tm-plan-validate` takes its findings as findings, each under the prefix it carries:
+  a request that changed after the tickets were cut, a deliverable naming a script or a make target
+  the repository does not have, an SI that edits its own ticket, a criterion the plan does not account
+  for, a dependency that does not exist or closes a cycle, a ticket or a node map that is not on disk.
+  A command whose runner it does not know is listed as not judged. Run over 400 real plans, it found
+  nothing in 260 and a request that had moved in 136.
+- **`/tm-plan-validate` judges what changed since its last verdict.** `scripts/validated-state.mjs`
+  records each part of the plan, the ticket and the node map under `## Validated state`, and says
+  which parts changed. A plan nobody edited keeps its verdict without a second reading; an amended
+  one has the changed SIs, and what cites them, judged again (`skills/plan-validate/delta.md`).
+- **A step only the owner can do is an SI marked `Done by: owner`**, with the evidence it leaves.
+  `/tm-implement` never runs it and waits for the owner to record it in `progress.md`; the validator
+  files an unmarked one under `IC`.
+- **`blocker-state.mjs` reads `done (PR #123)` as done.** It compared the Status line with the bare
+  word, so a blocker the owner annotated still blocked.
+- `/tm-plan` no longer reads a kept review round (`.run-<n>.md`) as an earlier ticket's review.
+- `skills/plan-validate/SKILL.md` lost three sentences of rationale and its number in
+  `scripts/doc-ceiling.json` went from 17,194 to 17,109.
+
 ### Wave 04: a review round reads the one before it
 
 - **Each round keeps its record.** A re-run of `/tm-review` copies the review file to
