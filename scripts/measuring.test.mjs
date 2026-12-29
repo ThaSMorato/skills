@@ -36,7 +36,7 @@ test('the kind the extract gives a message sent mid-turn is one the analyst know
 
 // scripts/retro-measure.mjs groups the totals by the author fields of progress.md.
 test('the progress file records the effort the work ran at', () => {
-  assert.match(read('skills/implement/SKILL.md'), /^effort: /m)
+  assert.match(read('skills/implement/first-run.md'), /^effort: /m)
 })
 
 // scripts/flow-state.mjs opens the record; scripts/retro-measure.mjs sums the field.

@@ -10,21 +10,18 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
-const REVIEW = 'commands/tm-review.md'
 
 test('every finding leaves the fix phase with an Outcome line in the review file', () => {
-  assert.match(read(REVIEW), /`- \*\*Outcome:\*\* fixed /)
+  assert.match(read('skills/change-review/fixing.md'), /`- \*\*Outcome:\*\* fixed /)
 })
 
 test('uncommitted work is reviewed from the manifest the implement stage writes', () => {
-  const review = read(REVIEW)
-
   assert.deepEqual(
     {
-      written: read('skills/implement/SKILL.md').includes('`manifest.txt`'),
-      flag: review.includes('--worktree <manifest>'),
-      flagNamedToTheOwner: read('commands/tm-implement.md').includes('--worktree <manifest>'),
-      mode: /^mode: committed \| worktree$/m.test(review),
+      written: read('skills/implement/final-verification.md').includes('`manifest.txt`'),
+      flag: read('commands/tm-review.md').includes('--worktree <manifest>') && read('skills/change-review/SKILL.md').includes('`--worktree <manifest>`'),
+      flagNamedToTheOwner: read('skills/implement/final-verification.md').includes('--worktree .scratch/'),
+      mode: /^mode: committed \| worktree$/m.test(read('skills/change-review/review-file.md')),
     },
     { written: true, flag: true, flagNamedToTheOwner: true, mode: true },
   )

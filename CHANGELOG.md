@@ -2,6 +2,49 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 01: the documents read at every entry carry only what that entry uses
+
+- **`/tm-implement` reads what the entry it is in needs.** The skill was 20,572 bytes, read again
+  at every SI, and about half of it ran once. It is five files now. `SKILL.md` (9,853 bytes) is
+  the per-SI loop and what every entry needs; `preflight.md` is the checks of every entry;
+  `first-run.md` is what a fresh run does before the first SI (the blockers, what the owner
+  allows, the baseline, the task list and the mold of `progress.md`); `fix-loop.md` is read when
+  an SI's tests fail; `final-verification.md` after the last SI. A resumed run reads 11.6 KB where
+  it read 20.6. The text moved as it was. The stop between SIs is said once, in step 6 of the
+  loop: the opening paragraph, the Input, the Rules and the command no longer repeat it, and
+  `commands/tm-implement.md` is the pointer to the skill. `skills/implement/SKILL.md` leaves the
+  ceiling's exception list.
+
+- **`/tm-review` is a pointer, and the review is a stage skill.** The command held the whole
+  process, 18,538 bytes, against the anatomy's thin command. It is the `change-review` skill now
+  (`review` and `code-review` are names of Claude Code). `SKILL.md` (9,113 bytes) is the path every
+  review walks; `dispatch.md` says which lenses a diff leaves out and what every lens is told;
+  `review-file.md` is the frontmatter of the review file; `fixing.md` is read when a finding is
+  confirmed; `second-opinion.md` with `--second-opinion` and once the review is closed. A review
+  with nothing to fix reads 13.8 KB where it read 18.5. The text moved as it was, the call and the
+  review file are the same, and `commands/tm-review.md` leaves the ceiling's exception list.
+
+- **Three commands stop repeating their skill.** `/tm-plan` restated the re-entry of a plan and
+  the stop without a node map, `/tm-plan-validate` the list of checks, `/tm-pr` the lists of the
+  skill's preflight and postflight. Each sense is in the skill only. A command keeps what only it
+  says: `/tm-plan` the `amend` argument, the blockers read before slicing and the one next
+  command; `/tm-pr` the review that must exist before the body and the question before opening
+  the pull request.
+
+- **The artifact header cannot drift.** The four lines every artifact opens with (`plugin_version`,
+  `model`, `harness`, `instructions`), with how to fill each one, are written in 22 documents. They
+  stay there: a pointer would cost a read at every stage run. A rule in
+  `scripts/plugin-version.test.mjs` fails when one copy differs from the others or changes the
+  order, and the skill anatomy's checklist names the header.
+
+- **A line written in two documents fails `npm test`.** `scripts/copied-lines.mjs` refuses a line
+  of 120 bytes or more that two documents of `skills/`, `commands/`, `agents/` or `templates/`
+  hold, so a paste cannot bring back what this wave took out. `scripts/copied-lines.json` lists the
+  seven lines copied on purpose with how many documents hold each: the note a stage skill opens
+  with (33), the `instructions` line of the artifact header (22), and five pointers and
+  instructions that 2 to 5 commands, agents or skills each need. The rule sees a literal copy,
+  never the same sense in other words. `AGENTS.md` states it.
+
 ### Wave 00: the repository's own tooling
 
 No stage changes what it does in this wave. Every wave after it edits the text of a stage, and this

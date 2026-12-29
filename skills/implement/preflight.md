@@ -1,0 +1,8 @@
+> Part of the `implement` skill (see `SKILL.md`), read at every entry, before touching code.
+
+# Preflight: at every entry
+- **Validation gate:** read the sibling `validation.md`. If it is missing or `status: dirty`, abort: *"Plan is not clean. Run /tm-plan-validate <slug>."* Then compare its `plan_sha256` with `shasum -a 256 plan.md`: a mismatch means the plan changed after it was validated, so abort the same way, naming the change (*"plan.md changed since validation (revision <validated> → <now>)"*). A `validation.md` with no `plan_sha256` predates the check: say so and continue. This gate is non-negotiable.
+- **Branch check:** `git status` + current branch. If on the trunk (`main`/`master`/`dev`) or the tree is dirty with unrelated changes, stop and ask the user to set up the branch.
+- **Plan sanity:** the plan has Step Implementations, a Dependency Map, and Deliverables. If malformed, stop and report.
+- **Up to date with the base:** `git fetch`, then compare with `origin/<base>`. When the base is ahead and its changes touch files with uncommitted work here, put that work aside in **one** named stash of exactly those files, update, and pop it; never a pile of stashes. A conflict met while updating stops the run with its files, and is resolved only on the owner's say; after any merge or rebase that resolved one, follow `${CLAUDE_PLUGIN_ROOT}/skills/implement/after-merge.md` before the next SI.
+- **Dependencies installed:** the installed dependencies match the lockfile (`npm ls` / `pnpm install --frozen-lockfile --offline` dry run, `bundle check`, `pip check`, `go mod verify`, whichever the repo uses). When they do not, stop and ask the owner to install: a test that fails because a package is missing is not a red step.

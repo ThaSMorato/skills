@@ -51,7 +51,7 @@ test('the plan looks for the earlier reviews where the review stage writes them'
   const REVIEWS = '.scratch/<feature-slug>/reviews/'
 
   assert.deepEqual(
-    { written: read('commands/tm-review.md').includes(`${REVIEWS}<NN>-<slug>.md`), read: read('skills/ticket-plan/SKILL.md').includes(`${REVIEWS}*.md`) },
+    { written: read('skills/change-review/SKILL.md').includes(`${REVIEWS}<NN>-<slug>.md`), read: read('skills/ticket-plan/SKILL.md').includes(`${REVIEWS}*.md`) },
     { written: true, read: true },
   )
 })

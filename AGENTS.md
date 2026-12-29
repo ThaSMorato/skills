@@ -12,6 +12,10 @@ An edit under `skills/`, `commands/`, `agents/`, `templates/` or `adapters/`, or
 
 A stage document that grew fails `npm test`. A change that enlarges a document listed in `scripts/doc-ceiling.json` cuts another passage of it, or raises its number in the same diff, where the review sees it. Every other change to that list lowers a number or removes an entry, and no entry lifts the 40,000-byte limit (`scripts/doc-ceiling.mjs`).
 
+## A line written twice
+
+A line of 120 bytes or more written in two documents of `skills/`, `commands/`, `agents/` or `templates/` fails `npm test` (`scripts/copied-lines.mjs`): keep it in one and point at it from the others. `scripts/copied-lines.json` lists the lines copied on purpose, with how many documents hold each. A change that copies a listed line into one more document raises its number in the same diff, where the review sees it. Every other change to that list lowers a number or removes an entry.
+
 ## Testing a stage's text
 
 A test that reads a stage's text is a contract pin or a writing rule, never a phrase pin. `docs/anatomy/test-anatomy.md` tells the three apart: read it before writing or deleting one.

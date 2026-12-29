@@ -20,7 +20,3 @@ description: "Validate an implementation plan before coding (gaps, ambiguity, de
 Read `references/skills/plan-validate/index.md` and follow it to validate the plan for: the text after the skill name
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
-
-Read the plan and everything it answers to (the ticket, the node map it points at, the FDD, the ADRs, the boundary contract) and the repository behind it (the scripts and CI the Deliverables name, the installed source of the libraries the tests rely on), and scan for issues: inconsistencies, ambiguities, dependency gaps and cycles, untestable acceptance criteria, coverage gaps, SIs too big or too small, SIs that own no criterion, dispersion, divergence from the node map, deliverable commands the repo does not have, consequences of a requirement no SI handles, and criteria nobody can check with this ticket and its blockers. Write `validation.md` with a `status: clean | dirty` verdict and the `plan_sha256` of the plan it judged.
-
-If dirty, report exactly what to fix. If clean, show what changed since the owner approved the slicing (when the plan was revised), then tell the user to run `$thasmorato-skills:tm-implement <slug>`, and stop. A slicing the owner decided (`## Slicing`) is not re-opened by the size and balance checks.

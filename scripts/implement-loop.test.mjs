@@ -10,20 +10,21 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
-const IMPLEMENT = 'skills/implement/SKILL.md'
-const progressFrontmatter = read(IMPLEMENT).match(/```markdown\n---\nkind: progress\n([\s\S]*?)\n---\n/)?.[1] ?? ''
+// The mold of `progress.md`, read once, when a fresh run creates the file.
+const PROGRESS_MOLD = 'skills/implement/first-run.md'
+const progressFrontmatter = read(PROGRESS_MOLD).match(/```markdown\n---\nkind: progress\n([\s\S]*?)\n---\n/)?.[1] ?? ''
 
 // Read by the loop itself, in the sessions after the one that wrote them.
 test('progress.md records what was already failing before the first SI', () => {
   assert.deepEqual(
-    { field: /^baseline_failures: /m.test(progressFrontmatter), section: /^## Baseline$/m.test(read(IMPLEMENT)) },
+    { field: /^baseline_failures: /m.test(progressFrontmatter), section: /^## Baseline$/m.test(read(PROGRESS_MOLD)) },
     { field: true, section: true },
   )
 })
 
 test('the Deviation line an SI records is the one the spec review reads', () => {
   assert.deepEqual(
-    { recorded: read(IMPLEMENT).includes('- **Deviation:**'), read: read('agents/review-spec.md').includes('`Deviation:`') },
+    { recorded: read(PROGRESS_MOLD).includes('- **Deviation:**'), read: read('agents/review-spec.md').includes('`Deviation:`') },
     { recorded: true, read: true },
   )
 })
