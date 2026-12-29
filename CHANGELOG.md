@@ -2,6 +2,19 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 04: a review round reads the one before it
+
+- **Each round keeps its record.** A re-run of `/tm-review` copies the review file to
+  `reviews/<NN>-<slug>.run-<n>.md` before writing; `reviews/<NN>-<slug>.md` stays the latest round,
+  the one the scripts read. The record gains `reviewed_head`, the commit the round read.
+- **From the second round on, a lens gets the round before and the delta** (`git diff
+  <reviewed_head>..HEAD`; in worktree mode, against the kept diff). The delta is reviewed as a first
+  review. A finding on a line the delta did not touch is raised only with an `Escaped round <n>` line
+  saying why that round passed it, and is counted in `late`. An empty delta ends the round. The rule
+  is `skills/change-review/rounds.md`, read only when the ticket already has a review.
+- **A severity floor for a defect of the plan.** A finding whose fix is above the code sends the work
+  back to the plan only from `high` up; below that it is fixed in the change or deferred.
+
 ### Wave 03: a run nobody answers has its own branch
 
 - **`unattended`, a word of the arguments.** Nine commands take it (`/tm-implement`, `/tm-review`,

@@ -65,6 +65,16 @@ describe('flowState and resolveTicket', () => {
     )
   })
 
+  test('a round kept beside the review is not read as the review: the review is the latest round', () => {
+    ticket('ledger', '01-read-model')
+    put('.scratch/ledger/reviews/01-read-model.run-1.md', '---\nkind: review\nrun: 1\nfindings: 7\n---\n')
+    put('.scratch/ledger/reviews/01-read-model.md', '---\nkind: review\nrun: 2\nfindings: 1\n---\n')
+
+    const sut = ticketOf(flowState({ cwd: repo }), 'ledger', '01-read-model')
+
+    assert.deepEqual({ run: sut.review.run, findings: sut.review.findings }, { run: 2, findings: 1 })
+  })
+
   test('a second opinion in the other harness is read from its own file, beside the review', () => {
     ticket('ledger', '01-read-model')
     put('.scratch/ledger/reviews/01-read-model.md', '---\nkind: review\nopinion: first\nharness: claude-code\n---\n')

@@ -6,6 +6,7 @@ The user decides what to fix. Ask it as one structured choice (gate `review: cut
 - **A value no source gives** (the new limit, the words of a message) is asked without a recommendation: a recommended value is an assumption in disguise.
 - **A finding that cites a rule the project wrote** (a guideline, a stack guide, an ADR) recommends complying; deviating is the other option, and an ADR if it should last.
 - **A finding against a decision approved above this ticket** (the FDD, the plan) that changed after the approval: the recommended option is to deliver as approved, with a follow-up for the change; reopening the approved design is the other.
+- **A finding whose fix is above the code** (the plan prescribes what a guide forbids, the ticket asks for what an ADR rules out) sends the work back to the plan only when it is `high` or `critical`: an amended plan costs a validation, a rebuild and a whole review again. Below that, fix it in this change when the code can comply with the plan as it is; otherwise it is `deferred`, with a follow-up.
 - **A pre-existing defect that blocks one of this ticket's ACs** is offered as fix in this ticket: an AC this ticket cannot pass is this ticket's to fix, however old the cause.
 
 ### Fixing what was chosen
