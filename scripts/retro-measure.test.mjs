@@ -331,7 +331,7 @@ describe('the one list of measured fields', () => {
   const producers = {
     ticket: 'templates/ticket.md',
     plan: 'skills/ticket-plan/PLAN-FORMAT.md',
-    progress: 'skills/implement/SKILL.md',
+    progress: 'skills/implement/first-run.md',
     validation: 'skills/plan-validate/SKILL.md',
     review: 'commands/tm-review.md agents/review-verifier.md',
     second_opinion: 'commands/tm-review.md',

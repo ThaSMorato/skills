@@ -2,6 +2,19 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 01: the documents read at every entry carry only what that entry uses
+
+- **`/tm-implement` reads what the entry it is in needs.** The skill was 20,572 bytes, read again
+  at every SI, and about half of it ran once. It is five files now. `SKILL.md` (9,853 bytes) is
+  the per-SI loop and what every entry needs; `preflight.md` is the checks of every entry;
+  `first-run.md` is what a fresh run does before the first SI (the blockers, what the owner
+  allows, the baseline, the task list and the mold of `progress.md`); `fix-loop.md` is read when
+  an SI's tests fail; `final-verification.md` after the last SI. A resumed run reads 11.6 KB where
+  it read 20.6. The text moved as it was. The stop between SIs is said once, in step 6 of the
+  loop: the opening paragraph, the Input, the Rules and the command no longer repeat it, and
+  `commands/tm-implement.md` is the pointer to the skill. `skills/implement/SKILL.md` leaves the
+  ceiling's exception list.
+
 ### Wave 00: the repository's own tooling
 
 No stage changes what it does in this wave. Every wave after it edits the text of a stage, and this

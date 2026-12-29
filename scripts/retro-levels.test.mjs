@@ -59,7 +59,7 @@ test('every report records itself, and the cross-project report lists the regist
 
 test('the state the flow-state script gives a finished feature is the one the implement stage looks for', () => {
   assert.deepEqual(
-    { script: read('scripts/flow-state.mjs').includes("'awaiting-retro'"), implement: read('skills/implement/SKILL.md').includes('`awaiting-retro`') },
+    { script: read('scripts/flow-state.mjs').includes("'awaiting-retro'"), implement: read('skills/implement/final-verification.md').includes('`awaiting-retro`') },
     { script: true, implement: true },
   )
 })

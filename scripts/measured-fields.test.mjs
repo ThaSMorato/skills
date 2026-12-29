@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
-const progressFrontmatter = read('skills/implement/SKILL.md').match(/```markdown\n---\nkind: progress\n([\s\S]*?)\n---\n/)?.[1] ?? ''
+const progressFrontmatter = read('skills/implement/first-run.md').match(/```markdown\n---\nkind: progress\n([\s\S]*?)\n---\n/)?.[1] ?? ''
 const ticketFrontmatter = read('templates/ticket.md').match(/-->\n\n---\n([\s\S]*?)\n---\n/)?.[1] ?? ''
 
 test('the progress file records what the retro sums', () => {

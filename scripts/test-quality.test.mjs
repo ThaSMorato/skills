@@ -16,7 +16,7 @@ const stageDocuments = ['skills', 'commands', 'agents'].flatMap((folder) => read
 const citedOutsideTheSkill = (title) => stageDocuments.some((path) => !path.startsWith('skills/testing/') && read(path).includes(title))
 
 test('progress.md has a line for the mutation that showed each new case red', () => {
-  assert.match(read('skills/implement/SKILL.md'), /^- \*\*Mutation:\*\* /m)
+  assert.match(read('skills/implement/first-run.md'), /^- \*\*Mutation:\*\* /m)
 })
 
 // The test audit and the tests lens send their reader to the section by its title.

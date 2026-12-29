@@ -21,7 +21,7 @@ test('the page for parallel sessions has one path for its writer, the router and
       sections: ['Ports', 'Database', 'Env file', 'Automations', '.scratch in a worktree'].filter((section) => !new RegExp(`^## \\d+\\. ${section.replace('.', '\\.')}`, 'm').test(template)),
       writer: read('agents/guideline-generator.md').includes(PAGE),
       routed: read('templates/guidelines.md').includes(PAGE),
-      reader: read('skills/implement/SKILL.md').includes(PAGE),
+      reader: read('skills/implement/first-run.md').includes(PAGE),
     },
     { sections: [], writer: true, routed: true, reader: true },
   )

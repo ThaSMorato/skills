@@ -18,7 +18,7 @@ test('a judge records which run its verdict is', () => {
 
 test('progress.md has the section a stop report writes an open prerequisite to', () => {
   assert.deepEqual(
-    { progress: /^## Open prerequisites$/m.test(read('skills/implement/SKILL.md')), written: read('skills/asking/handoff.md').includes('`## Open prerequisites`') },
+    { progress: /^## Open prerequisites$/m.test(read('skills/implement/first-run.md')), written: read('skills/asking/handoff.md').includes('`## Open prerequisites`') },
     { progress: true, written: true },
   )
 })

@@ -21,9 +21,9 @@ test('uncommitted work is reviewed from the manifest the implement stage writes'
 
   assert.deepEqual(
     {
-      written: read('skills/implement/SKILL.md').includes('`manifest.txt`'),
+      written: read('skills/implement/final-verification.md').includes('`manifest.txt`'),
       flag: review.includes('--worktree <manifest>'),
-      flagNamedToTheOwner: read('commands/tm-implement.md').includes('--worktree <manifest>'),
+      flagNamedToTheOwner: read('skills/implement/final-verification.md').includes('--worktree .scratch/'),
       mode: /^mode: committed \| worktree$/m.test(review),
     },
     { written: true, flag: true, flagNamedToTheOwner: true, mode: true },
