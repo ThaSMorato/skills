@@ -19,7 +19,7 @@ Read the context that says what the screen is for: the PRD or FDD and the ticket
 **Done when** the screen, the task, the users, the device classes and the mode are named, and the owner has confirmed the scope.
 
 ## 2. See it run
-Find a browser tool and the running server the way `$thasmorato-skills:tm-acceptance` does (`references/skills/acceptance/index.md`, step 2): search for the tool, read the dev command and port, retry a failed navigation once, then ask the owner to start the server. Walk the task once **without judging**, to learn it. Capture the screen at the widths the project supports (at least a phone width and a desktop width) and in each state you can reach: default, loading, empty, error, and the screen with real data. Save the captures under `.scratch/ui-audit/<screen-slug>/`.
+Find a browser tool and the running server the way `$thasmorato-skills:tm-acceptance` does (`references/skills/acceptance/index.md`, step 2, and its `browser.md`: one session for this run, closed when the captures end): search for the tool, read the dev command and port, retry a failed navigation once, then ask the owner to start the server. Walk the task once **without judging**, to learn it. Capture the screen at the widths the project supports (at least a phone width and a desktop width) and in each state you can reach: default, loading, empty, error, and the screen with real data. Save the captures under `.scratch/ui-audit/<screen-slug>/`.
 
 **Done when** each reachable state has a capture at each width, and each unreachable state is named with the reason.
 

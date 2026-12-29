@@ -2,7 +2,7 @@
 
 # Visual checks: what the user can actually see
 
-A screenshot is read by a model, and a model reading a picture sees what it expects: a thumbnail that failed to load looks like a grey card, a button half under a banner looks like a button. These four checks ask the page instead. Run them in the browser tool's script evaluation, on each element an item says the user sees (the image, the control, the message), and record what each returned as the verdict's Check.
+A screenshot is read by a model, and a model reading a picture sees what it expects: a thumbnail that failed to load looks like a grey card, a button half under a banner looks like a button. These checks ask the page instead. Run them in the browser tool's script evaluation (`browser.md` says how a CLI takes the function), on each element an item says the user sees (the image, the control, the message), and record what each returned as the verdict's Check.
 
 | Check | Fails when | Measures |
 |---|---|---|
@@ -10,6 +10,7 @@ A screenshot is read by a model, and a model reading a picture sees what it expe
 | **In the viewport** | the element's box lies outside `window.innerWidth` × `window.innerHeight` at the width checked, with no scroll that reaches it | the user cannot see it without knowing where to look |
 | **Not clipped** | an ancestor with `overflow` other than `visible` cuts the element's box (its box is larger than what the ancestor shows), or its own size is 0 | part of it, or all of it, is hidden |
 | **Clickable at its center** | `document.elementFromPoint` at the center of a control returns neither the control nor something inside it | another element covers it: a click lands elsewhere |
+| **Seen against its surface** | a border, an outline, a ring or a fill the item says the user sees has the computed color of the surface under it, the nearest ancestor that paints a background | it is painted, in the right token, and nobody can see it |
 
 ```js
 // Pass the selector of one element an item names; returns one entry per check.
@@ -28,10 +29,25 @@ A screenshot is read by a model, and a model reading a picture sees what it expe
     if (box.left < shown.left || box.top < shown.top || box.right > shown.right || box.bottom > shown.bottom) clippedBy = parent.tagName.toLowerCase()
   }
   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
-  return { found: true, mediaLoaded: media, inViewport, clippedBy, clickableAtCenter: hit === el || el.contains(hit) }
+  const TRANSPARENT = 'rgba(0, 0, 0, 0)'
+  let surface = 'rgb(255, 255, 255)' // the canvas, when no ancestor paints a background
+  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+    const painted = getComputedStyle(parent).backgroundColor
+    if (painted !== TRANSPARENT) { surface = painted; break }
+  }
+  const style = getComputedStyle(el)
+  const isRing = (layer) => layer.includes(surface) && (layer.replace(surface, '').match(/-?[\d.]+px/g) ?? []).some((length) => parseFloat(length) !== 0)
+  const paints = {
+    fill: style.backgroundColor === surface,
+    border: parseFloat(style.borderTopWidth) > 0 && style.borderTopColor === surface,
+    outline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 && style.outlineColor === surface,
+    ring: style.boxShadow.split(/,(?![^(]*\))/).some(isRing),
+  }
+  const sameAsSurface = Object.keys(paints).filter((paint) => paints[paint])
+  return { found: true, mediaLoaded: media, inViewport, clippedBy, clickableAtCenter: hit === el || el.contains(hit), sameAsSurface }
 }
 ```
 
 Scroll the element into view before the clipping and center checks when the item is about the element itself rather than about where it first appears; when the item says it is visible on arrival ("above the fold", "on load"), check before scrolling.
 
-A check that fails is the verdict: the item fails, whatever the screenshot looks like. A check that cannot run (no script evaluation in the browser tool) leaves the verdict `capture only`, and the record says so.
+A check that fails is the verdict: the item fails, whatever the screenshot looks like. `sameAsSurface` fails an item only for the paint the item is about: a card filled like its page is ordinary, and a focus ring the item says the user sees is not. A check that cannot run (no script evaluation in the browser tool) leaves the verdict `capture only`, and the record says so.

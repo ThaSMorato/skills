@@ -34,7 +34,7 @@ Look facts up instead of asking them (the content's limits are in the schema; th
 **Done when** the brief is written in the spec's Brief section and the owner has confirmed it; the decisions a builder must not invent are listed as open or decided.
 
 ## 3. Directions
-Follow `references/skills/ui-design/directions.md`: three directions of equal weight, each a short contract and a built HTML page with captures, plus the category-standard option. Build them:
+Follow `references/skills/ui-design/directions.md`: three directions of equal weight, each a short contract and a built HTML page with captures, plus the category-standard option. The captures need a browser: find it, name its session and close it when the last capture is taken, by `references/skills/acceptance/browser.md`. Build them:
 - **brownfield**: as a throwaway page or route inside the project, with its real components and tokens, so what the owner approves is buildable as shown;
 - **greenfield**: as one standalone HTML file per direction (read the `visuals` skill (`references/skills/visuals/index.md`) for the HTML conventions).
 

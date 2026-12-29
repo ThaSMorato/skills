@@ -2,6 +2,22 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 19: the stages that drive a browser
+
+- **A browser is found in three places, in order** (`skills/acceptance/browser.md`): the project's
+  own record in the router's Data sources, a browser CLI on the PATH (`playwright-cli`,
+  `agent-browser`), then the harness's tools and MCP servers. The plugin takes whichever is there
+  and prefers none. The search no longer names a tool only Claude Code has.
+- **One session per run, closed when the checks end.** A CLI's session is named for the run, and
+  the browser is closed before the report, with the closing recorded under `## Means provided`.
+  `/tm-acceptance`, its checker, `/tm-ui-audit` and `/tm-ui-design` follow the same file.
+- **A fifth visual check: seen against its surface** (`skills/acceptance/visual-checks.md`). A
+  border, an outline, a ring or a fill in the computed color of the surface under it fails the
+  item that says the user sees it. The function is run by the tests from the document that holds
+  it, and was run in a real browser through both CLIs: a ring in the surface's color came back
+  `["ring"]`, a ring of another color `[]`.
+- `skills/acceptance/SKILL.md` fell from 13,905 to 13,899 on the ceiling list.
+
 ### Wave 18: the facts of a project
 
 - **A script someone runs by hand is a row of the commands table**, with a `Symptom` column
