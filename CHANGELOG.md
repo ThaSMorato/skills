@@ -2,6 +2,19 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 13: the amendment in one pass
+
+- **After its gate, `/tm-change` amends the radius in one pass** (`skills/change/amend.md`): it
+  dispatches the writer of each document's stage, all at once, each with the change file as its
+  only source and its own sections, then validates once, by the delta, each pair with an amended
+  end, in a context that did not write them. A `dirty` pair is not looped on: its stage, typed
+  again, revises against the verdict.
+- **A small radius is amended in the session**: one document, at most three sections, false by the
+  same sentence. A line of the boundary contract had cost a whole `/tm-boundaries`.
+- **A ticket set or a plan already validated that cites the decision goes back to `dirty`**, with
+  a finding that quotes the change. This part can be cut without the rest.
+- A test holds each writer the pass dispatches to the one its stage's command calls.
+
 ### Wave 12: the radius of a change
 
 - **`/tm-change "<the new decision>"`** is the door for a change of something the documents already

@@ -1,6 +1,6 @@
 ---
 name: tm-change
-description: "Change a decision the documents already hold; record it once, find every place it is written, from the PRD to the open plans, and show the radius and the route before anything is rewritten."
+description: "Change a decision the documents already hold; record it once, find every place it is written, from the PRD to the open plans, show the radius and the route before anything is rewritten, then amend it in one pass."
 ---
 
 > **Codex.** Paths that start with `references/` are inside this skill's folder (the folder of this `SKILL.md`);
@@ -17,6 +17,11 @@ description: "Change a decision the documents already hold; record it once, find
 > Read **one document per command**, and never ask for less output than the default. A list of sources in a stage is
 > read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the
 > missing lines by range (`sed -n '<from>,<to>p' <file>`) before acting on the document.
+
+> **Codex setup.** This stage spawns plugin subagents. Before anything else, read
+> `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
+> is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
 **Argument** (the text after the skill name): "<the new decision, in one sentence>" [<effort>]
 

@@ -1,6 +1,6 @@
 ---
 name: change
-description: Take a change of a decision the documents already hold; record it once, find where the old decision is written, and show the radius and the route before anything is rewritten. Use from $thasmorato-skills:tm-change.
+description: Take a change of a decision the documents already hold; record it once, find where the old decision is written, show the radius and the route before anything is rewritten, then amend the radius in one pass. Use from $thasmorato-skills:tm-change.
 disable-model-invocation: true
 user-invocable: false
 ---
@@ -32,7 +32,7 @@ terms: []
 ## Route
 ```
 
-`status` goes `recorded`, `mapped` (step 4), then `abandoned` when the owner gives it up at the gate.
+`status` goes `recorded`, `mapped` (step 4), then `amended` after the pass, or `abandoned` when the owner gives it up at the gate.
 
 The change arrives decided. A change whose new decision is still open is not one yet: name `$thasmorato-skills:tm-interview` or `$thasmorato-skills:tm-decision-map`, and stop.
 
@@ -60,4 +60,4 @@ Write the tables under `## Radius` and the commands under `## Route` in the chan
 ## 5. Gate
 The owner reads the radius and chooses, as a structured choice: go on with this route, narrow it (naming what leaves, and why it stays true), or abandon the change (`status: abandoned`, with the reason). The cost is on the table before anything is rewritten.
 
-Close on the first command of the route, per the hand-off. Each stage of the route is given the change file as its source.
+**When the owner goes on**, read `references/skills/change/amend.md`: the documents of the radius are amended in one pass and validated once. A stage the owner runs afterwards is given the change file as its source.

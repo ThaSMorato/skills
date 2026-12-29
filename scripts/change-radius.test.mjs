@@ -179,3 +179,35 @@ describe('the change stage and the script it calls', () => {
     assert.deepEqual({ read, missing: read.filter((field) => !printed.includes(field)) }, { read: ['route', 'shipped', 'searched'], missing: [] })
   })
 })
+
+// The door amends the radius by calling the writer of each document's stage. The writer it names for a
+// stage has to be the one that stage's command calls, and the stages it names are the ones the route prints.
+describe('the amendment pass and the stages it stands in for', () => {
+  const pluginRoot = join(dirname(new URL(import.meta.url).pathname), '..')
+  const read = (path) => readFileSync(join(pluginRoot, path), 'utf8')
+  const WRITER_ROW = /^\| `\/(tm-[a-z-]+)[^|]*\| call the Agent tool with `([a-z-]+)`/gm
+  const writers = [...read('skills/change/amend.md').matchAll(WRITER_ROW)].map(([, stage, writer]) => ({ stage, writer }))
+
+  test('each writer the pass dispatches is the one its stage calls', () => {
+    const others = writers.filter(({ stage, writer }) => !read(`commands/${stage}.md`).includes(`Call the Agent tool with \`${writer}\``))
+
+    assert.deepEqual({ listed: writers.length > 0, others }, { listed: true, others: [] })
+  })
+
+  test('every document stage the route can print has its writer in the pass', () => {
+    const root = mkdtempSync(join(tmpdir(), 'change-radius-'))
+    const put = (path) => {
+      mkdirSync(dirname(join(root, path)), { recursive: true })
+      writeFileSync(join(root, path), '## Any\na grouped card\n')
+    }
+    for (const path of ['docs/product/prd.md', 'docs/architecture/hld.md', 'docs/architecture/components.md', 'docs/features/README.md', 'docs/features/feed/fdd.md', 'docs/architecture/boundaries.md']) put(path)
+    const printed = changeRadius({ root, terms: ['grouped card'] }).route.map((command) => command.split(' ')[0].slice(1))
+    rmSync(root, { recursive: true, force: true })
+
+    assert.deepEqual(printed.filter((stage) => !writers.some((row) => row.stage === stage)), [])
+  })
+
+  test('the stage sends the owner who goes on to the pass', () => {
+    assert.ok(read('skills/change/SKILL.md').includes('${CLAUDE_PLUGIN_ROOT}/skills/change/amend.md'))
+  })
+})
