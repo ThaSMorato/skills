@@ -129,26 +129,16 @@ describe('summarizeEvalRuns', () => {
   })
 })
 
-describe('the skill anatomy says how to test a skill without contamination', () => {
+// The anatomy gives the author two command lines: this repository's eval script, and the `claude` CLI.
+describe('the skill anatomy names the commands a skill is tested with', () => {
   const anatomy = readFileSync(join(root, 'docs', 'anatomy', 'skill-anatomy.md'), 'utf8')
-  const section = anatomy.split(/^## /m).find((part) => part.startsWith('Testing a skill')) ?? ''
 
-  test('description triggering is measured by the eval suite, per model', () => {
-    assert.match(section, /`node scripts\/skill-evals\.mjs plan`/)
-    assert.match(section, /near miss/)
+  // scripts/skill-evals.mjs takes `plan`.
+  test('the eval suite is run with the subcommand the script parses', () => {
+    assert.match(anatomy, /`node scripts\/skill-evals\.mjs plan`/)
   })
 
-  test('a live test drops the harness context that could make it pass for the wrong reason', () => {
-    assert.match(section, /--setting-sources project,local/)
-    assert.match(section, /--strict-mcp-config/)
-  })
-
-  test('a live test runs where no file already holds the answer', () => {
-    assert.match(section, /outside the plugin's source/)
-    assert.match(section, /fixture/)
-  })
-
-  test('the checklist asks for it', () => {
-    assert.match(anatomy, /- \[ \] An open skill has a `-fires` and a `-near-miss` case under `evals\/`/)
+  test('a live test is run with the flags that drop the harness context', () => {
+    assert.deepEqual(['--setting-sources project,local', '--strict-mcp-config'].filter((flag) => !anatomy.includes(`\`${flag}\``)), [])
   })
 })

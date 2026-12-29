@@ -152,6 +152,63 @@ sentence, and a document that grew is refused.
     finding never makes the steering verdict `dirty`; the guardrails inventory looks for dead code,
     cycles and warnings let through (`knip`, `vulture`, `deadcode`, `madge`), and the message of a
     dependency-linter rule names the fix.
+  - **Re-sending the context less** (0.7.1, Wave D): a living document is read by its outline and the
+    sections an effort touches, and searched before anything is added; the PRD writer moves the
+    `## JSON contract` of an old PRD beside it, which the validator reads as a relocation, not a
+    removal; a hand-off reads "you run: `/clear`, then" the next command, in `asking`, in the command
+    anatomy, in `/tm-flow` and in the six stages that name what comes next; what only the
+    conversation holds is written by `/tm-handoff` before `/clear`; one wait per command, once per
+    SI, and in Codex a wait that returns early is followed by another long one; `/tm-acceptance`
+    sends the checker to the route and the control, and the checker reads a snapshot before a
+    source file; `/tm-review` lists the changed files once (`git diff --name-only`), resolves the
+    guides once from the routing table, runs `review-ui` and `review-data` only when the diff
+    touches their surface (the data one decided from the hunks), runs every other lens on every
+    diff, defines **documentation only**, and runs the full set when in doubt; `review-standards`
+    reads the Non-negotiables on every review, the guides the review resolved, and the ADRs whose
+    `scope` is `repo-wide`; `/tm-flow-report` names the agent of its fan-out; the session analysis
+    passes over a session that only ran it, one session per stage.
+  - **The catalogs a review loads** (0.7.0, Wave B), one case each, which a project hit and the
+    catalog lacked: bcrypt is only CPU-hard and truncates at 72 bytes, with the minimum Argon2id,
+    scrypt and bcrypt parameters; a sealed session cookie (Iron Session) has no revocation of its
+    own; refresh rotation consumes atomically, revokes the whole family, and survives a concurrent
+    refresh (grace window, single-flight); a one-time link in a GET is consumed by a link scanner
+    (`#token=`); a secret typed in a terminal stays in the shell history; a login that returns early
+    for an unknown user needs a dummy hash; `NEXT_PUBLIC_` ships to every visitor (`server-only`);
+    existence disclosure, 404 or 403, where masking is not authorizing; `review-docs` checks a
+    generated OpenAPI spec for a schema with no `properties` and for every status the handler
+    returns; `review-architecture` reads `apparent-modularization.md`, the smell with the deletion
+    test; a business rule at the edge (guard, interceptor, middleware) is a smell the web detail
+    points at; a swallowed error is judged by the boundary of the unit of work (dead-letter); a
+    compensation inside one database is a finding; a stack guide mines **Runtime assets**,
+    **Configuration** and **Migrations**; Playwright names the app started outside `webServer` and
+    the server-side call `page.route` cannot see; MSW has an E2E mode in `instrumentation.ts`; a
+    Mermaid label with a syntax character is quoted.
+  - **Agent documents and the session analysis** (0.7.1, Wave C): `writing-for-agents` holds its
+    seven sections and each named rule under them, and the skill anatomy points at it without
+    restating its terms; the guideline generator, the two guide generators, the retro and the
+    session analysis call the skill before they write; the session analysis reads the steering
+    files of both scopes for no-ops and for rules in the wrong home, cites a personal file by file
+    and line number, never quoted or paraphrased, and lists an instruction the session never
+    exercised as **Not exercised**, never as a no-op; a query that found nothing is not a failed
+    call; an error then a retry is a signal, and tool economy is judged on whether a call failed
+    and how many characters came back.
+  - **Skill descriptions** (0.7.0, Wave K): the descriptions of `architecture`, `clean-code`,
+    `data-access` and `security` open with the trigger ("Use when someone asks") and say to load
+    the skill even when the problem looks familiar. Whether a description fires is measured by
+    `claude plugin eval` over `evals/`.
+  - **Artifacts and audits**: the `instructions:` list of an artifact is filled from the sentinels
+    the harness loaded, never by opening a file to find one (the 22 producers); the dependency
+    auditor reads the declaration files of agent extensions only through the script and reports env
+    names, never values; a live test of a skill runs outside the plugin's source, with no fixture
+    that names the answer.
+
+  Where every document of a kind already complied, a pin on a typed list of files became a rule over
+  the folder: no document tags a finding with the old two levels, no living-document template
+  carries a milestone tag, no document tells its reader to read a living document whole, and no
+  document sends the owner to the next command without `/clear` before it. Of 311 tests of text
+  (the estimate was about 209), 93 are deleted, 19 are held by a rule over a folder, 2 became a
+  contract, 76 keep only their contract and 121 stay as they were; `scripts/content-rules.test.mjs`
+  had nothing left and is gone. `npm test` runs 536 tests, down from 649.
 
 ## 0.7.3
 

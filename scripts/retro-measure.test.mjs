@@ -353,14 +353,11 @@ describe('the one list of measured fields', () => {
     assert.deepEqual(unwritten, [])
   })
 
-  test('the skill, the template and the flow report name the script, and none keeps a field list of its own', () => {
+  test('no reader of the measurements keeps a field list of its own', () => {
     const readers = ['skills/retro/SKILL.md', 'templates/retro.md', 'skills/flow-report/SKILL.md']
     const listed = (text) => [...new Set(Object.values(MEASURED_FIELDS).flat())].filter((field) => text.includes(`\`${field}\``))
 
-    assert.deepEqual(
-      { citing: readers.filter((path) => !read(path).includes('scripts/retro-measure.mjs')), listing: readers.filter((path) => listed(read(path)).length > 2) },
-      { citing: [], listing: [] },
-    )
+    assert.deepEqual(readers.filter((path) => listed(read(path)).length > 2), [])
   })
 
   test('the flow report reads the script by its sections, every one it prints, so a new field arrives without an edit', () => {

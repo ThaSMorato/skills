@@ -35,16 +35,12 @@ const producers = {
   'pr-map': 'skills/pr-map/SKILL.md',
 }
 
+// scripts/retro-measure.mjs groups its totals by these fields, and reads `instructions` for the
+// sentinel check it prints per harness.
 for (const [kind, path] of Object.entries(producers)) {
-  test(`${kind} (${path}) records plugin_version, model and harness next to its kind`, () => {
+  test(`${kind} (${path}) records plugin_version, model, harness and the instruction sentinels next to its kind`, () => {
     const text = readFileSync(join(root, path), 'utf8')
 
-    assert.match(text, new RegExp(`kind: ${kind}\\nplugin_version: .*\\nmodel: .*\\nharness: `))
-  })
-
-  test(`${kind} (${path}) records the instruction sentinels the harness loaded, never looked up`, () => {
-    const text = readFileSync(join(root, path), 'utf8')
-
-    assert.match(text, /\nharness: .*\ninstructions: \[<.*never open a file to find one.*>\]\n/)
+    assert.match(text, new RegExp(`kind: ${kind}\\nplugin_version: .*\\nmodel: .*\\nharness: .*\\ninstructions: \\[`))
   })
 }
