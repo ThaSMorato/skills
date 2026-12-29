@@ -2,6 +2,19 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 16: steering, pairs and pruning
+
+- **`/tm-steering-validate` compares each `CLAUDE.md` with the `AGENTS.md` beside it**, and this
+  machine's global pair (`~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`). `steering-files.mjs`
+  prints `pairs`, each `same`, `imports` or `diverges`, with the lines the two do not share. A pair
+  that tells the two harnesses different things is the new finding `PD`, and makes the verdict
+  `dirty`. A file that imports its pair cannot fall behind it. A finding on the global pair cites
+  lines and quotes nothing: the verdict file is committed.
+- **`/tm-steering-validate prune`** reads the guides rule by rule and proposes which to cut
+  (`skills/steering-validate/pruning.md`): `stale`, `contradicts`, `duplicate`, `no-op`,
+  `wrong home`, or `mechanical`, which carries the check and how many places break it today. It
+  proposes only, and changes no verdict.
+
 ### Wave 24: the terms of a glossary
 
 - **The glossary bar** (`skills/domain-model/glossary-bar.md`, beside the ADR bar) says what an

@@ -2,28 +2,72 @@
 // Finds every file that steers an agent in this repo (CLAUDE.md and AGENTS.md at any level,
 // path-scoped rules under .claude/rules/, the repo's skills and guides, the guidelines router) and
 // what in them is mechanically wrong: a referenced path that does not exist (`stale`), and a rule
-// whose paths match no file yet (`unmatched`, which may be for files still to come). Whether two of
-// them contradict each other is a judgement, left to /tm-steering-validate.
+// whose paths match no file yet (`unmatched`, which may be for files still to come), and the lines a
+// CLAUDE.md and the AGENTS.md beside it do not share (`pairs`, the global pair of this machine
+// included). Whether two files contradict each other is a judgement, left to /tm-steering-validate.
 // Usage: node steering-files.mjs [--root <dir>]   (prints JSON)
 // No dependencies beyond the Node standard library.
 
 import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { homedir } from 'node:os'
+import { dirname, join, relative, resolve } from 'node:path'
 
 const SKIPPED_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'vendor', 'coverage', '.scratch', '.next', 'target'])
 const INSTRUCTION_FILES = { 'CLAUDE.md': 'claude-md', 'CLAUDE.local.md': 'claude-md', 'AGENTS.md': 'agents-md' }
 const INLINE_CODE = /`([^`\n]+)`/g
 const NOT_A_PATH = /[\s<>*{}$()|:'"]|^https?:|^-/
 const LINE_SUFFIX = /:\d+(-\d+)?$/
+const IMPORT_LINE = /^@(\S+)$/
+// Each harness reads its global file from its own folder of the home directory.
+const GLOBAL_PAIR = { claude: '.claude/CLAUDE.md', agents: '.codex/AGENTS.md' }
 
-export function readSteering({ root }) {
+/** `home` is the home directory whose global pair is compared; without it only the repo's pairs are. */
+export function readSteering({ root, home }) {
   const files = walk(root, root).map((path) => describe(root, path)).filter(Boolean).sort((a, b) => (a.path < b.path ? -1 : 1))
   return {
     root,
     files,
     stale: files.flatMap((file) => staleReferences(root, file.path)),
     unmatched: files.filter((file) => file.kind === 'rule' && file.paths.length && !file.paths.some((pattern) => matchesAny(root, pattern))).map(({ path, paths }) => ({ file: path, paths })),
+    pairs: [...repoPairs(root, files), ...globalPairs(home)].filter(bothExist).map(comparePair),
   }
+}
+
+function repoPairs(root, files) {
+  return files
+    .filter(({ path }) => path.split('/').at(-1) === 'CLAUDE.md')
+    .map(({ path }) => ({ claude: sideOf(root, path), agents: sideOf(root, join(dirname(path), 'AGENTS.md')) }))
+}
+
+function globalPairs(home) {
+  if (!home) return []
+  return [{ claude: sideOf(home, GLOBAL_PAIR.claude, '~/'), agents: sideOf(home, GLOBAL_PAIR.agents, '~/') }]
+}
+
+const sideOf = (base, path, shownFrom = '') => ({ shown: `${shownFrom}${path}`, file: join(base, path) })
+
+const bothExist = ({ claude, agents }) => existsSync(claude.file) && existsSync(agents.file)
+
+function comparePair({ claude, agents }) {
+  const imported = imports(claude.file, agents.file) || imports(agents.file, claude.file)
+  const onlyClaude = imported ? [] : linesMissingFrom(claude.file, agents.file)
+  const onlyAgents = imported ? [] : linesMissingFrom(agents.file, claude.file)
+  const state = imported ? 'imports' : onlyClaude.length || onlyAgents.length ? 'diverges' : 'same'
+  return { claude: claude.shown, agents: agents.shown, state, only_claude: onlyClaude, only_agents: onlyAgents }
+}
+
+function writtenLines(file) {
+  return readFileSync(file, 'utf8').split('\n').map((text, index) => ({ line: index + 1, text: text.trim() })).filter(({ text }) => text)
+}
+
+// A file that imports its pair carries the pair's text by reference: it cannot fall behind.
+function imports(file, other) {
+  return writtenLines(file).some(({ text }) => IMPORT_LINE.test(text) && resolve(dirname(file), text.match(IMPORT_LINE)[1]) === other)
+}
+
+function linesMissingFrom(file, other) {
+  const written = new Set(writtenLines(other).map(({ text }) => text))
+  return writtenLines(file).filter(({ text }) => !written.has(text))
 }
 
 function walk(root, dir) {
@@ -81,7 +125,7 @@ function matchesAny(root, pattern) {
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
   const at = process.argv.indexOf('--root')
   try {
-    console.log(JSON.stringify(readSteering({ root: at === -1 ? process.cwd() : process.argv[at + 1] }), null, 2))
+    console.log(JSON.stringify(readSteering({ root: at === -1 ? process.cwd() : process.argv[at + 1], home: homedir() }), null, 2))
   } catch (error) {
     console.error(error.message)
     process.exit(1)
