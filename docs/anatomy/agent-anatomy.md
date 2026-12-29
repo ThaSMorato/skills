@@ -59,6 +59,7 @@ Inherited from the agent-prompt anatomy (persona → workflow). Not all are mand
 - [ ] Output = exact artifact at a defined path.
 - [ ] Ambiguity → assume-and-mark (`Assumed`, or `Needs Input` when no default is defensible), don't stall.
 - [ ] `tools` restricted; self-review at the end.
+- [ ] The edit's fan-out is done in the same commit (the `codex/` rebuild, `npm test`, the changelog line): `AGENTS.md`, *Editing the text of a stage*.
 
 ## Red flags
 - An agent that "asks the user" → impossible when isolated; reposition it as a skill.

@@ -56,6 +56,7 @@ Quote `argument-hint` always; it is the field that attracts both. Quote `descrip
 - [ ] Reuses existing skills.
 - [ ] Preflight names the command that produces a missing input; postflight names the next step.
 - [ ] `allowed-tools` restricted to what's needed (if applicable).
+- [ ] The edit's fan-out is done in the same commit (the `codex/` rebuild, `npm test`, the changelog line): `AGENTS.md`, *Editing the text of a stage*.
 
 ## Red flags
 - A command that implements all the logic inline → extract to a skill/agent.

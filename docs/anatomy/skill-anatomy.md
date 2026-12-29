@@ -68,6 +68,7 @@ A skill test passes for the wrong reason when something other than the skill tol
 - [ ] One capability; reuses primitives instead of duplicating.
 - [ ] Listed in `plugin.json`, and in `KNOWLEDGE_SKILLS` when it is a reference skill.
 - [ ] An open skill has a `-fires` and a `-near-miss` case under `evals/`, and a live test ran without the harness context or a file holding the answer.
+- [ ] The edit's fan-out is done in the same commit (the `codex/` rebuild, `npm test`, the changelog line): `AGENTS.md`, *Editing the text of a stage*.
 
 ## Red flags
 - A skill that does "X **and** Y" → split it.

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.8.0 (in progress)
+
+### Wave 00: the repository's own tooling
+
+No stage changes what it does in this wave. Every wave after it edits the text of a stage, and this
+one makes that edit cheaper: the repository says what the edit carries, a test stops repeating a
+sentence, and a document that grew is refused.
+
+- **The repository has its own instructions.** A session opened here did not know that an edit to
+  a stage's text carries the rebuild of `codex/`, `npm test` and a line in this file: the owner said
+  it each time. `AGENTS.md` says it now, with where a wave's entry goes while `plugin.json` keeps
+  the released version (under `## <next version> (in progress)`, the first heading of this file)
+  and where the anatomy of a skill, a command and an agent is. `CLAUDE.md` is the import of it:
+  probed on Claude Code 2.1.358, an `AGENTS.md` alone is not loaded, and one imported from
+  `CLAUDE.md` is. The three rules for writing a skill that lived in the owner's global files live
+  there, and the checklist of each anatomy points at the fan-out.
+  `scripts/repo-instructions.test.mjs` fails when the two files hold more than one copy of the
+  text, or when either cites a path the repository lacks.
+
 ## 0.7.3
 
 One fix, from a retro of the software factory's run of `my-rpg-app` mesa-ao-vivo/04 and the reviews
