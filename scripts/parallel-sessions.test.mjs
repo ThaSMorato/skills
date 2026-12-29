@@ -29,5 +29,5 @@ test('the page for parallel sessions has one path for its writer, the router and
 
 // scripts/worktrees.mjs prints the commands only when its first word is `add`.
 test('the coordinator asks the worktrees script for new worktrees with the subcommand it parses', () => {
-  assert.match(read('commands/tm-flow.md'), /node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/worktrees\.mjs" add <ticket file>/)
+  assert.match(read('skills/flow/parallelism.md'), /node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/worktrees\.mjs" add <ticket file>/)
 })

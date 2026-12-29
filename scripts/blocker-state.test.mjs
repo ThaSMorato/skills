@@ -34,6 +34,32 @@ describe('parseBlockers', () => {
 
     assert.deepEqual(parseBlockers(sut), ['01', '03'])
   })
+
+  // PINNED BUG (2026-12-29): green before the fix and red after it, so it is skipped. It is the record
+  // of what was wrong, and the owner deletes it after reading the fix.
+  test('BUG: the day and the month of a date written beside a blocker are read as two more tickets', { skip: 'pinned the bug the next test flips' }, () => {
+    const sut = ticketText({ blockedBy: '- 01 (merged 2026-11-05)\n- the upload of PR #42' })
+
+    assert.deepEqual(parseBlockers(sut), ['01', '11', '05', '42'])
+  })
+
+  test('BUG: the number that ends another id is read as a ticket', { skip: 'pinned the bug the next test flips' }, () => {
+    const sut = ticketText({ blockedBy: '- 01 (its AC-03 and the F2-12 contract, see CM-07)\n- 02-04' })
+
+    assert.deepEqual(parseBlockers(sut), ['01', '03', '12', '07', '02', '04'])
+  })
+
+  test('the number that ends another id is not a ticket, and a range of tickets still is', () => {
+    const sut = ticketText({ blockedBy: '- 01 (its AC-03 and the F2-12 contract, see CM-07)\n- 02-04' })
+
+    assert.deepEqual(parseBlockers(sut), ['01', '02', '04'])
+  })
+
+  test('a date and a pull request number written beside a blocker are not tickets', () => {
+    const sut = ticketText({ blockedBy: '- 01 (merged 2026-11-05)\n- the upload of PR #42' })
+
+    assert.deepEqual(parseBlockers(sut), ['01'])
+  })
 })
 
 describe('classifyBlocker', () => {

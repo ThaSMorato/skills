@@ -29,3 +29,5 @@ description: "Execute a validated plan one SI at a time, test-first (red → gre
 Read `references/skills/implement/index.md` and follow it to build the plan: the text after the skill name
 
 With `unattended`, read `references/skills/asking/unattended.md` before any gate.
+
+> Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.

@@ -2,6 +2,28 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 08: the next command is read from the disk
+
+- **`node scripts/flow-state.mjs next [<ticket>]`** prints what comes next (`scripts/flow-next.mjs`):
+  every ticket nothing blocks, with where it stopped and its next command, arguments included; the
+  tickets that wait, and on what; the ones whose pull request body is written; the features owed a
+  retro; the first living document missing or not approved; each pair with a `dirty` verdict and
+  the command that validates it again. "What's next?" was asked 35 times in 28 sessions, and "is
+  the slug the only argument?" 26 times.
+- **A stage's closing copies that command** (`skills/asking/handoff.md`). `/tm-plan` and
+  `/tm-implement` now load `asking`, which they never did. A test holds every command the script
+  can print to a command file the plugin has, and to a stage that loads the hand-off.
+- **`/tm-flow` is a stage skill** (`skills/flow/`), read by branch: `SKILL.md` (5.7 KB) answers
+  "where am I, what's next", and `gears.md`, `documents.md`, `tickets.md` and `parallelism.md` are
+  read when the request needs them. It was one command of 25.6 KB, loaded whole at every "what's
+  next?". `commands/tm-flow.md` left `scripts/doc-ceiling.json`. The text moved; none was rewritten.
+- **Fixed: a date or another id written beside a blocker was read as a ticket.**
+  `- 01 (merged 2026-11-05)` named tickets `11` and `05`, and `AC-03` named ticket `03`, so
+  `blocker-state.mjs` reported blockers with no ticket file. On a real project the false ones went
+  from 373 to 67. The two tests that pinned the bug are skipped, for the owner to delete.
+- `scripts/progress-status.mjs` holds the one definition of a finished ticket, which
+  `flow-state.mjs`, `flow-next.mjs` and `retro-measure.mjs` read.
+
 ### Wave 15: the plan is read against the guides before the code is written
 
 - **`/tm-plan-validate` dispatches the standards lens over the plan**, once, in a context of its own

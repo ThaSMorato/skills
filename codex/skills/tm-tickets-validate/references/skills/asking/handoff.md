@@ -5,6 +5,7 @@
 A stage ends by naming what comes next, and that name is the one thing the owner acts on without checking it.
 
 - **Read the disk before naming it.** The next stage is the one the artifacts say is next (the files, their `status:`, the validation's hash), read now, not the one this conversation assumed: another session may have finished a step, and the owner may have edited a file.
+- **The command comes from the script.** `node "references/scripts/flow-state.mjs" next [<ticket>]` prints each ticket nothing blocks with its next `command`, arguments included, the tickets that wait and on what, and the first document missing or not approved. The closing line is that `command`, copied. When it prints none for this work (a pull request body already written, a document at the owner's gate), the closing says what the owner does instead.
 - **A stop report in a ticket's loop opens with its criteria**, before anything else, one row each:
 
   | AC | State | Blocked by |

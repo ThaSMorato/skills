@@ -232,7 +232,7 @@ describe('the dependency audit covers agent extensions', () => {
   // `/tm-flow` reads `lockfiles` from the report to tell whether the audit is stale.
   test('the report records the files it read in the field the flow checks for staleness', () => {
     assert.deepEqual(
-      { written: /^lockfiles: \[/m.test(auditor), read: readFileSync(join(pluginRoot, 'commands', 'tm-flow.md'), 'utf8').includes('`lockfiles`') },
+      { written: /^lockfiles: \[/m.test(auditor), read: readFileSync(join(pluginRoot, 'skills', 'flow', 'gears.md'), 'utf8').includes('`lockfiles`') },
       { written: true, read: true },
     )
   })

@@ -59,6 +59,7 @@
     "./skills/writing-for-agents",
     "./skills/guardrails",
     "./skills/change-review",
+    "./skills/flow",
     "./skills/tidy",
     "./skills/code-smells",
     "./skills/clean-code",

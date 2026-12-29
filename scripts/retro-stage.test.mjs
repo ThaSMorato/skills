@@ -51,7 +51,7 @@ test('a retro is a dated file that names what it covered, so a second run over t
   assert.deepEqual(
     {
       dated: ['skills/retro/SKILL.md', 'templates/README.md'].filter((path) => !read(path).includes(dated)),
-      undated: ['skills/retro/SKILL.md', 'templates/README.md', 'templates/retro.md', 'commands/tm-flow.md'].filter((path) => read(path).includes('docs/retro/<scope>.md')),
+      undated: ['skills/retro/SKILL.md', 'templates/README.md', 'templates/retro.md', 'skills/flow/documents.md', 'skills/flow/tickets.md'].filter((path) => read(path).includes('docs/retro/<scope>.md')),
       covered: /^features: \[.*\]\ntickets: \[.*\]$/m.test(template),
     },
     { dated: [], undated: [], covered: true },

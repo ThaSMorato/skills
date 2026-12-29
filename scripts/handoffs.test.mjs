@@ -39,7 +39,7 @@ test('the body of a pull request is written where the flow looks for it, with it
     {
       path: pr.includes('.scratch/<feature-slug>/prs/<NN>-<slug>.md'),
       decisions: /^## Decisions that change the request$/m.test(pr),
-      supersedingMarker: ['commands/tm-flow.md', PR].filter((path) => !read(path).includes('`> Decided (supersedes …)`')),
+      supersedingMarker: ['skills/flow/gears.md', PR].filter((path) => !read(path).includes('`> Decided (supersedes …)`')),
     },
     { path: true, decisions: true, supersedingMarker: [] },
   )

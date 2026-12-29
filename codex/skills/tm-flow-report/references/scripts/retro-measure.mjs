@@ -13,8 +13,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { readFrontmatter } from './artifact-frontmatter.mjs'
-import { flowState, isFinished } from './flow-state.mjs'
+import { flowState } from './flow-state.mjs'
 import { checkInstructions, readSentinels } from './instructions-sentinel.mjs'
+import { isFinished } from './progress-status.mjs'
 
 export const MEASURED_FIELDS = {
   ticket: ['type', 'gear', 'acs'],
