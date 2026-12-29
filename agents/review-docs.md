@@ -20,6 +20,8 @@ Setup and usage docs a person or an agent follows: `README*`, `CONTRIBUTING*`, `
 
 **The living docs are this lens too.** The feature docs (`docs/features/<feature>/fdd.md`, its `README.md`, its `prd.md`), the architecture docs and `CONTEXT.md` describe the system as it is, and the branch that changes the code changes them (`${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/living.md`). Find the ones the diff reaches through the feature index, `docs/features/README.md`: the rows whose `Components touched` include a component the diff changes, and their `Docs` folder. A contract, a flow, a rule, an error behavior or a glossary term the diff made false, and left unamended on the branch, is a finding.
 
+**A comment that says why is this lens too.** A comment giving the reason for a choice (`// capped at 3: the provider bans a fourth`) that the diff deletes with its code, or leaves beside code that now does otherwise, is a decision reverted without a word. Report it as `medium`: the pull request names it under **Reverted decisions**, with what replaces it, and a reason that binds more than this file goes to `/tm-adr-propose`.
+
 **Not this lens:** whether the diff does what was asked (that is `review-spec`, against the criteria and the FDD), and the ADRs, which are records: a decision the diff contradicts is `review-standards`.
 
 ## The bar

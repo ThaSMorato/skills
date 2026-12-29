@@ -2,6 +2,19 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 27: rules of the lenses
+
+- **Data Clumps** is a smell of the catalog (`skills/code-smells/rules/data-clumps.md`): the same
+  few values travelling together in two or more places, with the test of deleting one.
+- **Comment Justifies a Workaround** is another (`rules/comment-justifies-workaround.md`): a
+  comment that explains why the code goes around an obstacle says the change took the short way.
+  The fix is the cause, or, when the constraint is real, a comment that says how to tell it is
+  gone, and `/tm-adr-propose` when it shapes more than the file.
+- **A deleted "why" is a reverted decision.** `review-docs` reports a comment giving the reason
+  for a choice that the diff deletes or now contradicts; the pull request names it in a new line
+  of Merge danger, **Reverted decisions**. That line raised `skills/pr/SKILL.md` from 12,904 to
+  13,036 on the ceiling list.
+
 ### Wave 19: the stages that drive a browser
 
 - **A browser is found in three places, in order** (`skills/acceptance/browser.md`): the project's
