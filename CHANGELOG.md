@@ -44,6 +44,77 @@ sentence, and a document that grew is refused.
   read with the validator that wrote it. "Dispersion" keeps the code; "Document size" is `SB-N`
   now (size budget), a code none of the three tables used. A document validation already on disk
   still carries `DS-N` with the old meaning.
+- **A test of a stage's text is a contract pin or a writing rule, and the phrase pins are gone.**
+  About two in five tests read a stage's text, and most of those repeated a sentence of it
+  (`**The SI ends at step 6.**`), so every edit of a stage was an edit of two files and the
+  sentence was cemented. Three names now, told apart by who reads the text the test fixes
+  (`docs/anatomy/test-anatomy.md`). A *contract pin* fixes a token another file or a script reads:
+  a field or a heading of an artifact (`baseline_failures:`, `## Sources checked`), a path, the
+  flags of a script. It stays, and names its reader. A *writing rule* holds for every document of
+  a kind. It stays. A *phrase pin* fixes wording only the model reads. It is deleted, the ones born
+  of a bug included, after a try at rewriting each as one of the other two. A test that mixed the
+  two keeps the contract. That one given stage points at a file, an agent or a script was a phrase
+  pin on that stage; the two ends of every pointer are rules now, four of them new in
+  `scripts/references.test.mjs`: every agent is named by another document, every file of a skill
+  is cited by another document, every script is cited by a document or named by another script,
+  and every command is listed in the README.
+
+  The behaviors below lost the test that repeated their wording. Each is described in the entry of
+  the wave it shipped in; nothing reads their text but the model, so the retro is what notices one
+  coming back.
+  - **`/tm-implement`** (0.7.0, Waves C2a, D2, D3 and H): tests run through `test-runner`; the
+    preflight checks that the dependencies are installed; the final verification runs a build
+    smoke test; a stop suggests the `/compact keep:` text; an SI ends at its close-out, step 6;
+    each new case is shown red with `mutate-once.mjs`; a visual criterion with no browser tool is
+    `blocked`; the seed, the reset and the test account come from the router before any search; a
+    session in a linked worktree takes its port and database from `docs/parallel-sessions.md`; a
+    merge that resolved a conflict is followed by `after-merge.md` (install, regenerate, rerun the
+    area, recheck acceptance), here, in `/tm-pr` and in `/tm-flow`.
+  - **The design, the plan and its validation** (0.7.3, and 0.7.0, Wave C1b): the design and the
+    plan route each node and each SI by what it does and read the rules file a row names; a
+    departure from a guide rule, an ADR or the Exclusions is a `> Decided:` citing file and line;
+    the validator reads the stack guides' rules, never the router alone; `IC` against a rule
+    holds even when the node map prescribes the departure; every state the plan keeps is traced;
+    a file cited as existing and missing is `GR`; an SI that edits the ticket or the criteria
+    file is `IC`; `clean` needs `## Sources checked`; the four readers of a library read the
+    installed version (`library-docs.md`); the researcher reads the ADRs and the lockfile first;
+    the tickets validator checks that an edge names what is consumed; a bugfix is planned only
+    from a diagnosis with its cause found; the pattern scout brings the layout and the closest
+    sibling rule; a visual criterion names the computed style in the plan and the cascade in the
+    design.
+  - **`/tm-review`** (0.7.0, Waves D3 and G): a fix that changes what a caller or the user
+    observes is asked on its own, before any code; a question with no source carries no
+    recommendation, and a rule the project wrote is recommended; a UI or CSS fix is checked in the
+    browser; the review never commits to satisfy its preflight, and a file outside the manifest
+    stays out of the findings; a skipped second opinion is said with its reason, the command is
+    named and never run, no lens receives the first review, and `/tm-flow` names the second
+    opinion as optional.
+  - **`/tm-pr`, `/tm-pr-map`, `/tm-walkthrough` and `visuals`** (0.7.0, Wave L1): a map lists every
+    changed file exactly once with a reading order, drawn with `change-map.mjs`; `/tm-pr-map`
+    fetches `pull/<number>/head`, takes its evidence from `gh pr checks`, and never posts,
+    comments, approves or checks out; a one-way door is always `close`, storing what a user
+    writes raises the attention, and the attention is never a reason to skip the owner's review;
+    the body says why in one sentence, an open pull request is edited with `gh pr edit`, and a
+    defect found while writing is named as not reviewed; `/tm-pr` has a preflight and a
+    postflight.
+  - **The tests** (0.7.0, Wave D2): the plan names the behavior that turns a case red, and `tdd`
+    the assertions that pass vacuously; `review-tests` reports a surviving mutant and asks that a
+    test assert the reason of an error; the mocks limit is about three; the stack guide names the
+    mutation tool; `/tm-diagnose` sweeps for the same defect elsewhere (its section 7); the
+    guideline generator records where a test account's password comes from, never the value.
+  - **`/tm-acceptance`** (0.7.0, Wave D1): the verdicts come from `acceptance-checker`; the visual
+    checks are mechanical where they can be (`naturalWidth`, `elementFromPoint`, overflow,
+    viewport), from `visual-checks.md`, which `ui-audit` reads too.
+  - **The hand-offs** (0.7.0, Wave C2b): the third `dirty` run of a judge hands the decision back
+    to the owner; the stages of a ticket read its blockers from `blocker-state.mjs`; a stop report
+    opens with where each criterion stands; a question never widens the request, offers the
+    minimal variant, and has no recommended "approve" at the stage's own gate; `/tm-trim` and
+    `/tm-tidy` check a proposal before offering it; `/tm-flow` asks the gear again when the work
+    outgrows it.
+  - **Parallel sessions** (0.7.0, Wave H): the env file is described by its variable names, never
+    by a value; `/tm-flow` reads every worktree before it builds the matrix, keeps the worktree
+    column, asks the worktree question when frontier tickets can run at once, and prints the
+    worktree commands only when asked, never running them.
 
 ## 0.7.3
 

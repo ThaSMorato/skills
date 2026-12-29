@@ -19,69 +19,11 @@ const read = (path) => readFileSync(join(root, path), 'utf8')
 
 const DESIGN = 'skills/ticket-design/SKILL.md'
 const VALIDATE = 'skills/plan-validate/SKILL.md'
-const sectionOf = (text, heading) => text.split(/^(?=## )/m).find((section) => section.startsWith(heading)) ?? ''
 
-describe('the design and the plan read the rules a node needs', () => {
-  test('routes each node by what it does, and reads the rules file a row names', () => {
-    const sut = sectionOf(read(DESIGN), '## 1. Inputs')
-
-    assert.deepEqual(
-      { byWhatItDoes: sut.includes('what each node does'), readsRules: /read each rules file a row names/.test(sut) },
-      { byWhatItDoes: true, readsRules: true },
-    )
-  })
-
-  test('the plan routes each SI by what it does, and reads the rules file a row names', () => {
-    const sut = read('skills/ticket-plan/SKILL.md')
-
-    assert.match(sut, /what each SI does against the routing table[^\n]*read each rules file a row names/)
-  })
-
-  test('records a departure from a rule, an ADR or the Exclusions as a decision citing it', () => {
-    const sut = read(DESIGN)
-
-    assert.match(sut, /departs from a guide rule, an ADR or the ticket's Exclusions[^\n]*`> Decided:`[^\n]*file and line/)
-  })
-})
-
-describe('the validation applies the rules and traces kept state', () => {
-  test('reads the stack guides\' rules, never the router alone', () => {
-    const sut = sectionOf(read(VALIDATE), '## Sources')
-
-    assert.deepEqual(
-      { rules: sut.includes("the stack guides' rules"), routerBindsNothing: sut.includes('The router itself binds nothing') },
-      { rules: true, routerBindsNothing: true },
-    )
-  })
-
-  test('a departure the node map prescribes is still an IC', () => {
-    assert.match(read(VALIDATE), /\*\*`IC` against a rule holds even when the node map prescribes the departure\.\*\*/)
-  })
-
-  test('every state a plan keeps is traced to a signature that carries it', () => {
-    assert.match(read(VALIDATE), /\*\*Every state the plan keeps is traced\.\*\*/)
-  })
-
-  test('a file the plan cites as existing exists, and no SI edits the owner\'s criteria or ticket', () => {
-    const sut = read(VALIDATE)
-
-    assert.deepEqual(
-      { citedFileExists: /cites as existing[^\n]*`GR`/.test(sut), editsOwnerFiles: /edits the ticket or the criteria file[^\n]*`IC`/.test(sut) },
-      { citedFileExists: true, editsOwnerFiles: true },
-    )
-  })
-
-  test('the validation file lists the sources checked, and clean needs them', () => {
-    const sut = read(VALIDATE)
-
-    assert.deepEqual(
-      {
-        section: /^## Sources checked\n\| Source \| Binds \| Rule applied at \|$/m.test(sut),
-        cleanNeedsIt: /`status: clean` only when every finding is resolved \*\*and\*\* `## Sources checked`/.test(sut),
-      },
-      { section: true, cleanNeedsIt: true },
-    )
-  })
+// Read by whoever opens `validation.md` after the run: the next round of the validator, the owner,
+// the retro. A `clean` with no table is a verdict with no record of the rules it applied.
+test('the validation file has a section for the sources checked, with its three columns', () => {
+  assert.match(read(VALIDATE), /^## Sources checked\n\| Source \| Binds \| Rule applied at \|$/m)
 })
 
 describe('the bugs as they were, kept for the owner to read beside the fix: delete when read', () => {

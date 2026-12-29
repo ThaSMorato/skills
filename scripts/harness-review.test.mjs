@@ -4,70 +4,66 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-
-// Two harnesses review better than one only when the second is asked at the right time, works with the
-// same project rules, and cannot edit what it reviews. The review stage offers the other harness, the
-// setup makes its session read-only, and the guidelines stage plants the sentinel the retro reads.
+// A second opinion in the other harness, and the measure of whether the project's instructions
+// reached each harness, pass through scripts: one decides whether to offer the second review, one
+// plants a sentinel, one measures, one installs the read-only profile. Each test holds a name or a
+// command line a stage writes and one of those scripts reads, or the reverse.
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
 
-describe('the review offers a second opinion in the other harness', () => {
+describe('the second opinion', () => {
   const review = read('commands/tm-review.md')
 
-  test('it reads the author from progress.md and decides with the script, never by eye', () => {
-    assert.match(review, /## 8\. Second opinion/)
+  // scripts/second-opinion.mjs parses --diff and --guidelines.
+  test('the review calls the script that decides with the flags it parses', () => {
     assert.match(review, /node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/second-opinion\.mjs" --diff <the diff file> --guidelines docs\/guidelines\.md/)
-    assert.match(review, /`harness` of the ticket's `progress\.md`/)
   })
 
-  test('a skipped second opinion is said with its reason, and the command is named, never run', () => {
-    assert.match(review, /say it is skipped and why/)
-    assert.match(review, /name the command for the owner to run in the other harness/)
+  // scripts/flow-state.mjs looks for the file by this name; scripts/retro-measure.mjs sums `not_in_first`.
+  test('a second opinion has its own file and the fields the measuring script reads', () => {
+    assert.deepEqual(
+      {
+        flag: review.includes('`--second-opinion`'),
+        file: review.includes('`.scratch/<feature-slug>/reviews/<NN>-<slug>.second-opinion.md`'),
+        notInFirst: /^not_in_first: /m.test(review),
+        opinion: /^opinion: first \| second$/m.test(review),
+      },
+      { flag: true, file: true, notInFirst: true, opinion: true },
+    )
   })
 
-  test('the second opinion has its own file, unprimed by the first, and counts what only it found', () => {
-    assert.match(review, /`--second-opinion`/)
-    assert.match(review, /`\.scratch\/<feature-slug>\/reviews\/<NN>-<slug>\.second-opinion\.md`/)
-    assert.match(review, /no lens receives the first review/)
-    assert.match(review, /not_in_first: <confirmed findings the first review does not have>/)
-    assert.match(review, /opinion: first \| second/)
+  // scripts/second-opinion.mjs reads the section by its heading in the project's docs/guidelines.md.
+  test('the guidelines router has the Risk paths section the script reads, and the generator fills it', () => {
+    assert.deepEqual(
+      { template: /^## \d+\. Risk paths/m.test(read('templates/guidelines.md')), generator: read('agents/guideline-generator.md').includes('`Risk paths`') },
+      { template: true, generator: true },
+    )
   })
-
-  test('the flow names the second opinion after the review', () => {
-    assert.match(read('commands/tm-flow.md'), /optional second opinion in the other harness/)
-  })
-
-  test('the project names its own risk paths in the guidelines router', () => {
-    assert.match(read('templates/guidelines.md'), /## \d+\. Risk paths/)
-    assert.match(read('agents/guideline-generator.md'), /Risk paths/)
-  })
-
 })
 
 describe('the project instructions reach both harnesses, measured', () => {
-  test('the guidelines stage plants the sentinel after the pointers', () => {
+  // scripts/instructions-sentinel.mjs takes a command and --root.
+  test('the guidelines stage plants the sentinel with the command line the script parses', () => {
     assert.match(read('agents/guideline-generator.md'), /node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/instructions-sentinel\.mjs" write --root \./)
-    assert.match(read('commands/tm-guidelines.md'), /sentinel/)
   })
 
-  test('the retro and the flow report read the sentinel check per harness, by the name the measuring script prints', () => {
+  // scripts/retro-measure.mjs prints the section under this name.
+  test('the retro and the flow report read the sentinel check by the name the measuring script prints', () => {
     for (const path of ['skills/retro/SKILL.md', 'skills/flow-report/SKILL.md']) assert.match(read(path), /Instructions, per harness/, path)
   })
 })
 
-describe('the Codex setup makes the review session read-only', () => {
-  test('the setup reports the profile and how to run a review in it', () => {
-    const setup = read('adapters/codex/tm-setup.md')
-
-    assert.match(setup, /tm-review\.config\.toml/)
-    assert.match(setup, /codex -p tm-review/)
-  })
-
-  test('the README says which stages run in the profile and which write to approve', () => {
-    const readme = read('README.md')
-
-    assert.match(readme, /codex -p tm-review/)
-    assert.match(readme, /approve only the write of its report/)
+describe('the Codex review profile', () => {
+  // scripts/codex-install-agents.mjs writes `tm-review.config.toml`, which `codex -p tm-review` loads.
+  test('the setup and the README name the profile the installer writes', () => {
+    assert.deepEqual(
+      {
+        file: read('adapters/codex/tm-setup.md').includes('`tm-review.config.toml`'),
+        setup: read('adapters/codex/tm-setup.md').includes('`codex -p tm-review`'),
+        readme: read('README.md').includes('`codex -p tm-review`'),
+      },
+      { file: true, setup: true, readme: true },
+    )
   })
 })
