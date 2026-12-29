@@ -211,10 +211,12 @@ sentence, and a document that grew is refused.
   Where every document of a kind already complied, a pin on a typed list of files became a rule over
   the folder: no document tags a finding with the old two levels, no living-document template
   carries a milestone tag, no document tells its reader to read a living document whole, and no
-  document sends the owner to the next command without `/clear` before it. Of 309 tests of text
-  (the estimate was about 209), 97 are deleted, 17 are held by a rule over a folder, 2 became a
+  document sends the owner to the next command without `/clear` before it. Of 312 tests of text
+  (the estimate was about 209), 100 are deleted, 17 are held by a rule over a folder, 2 became a
   contract, 73 keep only their contract and 120 stay as they were; `scripts/content-rules.test.mjs`
-  had nothing left and is gone. `npm test` runs 535 tests, down from 649.
+  had nothing left and is gone. The three pins of the 0.7.3 bug, skipped under "delete when read",
+  are deleted now that the owner has read them beside the fix: no test of the suite is skipped.
+  `npm test` runs 532 tests, down from 649.
 
 ## 0.7.3
 
