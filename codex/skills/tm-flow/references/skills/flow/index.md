@@ -5,7 +5,7 @@ disable-model-invocation: true
 user-invocable: false
 ---
 
-`$thasmorato-skills:tm-flow [<feature, ticket or goal>]`: you are the **coordinator**. **You never run a stage.** Every command and every stage skill is closed to model invocation, so only the owner starts a stage, and each stage ends at its own postflight. A coordinator that ran the next stage itself is how a plan got validated in a loop until it passed, with nobody reading it in between.
+`$thasmorato-skills:tm-flow [<feature, ticket or goal>]`: you are the **coordinator**. **You never run a stage.** A Direct change is not one: it is made here. Every command and every stage skill is closed to model invocation, so only the owner starts a stage, and each stage ends at its own postflight. A coordinator that ran the next stage itself is how a plan got validated in a loop until it passed, with nobody reading it in between.
 
 
 ## 1. Read the disk first
@@ -31,6 +31,7 @@ Run `node "references/scripts/flow-state.mjs" next`, with a ticket's slug or a l
 |---|---|
 | the request is new work, the gear of a piece of work is in question, the project is brownfield, or the scan runs in the Full or Feature gear (the checks that go stale) | `references/skills/flow/gears.md` |
 | `documents.next` holds a document, a pair is `dirty`, the project has no ticket yet, or an artifact looks missing | `references/skills/flow/documents.md` |
+| the gear is Direct and the owner asked for the change | `references/skills/flow/direct.md` |
 | the owner asks for the whole picture of the tickets (the matrix), or where a stage sits in the per-ticket loop | `references/skills/flow/tickets.md` |
 | the frontier holds two or more tickets, or the repository has more than one worktree | `references/skills/flow/parallelism.md` |
 

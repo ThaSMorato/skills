@@ -2,6 +2,22 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 14: the short path in the code
+
+- **In the Direct gear, `/tm-flow` makes the change in the session** (`skills/flow/direct.md`):
+  one line saying what changes, the test first, the area's checks, a report. The coordinator used
+  to send a one-line change back behind `/clear`, to be asked for again. It stops being Direct, and
+  says so before the change, when it needs a decision a document holds, a new dependency edge, a
+  migration, a second seam, or a behavior no test covers.
+- **`/tm-acceptance` fixes a simple failure in the session** (`skills/acceptance/simple-failure.md`):
+  the verdict `failed` is recorded, the owner chooses per failure (gate `acceptance: simple-fix`),
+  the fix is made test-first and recorded under `## Fixed during acceptance`, and the stage runs
+  again whole. Simple is one place, in a file the ticket already changed, inside what the plan
+  decided, with the cause in the evidence. The owner had refused the round through `/clear` and
+  `/tm-implement` seven times out of seven.
+- `skills/acceptance/SKILL.md` kept its size: the pointer took the place of its hard-coded next
+  commands, which the hand-off gives.
+
 ### Wave 09: a stage run again reads its verdict
 
 - **A document stage typed with nothing after it revises against the `dirty` verdict about its

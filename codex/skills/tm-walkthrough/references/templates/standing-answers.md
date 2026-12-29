@@ -11,7 +11,7 @@ WHAT STAYS OUT: a fact about the project (a command, a data source, a port), whi
 belongs to `docs/guidelines.md`; an answer that depends on the ticket; removing a pinned test, which the
 owner decides each time, after reading the fix.
 
-NAMED GATES: `review: cut`, `review: close`, `pr: open`, `pr: after-open`, `implement: dirty-tree`, `implement: pause`.
+NAMED GATES: `review: cut`, `review: close`, `pr: open`, `pr: after-open`, `implement: dirty-tree`, `implement: pause`, `acceptance: simple-fix`.
 A gate asked on every run has a name in its stage, written `<stage>: <gate>`: its entry carries the two
 halves in **Stage** and **Gate**. Any other gate is recorded with the question in the stage's words.
 -->
