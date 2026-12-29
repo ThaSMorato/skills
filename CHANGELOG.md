@@ -15,6 +15,15 @@
   `commands/tm-implement.md` is the pointer to the skill. `skills/implement/SKILL.md` leaves the
   ceiling's exception list.
 
+- **`/tm-review` is a pointer, and the review is a stage skill.** The command held the whole
+  process, 18,538 bytes, against the anatomy's thin command. It is the `change-review` skill now
+  (`review` and `code-review` are names of Claude Code). `SKILL.md` (9,146 bytes) is the path every
+  review walks; `dispatch.md` says which lenses a diff leaves out and what every lens is told;
+  `review-file.md` is the frontmatter of the review file; `fixing.md` is read when a finding is
+  confirmed; `second-opinion.md` with `--second-opinion` and once the review is closed. A review
+  with nothing to fix reads 13.8 KB where it read 18.5. The text moved as it was, the call and the
+  review file are the same, and `commands/tm-review.md` leaves the ceiling's exception list.
+
 ### Wave 00: the repository's own tooling
 
 No stage changes what it does in this wave. Every wave after it edits the text of a stage, and this

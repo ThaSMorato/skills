@@ -13,7 +13,7 @@ const PR = 'skills/pr/SKILL.md'
 
 // Read from the artifact by the next run of the same judge, which counts from it.
 test('a judge records which run its verdict is', () => {
-  assert.deepEqual(['skills/doc-validate/SKILL.md', 'commands/tm-review.md'].filter((path) => !/^run: </m.test(read(path))), [])
+  assert.deepEqual(['skills/doc-validate/SKILL.md', 'skills/change-review/review-file.md'].filter((path) => !/^run: </m.test(read(path))), [])
 })
 
 test('progress.md has the section a stop report writes an open prerequisite to', () => {

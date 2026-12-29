@@ -73,7 +73,7 @@ test('a pre-existing finding that a new one copies carries a verdict the retro r
     {
       verdict: ['agents/review-verifier.md', 'skills/retro/SKILL.md'].filter((path) => !read(path).includes(verdict)),
       counted: /^precedents: <n>/m.test(read('agents/review-verifier.md')),
-      review: read('commands/tm-review.md').includes('`precedents`'),
+      review: read('skills/change-review/SKILL.md').includes('`precedents`'),
     },
     { verdict: [], counted: true, review: true },
   )

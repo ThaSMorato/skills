@@ -13,21 +13,22 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
 
 describe('the second opinion', () => {
-  const review = read('commands/tm-review.md')
+  const secondOpinion = read('skills/change-review/second-opinion.md')
+  const reviewFile = read('skills/change-review/review-file.md')
 
   // scripts/second-opinion.mjs parses --diff and --guidelines.
   test('the review calls the script that decides with the flags it parses', () => {
-    assert.match(review, /scripts\/second-opinion\.mjs" --diff \S.* --guidelines \S/)
+    assert.match(secondOpinion, /scripts\/second-opinion\.mjs" --diff \S.* --guidelines \S/)
   })
 
   // scripts/flow-state.mjs looks for the file by this name; scripts/retro-measure.mjs sums `not_in_first`.
   test('a second opinion has its own file and the fields the measuring script reads', () => {
     assert.deepEqual(
       {
-        flag: review.includes('`--second-opinion`'),
-        file: review.includes('`.scratch/<feature-slug>/reviews/<NN>-<slug>.second-opinion.md`'),
-        notInFirst: /^not_in_first: /m.test(review),
-        opinion: /^opinion: first \| second$/m.test(review),
+        flag: read('commands/tm-review.md').includes('--second-opinion') && secondOpinion.includes('`--second-opinion`'),
+        file: secondOpinion.includes('`.scratch/<feature-slug>/reviews/<NN>-<slug>.second-opinion.md`'),
+        notInFirst: /^not_in_first: /m.test(reviewFile),
+        opinion: /^opinion: first \| second$/m.test(reviewFile),
       },
       { flag: true, file: true, notInFirst: true, opinion: true },
     )
