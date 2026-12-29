@@ -30,6 +30,8 @@ Break the feature's design into a set of **tickets**: tracer-bullet vertical sli
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
 
+Before writing, read `references/skills/doc-validate/reentry.md`: a verdict may be waiting.
+
 A ticket may be executed by an agent **or picked up by the owner**, so it carries the why and the constraints, not only the instruction. `references/templates/ticket.md` is the contract.
 
 ## 1. Gather context
@@ -99,4 +101,4 @@ The frontmatter's `gear` is the gear `$thasmorato-skills:tm-flow` confirmed for 
 
 `Status` starts `ready` for unblocked tickets and `blocked` for the rest. It records **readiness, not who executes**: the old `ready-for-agent` presumed the executor, and the owner picking the ticket up made the field a lie.
 
-Work the **frontier**: any ticket whose blockers are all done: `$thasmorato-skills:tm-design` → `$thasmorato-skills:tm-plan` → `$thasmorato-skills:tm-plan-validate` → `$thasmorato-skills:tm-implement` → `$thasmorato-skills:tm-review`.
+Close on the **frontier**, each ticket with its next command, per the hand-off.

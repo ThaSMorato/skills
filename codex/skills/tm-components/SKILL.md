@@ -30,6 +30,8 @@ Call the `spawn_agent` tool with `agent_type = "tm-component-mapper"` to write `
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
 
+Before writing, read `references/skills/doc-validate/reentry.md`: a verdict may be waiting.
+
 This is the step that closes a real gap in the chain: the HLD is **required** to list components, and until now nothing turned that list into a shared map, so each FDD invented its own carve-up and nobody owned the cross-feature picture.
 
 If `docs/architecture/hld.md` doesn't exist, tell the user to run `$thasmorato-skills:tm-hld` first instead of delegating.

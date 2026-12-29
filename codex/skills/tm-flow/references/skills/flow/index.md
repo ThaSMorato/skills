@@ -22,7 +22,7 @@ Run `node "references/scripts/flow-state.mjs" next`, with a ticket's slug or a l
 | `awaiting_merge` | the tickets whose pull request body is written: opening and merging it are the owner's |
 | `retros` | the features whose tickets all finished and no retro covers, each with its `$thasmorato-skills:tm-retro <feature>` |
 | `documents.next` | the first living document that is missing (with its `command`) or not approved (the owner's gate) |
-| `documents.dirty_validations` | each pair with a `dirty` verdict, with the `command` that validates it again |
+| `documents.dirty_validations` | each pair with a `dirty` verdict: the stage that revises it (`revised_by`, which reads the verdict by itself) and the `command` that validates it again |
 
 **"What is next?" and "which arguments?" are answered by copying a `command` from that answer**, never by rebuilding it from memory. A blocker `implemented, no PR` is what the disk says: whether its pull request merged is `node "references/scripts/blocker-state.mjs" <ticket file>`, which asks the host.
 

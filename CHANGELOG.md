@@ -2,6 +2,20 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 09: a stage run again reads its verdict
+
+- **A document stage typed with nothing after it revises against the `dirty` verdict about its
+  document** (`skills/doc-validate/reentry.md`, which `/tm-prd`, `/tm-hld`, `/tm-components`,
+  `/tm-decompose`, `/tm-fdd` and `/tm-tickets` read before writing). 146 stage commands had been
+  typed again with "- dirty validation" after them. A clean verdict asks for nothing: a document
+  is not rewritten because its command was typed.
+- **`/tm-doc-validate` approves a clean document in place**, on the owner's answer to one choice
+  per document. 69 "you can approve" turns came right after a clean verdict, in a stage that could
+  not record it. No standing answer gives an approval.
+- `flow-state.mjs next` names, for each `dirty` pair, the stage that revises it (`revised_by`).
+- `commands/tm-tickets.md` lost its hard-coded chain of stages, which the hand-off now gives, and
+  its number in `scripts/doc-ceiling.json` came down from 13,051 to 12,981.
+
 ### Wave 08: the next command is read from the disk
 
 - **`node scripts/flow-state.mjs next [<ticket>]`** prints what comes next (`scripts/flow-next.mjs`):

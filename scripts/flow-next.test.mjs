@@ -161,18 +161,31 @@ describe('documentSteps', () => {
     assert.equal(documentSteps({ root: repo }).next, null)
   })
 
+  test('a dirty pair names the stage that revises its target, which reads the verdict by itself', () => {
+    put('docs/validation/prd-to-features.md', '---\nkind: doc-validation\npair: prd → features\nstatus: dirty\n---\n')
+    put('docs/validation/hld-to-fdd-billing.md', '---\nkind: doc-validation\npair: hld → fdd\nstatus: dirty\n---\n')
+
+    assert.deepEqual(documentSteps({ root: repo }).dirty_validations.map(({ revised_by }) => revised_by), ['/tm-fdd', '/tm-decompose'])
+  })
+
+  test('a dirty pair whose target no stage of the list writes names none', () => {
+    put('docs/validation/adr-to-features.md', '---\nkind: doc-validation\npair: adr → notes\nstatus: dirty\n---\n')
+
+    assert.equal(documentSteps({ root: repo }).dirty_validations[0].revised_by, null)
+  })
+
   test('a dirty validation is listed with the command that validates its pair again', () => {
     put('docs/validation/prd-to-hld.md', '---\nkind: doc-validation\npair: prd → hld\nstatus: dirty\nopen_issues: 3\n---\n')
     put('docs/validation/hld-to-components.md', '---\nkind: doc-validation\npair: hld → components\nstatus: clean\nopen_issues: 0\n---\n')
 
-    assert.deepEqual(documentSteps({ root: repo }).dirty_validations, [{ command: '/tm-doc-validate prd hld', files: ['docs/validation/prd-to-hld.md'] }])
+    assert.deepEqual(documentSteps({ root: repo }).dirty_validations, [{ command: '/tm-doc-validate prd hld', revised_by: '/tm-hld', files: ['docs/validation/prd-to-hld.md'] }])
   })
 
   test('a pair with several dirty verdicts is one command, with every file it was written in', () => {
     for (const feature of ['billing', 'search']) put(`docs/validation/features-to-fdd-${feature}.md`, '---\nkind: doc-validation\npair: features → fdd\nstatus: dirty\n---\n')
 
     assert.deepEqual(documentSteps({ root: repo }).dirty_validations, [
-      { command: '/tm-doc-validate features fdd', files: ['docs/validation/features-to-fdd-billing.md', 'docs/validation/features-to-fdd-search.md'] },
+      { command: '/tm-doc-validate features fdd', revised_by: '/tm-fdd', files: ['docs/validation/features-to-fdd-billing.md', 'docs/validation/features-to-fdd-search.md'] },
     ])
   })
 })

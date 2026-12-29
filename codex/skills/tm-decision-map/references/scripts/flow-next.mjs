@@ -37,10 +37,13 @@ const LIVING_DOCUMENTS = [
   { artifact: 'docs/architecture/boundaries.md', command: 'tm-boundaries' },
 ]
 const VALIDATES_A_PAIR = 'tm-doc-validate'
+// The stage that writes each target of a pair: run again, it revises against the dirty verdict. A stage
+// that works per feature (`tm-fdd`) takes the feature the verdict file names.
+const WRITER_OF = { prd: 'tm-prd', hld: 'tm-hld', components: 'tm-components', features: 'tm-decompose', fdd: 'tm-fdd', criteria: 'tm-fdd' }
 const RETRO = 'tm-retro'
 
 /** Every command this module can print: the plugin holds a command file for each. */
-export const PRINTED_COMMANDS = [...new Set([...STAGES, ...LIVING_DOCUMENTS].map(({ command }) => command)), VALIDATES_A_PAIR, RETRO]
+export const PRINTED_COMMANDS = [...new Set([...[...STAGES, ...LIVING_DOCUMENTS].map(({ command }) => command), ...Object.values(WRITER_OF), VALIDATES_A_PAIR, RETRO])]
 const VALIDATIONS = 'docs/validation'
 const PAIR = /^(\S+)\s*(?:\u2192|->)\s*(\S+)$/
 
@@ -87,15 +90,16 @@ function frontmatterAt(path) {
 function dirtyValidations(root) {
   const folder = join(root, VALIDATIONS)
   if (!existsSync(folder)) return []
-  const filesByCommand = new Map()
+  const dirtyByPair = new Map()
   for (const name of readdirSync(folder).filter((file) => file.endsWith('.md')).sort()) {
     const fields = frontmatterAt(join(folder, name))
     const pair = String(fields.pair ?? '').match(PAIR)
     if (fields.status !== 'dirty' || !pair) continue
-    const command = `/${VALIDATES_A_PAIR} ${pair[1]} ${pair[2]}`
-    filesByCommand.set(command, [...(filesByCommand.get(command) ?? []), `${VALIDATIONS}/${name}`])
+    const [, source, target] = pair
+    const listed = dirtyByPair.get(`${source} ${target}`) ?? { command: `/${VALIDATES_A_PAIR} ${source} ${target}`, revised_by: WRITER_OF[target] ? `/${WRITER_OF[target]}` : null, files: [] }
+    dirtyByPair.set(`${source} ${target}`, { ...listed, files: [...listed.files, `${VALIDATIONS}/${name}`] })
   }
-  return [...filesByCommand].map(([command, files]) => ({ command, files }))
+  return [...dirtyByPair.values()]
 }
 
 /** The first living document that is missing or not approved, and the validations still dirty. */
