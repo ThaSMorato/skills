@@ -2,6 +2,22 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 11: the accepted ADRs are reviewed
+
+- **`/tm-adr-identify --review`** reads every accepted ADR against two rules
+  (`skills/domain-model/adr-review.md`): it no longer clears the bar, or the code no longer follows
+  it. One verdict per ADR (`keep`, `leaves`, `split`, `drifted`), written to
+  `docs/validation/adr-review.md`; the owner decides row by row, and an ADR that leaves stays in
+  its file, `deprecated`, with `moved-to` saying where its decision lives now. Nothing is deleted
+  or rewritten by the review.
+- **Contradicting an ADR that no longer clears the bar is an amendment of the document the rule
+  belongs to**, and no longer one more amendment of the ADR (`adr-bar.md`, the order's rule 1).
+- **"Not ADR-worthy" says where the decision goes and the command that writes it there**
+  (`adr-bar.md`, *Where a decision below the bar goes*). It used to stop.
+- `/tm-flow` offers the review when a commit by someone else landed after the last one, and once
+  when a project has ADRs and no review. `adr-analyzer` reads a comment that says why as a signal.
+  `review-standards` says a `deprecated` or `superseded` ADR binds nothing.
+
 ### Wave 10: a glossary per context
 
 - **A project with two conversations has two glossaries.** The root `CONTEXT.md` stays the door

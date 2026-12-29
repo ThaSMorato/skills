@@ -25,6 +25,7 @@ requirements: []      # the RF/RNF ids it answers (docs/product/prd.md)
 features: []          # the feature ids it constrains (docs/features/README.md); each one's row lists this ADR
 supersedes: []        # ADR ids this decision replaces
 superseded-by: []     # inverse (set when a later ADR replaces this one)
+moved-to: <the document and anchor that hold the decision now; only on a deprecated ADR whose content moved ($thasmorato-skills:tm-adr-identify --review)>
 amends: []            # ADR ids this partially adjusts
 retroactive: false    # true when the decision was already in the code before it was recorded
 discovered: <where it was found, when retroactive: the implementation of a ticket, a review, an analysis>
