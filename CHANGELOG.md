@@ -39,6 +39,11 @@ sentence, and a document that grew is refused.
   plain sight. A document is measured in the generated package, once per source file, at its
   largest copy (`scripts/doc-ceiling.mjs`). `scripts/doc-size.mjs` is another check, for the living
   documents of the repository that uses the plugin.
+- **`DS-N` means one thing.** The code was "Dispersion" in `plan-validate` and in
+  `tickets-validate`, and "Document size" in `doc-validate`, so a `DS-3` in a verdict had to be
+  read with the validator that wrote it. "Dispersion" keeps the code; "Document size" is `SB-N`
+  now (size budget), a code none of the three tables used. A document validation already on disk
+  still carries `DS-N` with the old meaning.
 
 ## 0.7.3
 

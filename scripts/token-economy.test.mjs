@@ -32,7 +32,7 @@ test('a validation fails a living document that outgrew its size budget', () => 
   const validate = read('skills/doc-validate/SKILL.md')
 
   assert.deepEqual(
-    { category: /^\| `DS-N` \| Document size \|/m.test(validate), script: validate.includes('${CLAUDE_PLUGIN_ROOT}/scripts/doc-size.mjs'), writer: /doc-size\.mjs/.test(read('skills/doc-validate/living.md')) },
+    { category: /^\| `SB-N` \| Document size \|/m.test(validate), script: validate.includes('${CLAUDE_PLUGIN_ROOT}/scripts/doc-size.mjs'), writer: /doc-size\.mjs/.test(read('skills/doc-validate/living.md')) },
     { category: true, script: true, writer: true },
   )
 })

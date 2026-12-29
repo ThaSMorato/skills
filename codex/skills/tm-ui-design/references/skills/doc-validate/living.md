@@ -15,7 +15,7 @@ What belongs to one effort lives in `.scratch/<effort>/` and dies with it: the b
 
 **Read the outline, then the sections this effort touches.** List the document's headings with their line numbers (`grep -n '^#'`), and read, by line range, every section the effort's sources touch. A living document grows with every effort; read whole on every amendment, it costs more each time until one read no longer returns it. Before adding an element, an id or a term, search the document for it (`grep -n`), so the amendment extends what is there and writes nothing twice.
 
-**Within its budget.** After amending, run `node "references/scripts/doc-size.mjs" <the file>`. A section it reports is over what one read returns: split it, or move its detail to the document that owns it (a feature's detail into that feature's `fdd.md`, a serialization into its own file beside the document). `$thasmorato-skills:tm-doc-validate` fails the same check as `DS`.
+**Within its budget.** After amending, run `node "references/scripts/doc-size.mjs" <the file>`. A section it reports is over what one read returns: split it, or move its detail to the document that owns it (a feature's detail into that feature's `fdd.md`, a serialization into its own file beside the document). `$thasmorato-skills:tm-doc-validate` fails the same check as `SB`.
 
 **Amend only what this effort changes.** Each edit traces to the effort's source (the brief, the scope, the decomposition, the HLD). A section the effort does not touch stays byte for byte. Content marked `> Decided:` is the owner's: change it only when the source changes that very decision.
 
