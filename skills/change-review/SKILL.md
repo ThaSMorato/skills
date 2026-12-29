@@ -1,6 +1,6 @@
 ---
 name: change-review
-description: Review the diff since a fixed point across narrow lenses in parallel (quality, tests, security, spec, standards, architecture, data, docs, and UI when the diff touches it), then synthesize, and verify every finding against the code before you decide.
+description: Review a change across narrow lenses in parallel, synthesize what they found, and verify every finding against the code before the owner decides what to fix. Use from /tm-review, after /tm-implement finishes a ticket.
 disable-model-invocation: true
 user-invocable: false
 ---

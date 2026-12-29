@@ -37,6 +37,14 @@
   `scripts/plugin-version.test.mjs` fails when one copy differs from the others or changes the
   order, and the skill anatomy's checklist names the header.
 
+- **A line written in two documents fails `npm test`.** `scripts/copied-lines.mjs` refuses a line
+  of 120 bytes or more that two documents of `skills/`, `commands/`, `agents/` or `templates/`
+  hold, so a paste cannot bring back what this wave took out. `scripts/copied-lines.json` lists the
+  seven lines copied on purpose with how many documents hold each: the note a stage skill opens
+  with (33), the `instructions` line of the artifact header (22), and five pointers and
+  instructions that 2 to 5 commands, agents or skills each need. The rule sees a literal copy,
+  never the same sense in other words. `AGENTS.md` states it.
+
 ### Wave 00: the repository's own tooling
 
 No stage changes what it does in this wave. Every wave after it edits the text of a stage, and this
