@@ -6,7 +6,7 @@
 - **Baseline:** before the first SI of a fresh run, call the Agent tool with `test-runner`, passing the type check and the test commands the Deliverables name. Record every failure in `progress.md` under `## Baseline` and its count in `baseline_failures`: they were failing before this ticket touched anything. A baseline failure is not this run's to fix, does not spend an SI's attempts and is never blamed on an SI; on resume, the recorded baseline stands.
 
 ## Task list + progress file
-Before the first SI, create one task per SI (in Dependency-Map order) so the user sees the whole plan. Then create `progress.md` (all SIs `pending`) with **every frontmatter field below filled from SI-1**, or, on resume, mark already-done SIs complete. `/tm-retro` sums these fields and never reads a count out of prose, so a field left out is a "not measured" cell in every retro: rewrite the frontmatter at every close-out (each SI, the final verification, and the close-out of `/tm-review`'s fixes).
+Before the first SI, create one task per SI (in Dependency-Map order) so the user sees the whole plan. Then create `progress.md` (all SIs `pending`) with **every frontmatter field below filled from SI-1**, or, on resume, mark already-done SIs complete and leave `model`, `harness` and `effort` as the first run wrote them: they name who implemented the ticket, and a session that fixes findings is not its author. `/tm-retro` sums these fields and never reads a count out of prose, so a field left out is a "not measured" cell in every retro: rewrite the frontmatter at every close-out (each SI, the final verification, and the close-out of `/tm-review`'s fixes).
 
 ```markdown
 ---

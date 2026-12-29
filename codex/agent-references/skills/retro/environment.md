@@ -37,6 +37,9 @@ Before proposing where a coding-standards finding lands, classify it:
 
 Checks over prose: a check fires every time at no attention cost, and a rule in prose fires only when someone reads it at the right moment.
 
+## A new standard comes with its precedent
+The agent copies what it sees: a new rule beside old code that teaches the opposite makes the reviewer accuse whoever imitated it. When the retro proposes a standard, a check or a line of a guide, search the repo for the code that already breaks it, and propose with it the `$thasmorato-skills:tm-tidy <path>` that cleans those places (a structural ticket when they are more than a tidy takes), citing each place and the count.
+
 ## Where standards are enforced
 The **review** enforces standards, not the implementation. The implementer carries the most context pressure (exploring, writing, debugging); the reviewer receives a diff and has room to apply a long list. So a standard lands in a stack guide or the review standard that `review-standards` reads, and the steering file (`CLAUDE.md`) keeps only **pointers** to where things are. A steering file that grows rules is a finding under **Steering files**.
 

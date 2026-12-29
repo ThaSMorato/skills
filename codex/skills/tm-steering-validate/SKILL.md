@@ -18,6 +18,11 @@ description: "Check that the instructions an agent follows in this repo agree wi
 > read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the
 > missing lines by range (`sed -n '<from>,<to>p' <file>`) before acting on the document.
 
+> **Codex setup.** This stage spawns plugin subagents. Before anything else, read
+> `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
+> is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
+
 **Argument** (the text after the skill name): (none): the whole repo | prune: also propose which rules of the guides to cut
 
 

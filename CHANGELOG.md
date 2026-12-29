@@ -2,6 +2,37 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 17: review and retro
+
+- **The pair table counts the first round and who implemented.** A re-run of the review used to
+  leave only its last round, so a ticket whose first review raised 44 findings showed 2.
+  `retro-measure.mjs` reads the rounds a re-run keeps (`<NN>-<slug>.run-<n>.md`): `first` is round
+  1, `later` a round after it, with `Late` for its findings on lines an earlier round had read;
+  `second` is still the other harness's opinion. A ticket's **First-round findings** are its row.
+  A first round nobody kept is listed as not measured, never read from a later one. Each lens is
+  counted over every round. On a resumed run `/tm-implement` leaves `model`, `harness` and
+  `effort` as the first run wrote them.
+- **`/tm-retro` reads what the reviewers wrote on the pull requests.** `node
+  scripts/review-voices.mjs <scope>` reads, through `gh`, the comments and the review texts of
+  each pull request a ticket recorded, every human reviewer with the bots left out and counted.
+  Only GitHub is read: a pull request elsewhere is listed with the reason and nothing fails.
+  `skills/retro/review-voices.md` says how to read them: a comment written on two pull requests
+  is a standard in the wrong place, and one no lens raised measures what the review misses.
+- **Rules a review wanted and could not find.** `review-standards` marks a finding it judged by
+  the surrounding code with `No written standard` and the rule it wanted, mechanical or
+  judgement. The review file lists them in a section of their own and counts them in
+  `rules_wanted`; `/tm-plan-validate` reports one without making the plan `dirty`; the retro
+  counts a rule wanted in two tickets as a standard to write.
+- **A new standard comes with its precedent** (`skills/retro/environment.md`): the retro searches
+  the code that already breaks the rule it proposes, and proposes the `/tm-tidy` with it.
+- **`/tm-session-analyze <NN-slug>` reads every session of a ticket** as one set
+  (`skills/retro/ticket-sessions.md`). `session-extract.mjs --ticket` finds each session in which
+  a stage was invoked on it, in Claude Code and in Codex, in the repository's folder and in any
+  worktree whose path names the repository. On four real tickets it found 11, 6, 7 and 14
+  sessions; searching the repository's folder alone found 0, 5, 1 and 0.
+- The ceiling list: `skills/retro/SKILL.md` 13,963 to 13,959, and `commands/tm-session-analyze.md`
+  11,893 to 11,888: each pointer replaced a sentence.
+
 ### Wave 16: steering, pairs and pruning
 
 - **`/tm-steering-validate` compares each `CLAUDE.md` with the `AGENTS.md` beside it**, and this
