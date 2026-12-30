@@ -2,6 +2,23 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 21: the decision map
+
+- **A new map starts from what was set aside.** `decision-map.mjs evolutions` lists the entries
+  of every `evolutions.md` under `docs/` that became nothing yet, and Create offers the ones in the
+  effort's area as a decision, as fog or as out of scope once more. On a real project the two
+  logs hold 62 and 61 such entries; the first reading found none in one of them, whose titles
+  follow a dash and whose `Became` closes with a period or a note, and both shapes are now read.
+- **Two sessions never take the same decision.** The map's table gains `In progress`, the day a
+  session took the row; `frontier` leaves those out and lists them under `in_progress`. With
+  more than one decision on the frontier, the map and `/tm-flow` say the others can run in
+  sessions of their own, and the `Next step` lists each `/tm-research` to start in the background.
+- **What an answer revealed becomes rows** of Open decisions, with their `Blocked by`.
+- **The map feeds the PRD.** `prd-writer` reads the map: each `D-<n>` is cited where it shaped the
+  PRD, and a decision that shaped nothing is named by id. `/tm-prd` then runs `decision-map.mjs
+  uncited`, which lists the Decided lines the PRD names nowhere, and re-runs the writer until
+  there are none. `agents/prd-writer.md` rose from 10,094 to 10,482 on the ceiling list.
+
 ### Wave 20: the owner's steps
 
 - **`/tm-owner-steps`**, a new stage (`skills/owner-steps/SKILL.md`), for the steps only a person

@@ -34,10 +34,11 @@ fog: <count of Fog items>
 
 ## Open decisions
 > A precise question each. The type names the stage that resolves it; `Blocked by` lists the ids it
-> waits for, or `nothing`.
+> waits for, or `nothing`. `In progress` holds the day a session took the decision: the frontier leaves
+> it out, so two sessions never take the same one.
 
-| Id | Decision | Type | Blocks | Blocked by |
-|---|---|---|---|---|
+| Id | Decision | Type | Blocks | Blocked by | In progress |
+|---|---|---|---|---|---|
 
 ## Open elsewhere
 > What is still open in the documents it binds, from `decision-map.mjs elsewhere`: `- <path>:<line>: <text>`.
@@ -51,4 +52,5 @@ fog: <count of Fog items>
 > What this effort will not decide, and where it goes instead (a later effort, `docs/evolutions.md`).
 
 ## Next step
-> The one command for the owner to run, with its arguments.
+> The one command for the owner to run, with its arguments. Under it, what can run at the same time:
+> each `$thasmorato-skills:tm-research` of the frontier, and the decisions another session can take.
