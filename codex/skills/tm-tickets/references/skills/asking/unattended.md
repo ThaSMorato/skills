@@ -35,6 +35,7 @@ Nothing is recorded as a standing answer in this session: there is no owner to s
 | tdd | the seams | Decide from the plan and record. |
 | diagnose | no feedback loop can be built | The run's question, with what was tried. |
 | acceptance | the server is down | Start it when `## Workspace` allows; otherwise every item that needs it is *not verified*, flagged. |
+| acceptance | a simple failure | Fixed here, test first, and recorded. An item that fails again is flagged and goes back through the loop. |
 | acceptance | the owner reads the not-verified list | Flag the list. The stage ends without "done". |
 | review | the cut | Every confirmed critical, high and medium. |
 | review | a fix that changes what the user observes, or a value no source gives | Not fixed: `deferred`, flagged. |

@@ -9,6 +9,8 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/ticket-plan/SKILL.md` and follow it to turn t
 
 With `unattended`, read `${CLAUDE_PLUGIN_ROOT}/skills/asking/unattended.md` before any gate.
 
+> Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
+
 **Re-entry:** `amend "<the change>"` amends the plan in place, as the skill does for a plan in execution.
 
 **Preflight:** run `node "${CLAUDE_PLUGIN_ROOT}/scripts/blocker-state.mjs" <ticket file>`: a blocker that is not `merged` or `done` is said before slicing, with its state.

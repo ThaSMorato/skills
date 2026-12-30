@@ -30,6 +30,8 @@ Read `references/skills/ticket-plan/index.md` and follow it to turn this into an
 
 With `unattended`, read `references/skills/asking/unattended.md` before any gate.
 
+> Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
+
 **Re-entry:** `amend "<the change>"` amends the plan in place, as the skill does for a plan in execution.
 
 **Preflight:** run `node "references/scripts/blocker-state.mjs" <ticket file>`: a blocker that is not `merged` or `done` is said before slicing, with its state.

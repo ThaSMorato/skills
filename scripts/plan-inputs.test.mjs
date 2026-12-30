@@ -33,7 +33,7 @@ test('the decomposition has a field for what crosses an edge, and the decomposer
 
 test('the request trace records the hash of the request, and the flow compares it', () => {
   assert.deepEqual(
-    { recorded: read('commands/tm-tickets.md').includes('source_sha256'), checked: read('commands/tm-flow.md').includes('source_sha256') },
+    { recorded: read('commands/tm-tickets.md').includes('source_sha256'), checked: read('skills/flow/SKILL.md').includes('source_sha256') },
     { recorded: true, checked: true },
   )
 })

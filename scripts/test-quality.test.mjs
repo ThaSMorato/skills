@@ -43,7 +43,7 @@ test('the audit takes the three levels its command offers, and writes where the 
       offered: read('commands/tm-test-audit.md').includes('[report | confirm | full]'),
       levels: ['`report`', '`confirm`', '`full`'].filter((level) => !audit.includes(level)),
       output: audit.includes('docs/analysis/test-audit.md'),
-      listed: read('commands/tm-flow.md').includes('docs/analysis/test-audit.md'),
+      listed: read('skills/flow/documents.md').includes('docs/analysis/test-audit.md'),
     },
     { offered: true, levels: [], output: true, listed: true },
   )
@@ -62,7 +62,7 @@ test('the end-to-end spec the plan writes is the one the implement stage reads, 
 
 test('a testing guide ends with the provenance the flow judges it stale by', () => {
   assert.deepEqual(
-    { written: read('skills/generate-test-guide/SKILL.md').includes('`## Provenance`'), read: read('commands/tm-flow.md').includes('`## Provenance`') },
+    { written: read('skills/generate-test-guide/SKILL.md').includes('`## Provenance`'), read: read('skills/flow/gears.md').includes('`## Provenance`') },
     { written: true, read: true },
   )
 })

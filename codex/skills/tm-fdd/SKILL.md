@@ -32,6 +32,8 @@ The FDD is living: an existing one is amended, never rewritten, and it carries n
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
 
+Before writing, read `references/skills/doc-validate/reentry.md`: a verdict may be waiting.
+
 If no feature was given, ask which feature to spec. If `docs/architecture/hld.md` doesn't exist, tell the user to run `$thasmorato-skills:tm-hld` first instead of delegating.
 
 After the agent returns, show a short summary: the public contracts, the chosen test seams, the criteria and what each refines, the legacy FDDs folded in (each for the owner to delete or keep), and any `> Needs Input` markers (these block approval) and every `> Assumed:` marker, grouped, for the user to confirm or correct. Don't edit the FDD yourself; if changes are needed, re-run the agent with the correction. The one edit you make directly is rewriting a confirmed `> Assumed:` as `> Decided:` (the `asking` skill §5).

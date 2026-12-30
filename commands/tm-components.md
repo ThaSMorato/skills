@@ -9,6 +9,8 @@ Call the Agent tool with `component-mapper` to write `docs/architecture/componen
 
 > Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
 
+Before writing, read `${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/reentry.md`: a verdict may be waiting.
+
 This is the step that closes a real gap in the chain: the HLD is **required** to list components, and until now nothing turned that list into a shared map, so each FDD invented its own carve-up and nobody owned the cross-feature picture.
 
 If `docs/architecture/hld.md` doesn't exist, tell the user to run `/tm-hld` first instead of delegating.

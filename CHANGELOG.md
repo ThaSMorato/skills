@@ -2,6 +2,58 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 14: the short path in the code
+
+- **In the Direct gear, `/tm-flow` makes the change in the session** (`skills/flow/direct.md`):
+  one line saying what changes, the test first, the area's checks, a report. The coordinator used
+  to send a one-line change back behind `/clear`, to be asked for again. It stops being Direct, and
+  says so before the change, when it needs a decision a document holds, a new dependency edge, a
+  migration, a second seam, or a behavior no test covers.
+- **`/tm-acceptance` fixes a simple failure in the session** (`skills/acceptance/simple-failure.md`):
+  the verdict `failed` is recorded, the owner chooses per failure (gate `acceptance: simple-fix`),
+  the fix is made test-first and recorded under `## Fixed during acceptance`, and the stage runs
+  again whole. Simple is one place, in a file the ticket already changed, inside what the plan
+  decided, with the cause in the evidence. The owner had refused the round through `/clear` and
+  `/tm-implement` seven times out of seven.
+- `skills/acceptance/SKILL.md` kept its size: the pointer took the place of its hard-coded next
+  commands, which the hand-off gives.
+
+### Wave 09: a stage run again reads its verdict
+
+- **A document stage typed with nothing after it revises against the `dirty` verdict about its
+  document** (`skills/doc-validate/reentry.md`, which `/tm-prd`, `/tm-hld`, `/tm-components`,
+  `/tm-decompose`, `/tm-fdd` and `/tm-tickets` read before writing). 146 stage commands had been
+  typed again with "- dirty validation" after them. A clean verdict asks for nothing: a document
+  is not rewritten because its command was typed.
+- **`/tm-doc-validate` approves a clean document in place**, on the owner's answer to one choice
+  per document. 69 "you can approve" turns came right after a clean verdict, in a stage that could
+  not record it. No standing answer gives an approval.
+- `flow-state.mjs next` names, for each `dirty` pair, the stage that revises it (`revised_by`).
+- `commands/tm-tickets.md` lost its hard-coded chain of stages, which the hand-off now gives, and
+  its number in `scripts/doc-ceiling.json` came down from 13,051 to 12,981.
+
+### Wave 08: the next command is read from the disk
+
+- **`node scripts/flow-state.mjs next [<ticket>]`** prints what comes next (`scripts/flow-next.mjs`):
+  every ticket nothing blocks, with where it stopped and its next command, arguments included; the
+  tickets that wait, and on what; the ones whose pull request body is written; the features owed a
+  retro; the first living document missing or not approved; each pair with a `dirty` verdict and
+  the command that validates it again. "What's next?" was asked 35 times in 28 sessions, and "is
+  the slug the only argument?" 26 times.
+- **A stage's closing copies that command** (`skills/asking/handoff.md`). `/tm-plan` and
+  `/tm-implement` now load `asking`, which they never did. A test holds every command the script
+  can print to a command file the plugin has, and to a stage that loads the hand-off.
+- **`/tm-flow` is a stage skill** (`skills/flow/`), read by branch: `SKILL.md` (5.7 KB) answers
+  "where am I, what's next", and `gears.md`, `documents.md`, `tickets.md` and `parallelism.md` are
+  read when the request needs them. It was one command of 25.6 KB, loaded whole at every "what's
+  next?". `commands/tm-flow.md` left `scripts/doc-ceiling.json`. The text moved; none was rewritten.
+- **Fixed: a date or another id written beside a blocker was read as a ticket.**
+  `- 01 (merged 2026-11-05)` named tickets `11` and `05`, and `AC-03` named ticket `03`, so
+  `blocker-state.mjs` reported blockers with no ticket file. On a real project the false ones went
+  from 373 to 67. The two tests that pinned the bug are skipped, for the owner to delete.
+- `scripts/progress-status.mjs` holds the one definition of a finished ticket, which
+  `flow-state.mjs`, `flow-next.mjs` and `retro-measure.mjs` read.
+
 ### Wave 15: the plan is read against the guides before the code is written
 
 - **`/tm-plan-validate` dispatches the standards lens over the plan**, once, in a context of its own

@@ -11,7 +11,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 
 const BLOCKED_BY = /^## Blocked by[^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m
-const TICKET_NUMBER = /\b\d{2}\b/g
+// Two digits standing alone: a pull request number (`#42`) is not one, nor the end of another id
+// (`AC-03`, `F2-12`), nor the parts of a date.
+const TICKET_NUMBER = /(?<!#|[A-Za-z]\d?-)\b\d{2}\b/g
+const DATE = /\b\d{4}-\d{2}-\d{2}\b/g
 const STATUS_LINE = /^- \*\*Status:\*\*\s*([^\n|]+?)\s*$/m
 const FRONTMATTER_STATUS = /^---\n[\s\S]*?^status:\s*(\S+)[\s\S]*?^---$/m
 const TITLE = /^# \d{2}: (.+)$/m
@@ -21,7 +24,7 @@ const MARKED_DONE = /^done(?![\w-])/
 export function parseBlockers(ticketText) {
   const section = ticketText.match(BLOCKED_BY)?.[1] ?? ''
   const lines = section.split('\n').filter((line) => !line.startsWith('>'))
-  return [...new Set(lines.flatMap((line) => line.match(TICKET_NUMBER) ?? []))]
+  return [...new Set(lines.flatMap((line) => line.replace(DATE, '').match(TICKET_NUMBER) ?? []))]
 }
 
 export function classifyBlocker({ ticketStatus, progressStatus, pr } = {}) {

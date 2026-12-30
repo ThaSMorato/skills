@@ -35,7 +35,7 @@ test('the steering validator has its finding codes, and writes its verdict where
   assert.deepEqual(
     {
       categories: ['`CT`', '`SR`', '`DP`', '`SH`', '`PL`'].filter((id) => !skill.includes(id)),
-      verdictFile: [skill, read('commands/tm-flow.md')].map((text) => text.includes('`docs/validation/steering.md`')),
+      verdictFile: [skill, read('skills/flow/documents.md')].map((text) => text.includes('`docs/validation/steering.md`')),
     },
     { categories: [], verdictFile: [true, true] },
   )

@@ -9,6 +9,8 @@ Call the Agent tool with `decomposer` to amend the feature index (`docs/features
 
 > Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
 
+Before writing, read `${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/reentry.md`: a verdict may be waiting.
+
 Nothing else in the flow produces this list. `/tm-fdd` asks *which feature to spec* and takes the answer from whoever is at the keyboard, so the set of features exists only in someone's head, sizes drift, and coverage cannot be checked because there is no denominator.
 
 If `docs/product/prd.md` is missing, tell the user to run `/tm-prd` first. If `docs/architecture/components.md` is missing, say so and continue; the decomposition still works, but the parallel-safety column will be empty and `/tm-boundaries` will have less to check against.

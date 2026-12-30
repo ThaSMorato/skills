@@ -1,5 +1,5 @@
 {
-  "> Read by path, not loaded: `${CLAUDE_PLUGIN_ROOT}` in this file is the plugin root, the folder that holds the `skills/` this file is in.": 33,
+  "> Read by path, not loaded: `${CLAUDE_PLUGIN_ROOT}` in this file is the plugin root, the folder that holds the `skills/` this file is in.": 34,
   "instructions: [<every value the project instructions already in your context ask this field to list, exactly as written; [] when none does; never open a file to find one>]": 22,
   "**Decisions the amendment changed**: when the agent's return lists any, Read `${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/changed-decisions.md` and follow its hand-off.": 5,
   "- **Ground every concept before you use it** (`${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/grounding.md`): a load-bearing term is in the glossary, in a document above this one, or introduced earlier in this document. `/tm-doc-validate` reports a use that comes first as `UG-N`.": 3,

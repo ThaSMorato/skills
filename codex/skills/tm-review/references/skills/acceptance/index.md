@@ -54,7 +54,7 @@ Each item gets one verdict, the strongest its means allow:
 
 Walk a whole-scenario item **as its persona**: with only what they would know, through the way they would find the feature, never by typing a URL only the team knows. Write down every point where you hesitated, searched, read a message twice or took a step the scenario did not have: that is **friction**. Friction is not a failure (the persona got there) and goes in its own section, with a screenshot and the step it happened on, for the owner to judge.
 
-A visual item (layout, copy, a state the user sees) is **browser** or **not verified**; a test does not see the screen. An item that fails is a defect: report it and stop, and the fix goes back through `$thasmorato-skills:tm-implement`'s loop before this stage runs again.
+A visual item (layout, copy, a state the user sees) is **browser** or **not verified**; a test does not see the screen. An item that fails is a defect: `references/skills/acceptance/simple-failure.md` says whether it is fixed here or goes back through `$thasmorato-skills:tm-implement`'s loop.
 
 **`mocked`** is `true` when any verdict rests on a mocked integration or on data made up for the check instead of the environment's own; the record names which items at the top.
 
@@ -121,4 +121,4 @@ With every item passed, follow `references/skills/acceptance/absorb.md`: each fe
 **Done when** every criterion this ticket's ACs trace to is `absorbed` or `delivered, waiting on` its other tickets.
 
 ## Gate
-Open the report with one line per acceptance criterion, as the `asking` skill's §7 table (AC, state, blocked by). Then report the counts, every failure, every **not verified** item resolved to its words, the `capture only` verdicts, the means provided and whether each was put back, the friction notes, the suggested cases, any AC to amend because what it names is not visible, and the criteria absorbed (each with where it went and its test) or waiting. The work is done when nothing failed and the owner has read the **not verified** list; until then, say what is missing instead of "done". Next: `/new`, then `$thasmorato-skills:tm-walkthrough` or `$thasmorato-skills:tm-pr`.
+Open the report with one line per acceptance criterion, as the `asking` skill's §7 table (AC, state, blocked by). Then report the counts, every failure, every **not verified** item resolved to its words, the `capture only` verdicts, the means provided and whether each was put back, the friction notes, the suggested cases, any AC to amend because what it names is not visible, and the criteria absorbed (each with where it went and its test) or waiting. The work is done when nothing failed and the owner has read the **not verified** list; until then, say what is missing instead of "done". Close on the next command, per the hand-off.

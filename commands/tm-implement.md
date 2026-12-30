@@ -8,3 +8,5 @@ disable-model-invocation: true
 Read `${CLAUDE_PLUGIN_ROOT}/skills/implement/SKILL.md` and follow it to build the plan: $ARGUMENTS
 
 With `unattended`, read `${CLAUDE_PLUGIN_ROOT}/skills/asking/unattended.md` before any gate.
+
+> Call the Skill tool with `thasmorato-skills:asking` before you report or ask.

@@ -118,7 +118,8 @@ describe('openElsewhere', () => {
 describe('the decision map file and the script that reads it', () => {
   const skill = read('skills/decision-map/SKILL.md')
   const template = read('templates/decision-map.md')
-  const flow = read('commands/tm-flow.md')
+  // The flow calls the script in its report and lists the map's path among the documents.
+  const flow = ['skills/flow/SKILL.md', 'skills/flow/documents.md'].map(read).join('\n')
 
   test('a Decided line has one shape, the same in the stage and in the template', () => {
     const decidedLine = '`- **D-<n>** (<YYYY-MM-DD>): <the decision>. Lives in: <path#anchor | here>`'
