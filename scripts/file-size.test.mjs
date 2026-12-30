@@ -75,14 +75,6 @@ describe('the file size check', () => {
     assert.deepEqual({ status: sut.status, was: /~320 tokens, over the ceiling of 100 \(it was ~300\)/.test(sut.stderr) }, { status: 1, was: true })
   })
 
-  test('BUG: a file renamed and grown past the ceiling passes', { skip: 'pinned the bug the next test flips' }, () => {
-    committed('src/orders.ts', rows(30))
-    git('mv', 'src/orders.ts', 'src/order-list.ts')
-    stage('src/order-list.ts', rows(50))
-
-    assert.equal(check().status, 0)
-  })
-
   test('a file renamed and grown past the ceiling fails, under its new name', () => {
     committed('src/orders.ts', rows(30))
     git('mv', 'src/orders.ts', 'src/order-list.ts')

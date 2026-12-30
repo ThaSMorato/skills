@@ -58,13 +58,6 @@ for (const command of allowed) {
 
 // The guard only looked at what followed the word `git` at the start of a command. A variable set
 // before it, or an option between it and the subcommand, took any blocked command through.
-test('BUG: a variable set before git takes a blocked command through', { skip: 'pinned the bug the next tests flip' }, () => {
-  assert.equal(runHook('GIT_TRACE=1 git reset --hard').status, 0)
-})
-
-test('BUG: an option between git and the subcommand takes a blocked command through', { skip: 'pinned the bug the next tests flip' }, () => {
-  assert.equal(runHook('git -c advice.detachedHead=false push').status, 0)
-})
 
 for (const command of ['GIT_TRACE=1 git reset --hard', 'A=1 B=2 git clean -fd', 'git -c advice.detachedHead=false push', 'git --no-pager -C ../other push origin HEAD']) {
   test(`blocks, whatever comes before the subcommand: ${command}`, () => {
@@ -107,16 +100,6 @@ for (const command of runsTheHooks) {
 // on the second line of a command, and one behind `env` all went through. Every rule was affected.
 const wentThrough = ['git commit --no-verify;', 'git commit "--no-verify" -m x', 'cd repo\ngit commit -n -m x', 'cd repo\ngit push --force', 'env HUSKY=0 git commit -m x', 'git push; echo done']
 
-for (const command of wentThrough) {
-  test(`BUG: runs, though it is blocked when written plainly: ${JSON.stringify(command)}`, { skip: 'pinned the bug the next tests flip' }, () => {
-    assert.equal(runHook(command).status, 0)
-  })
-}
-
-test('BUG: a variable that belongs to another command blocks the git call beside it', { skip: 'pinned the bug the next tests flip' }, () => {
-  assert.equal(runHook('git status && SKIP=flake8 pre-commit run').status, 2)
-})
-
 // The review of the fix above found the shapes it still let through: a `git` that is not the first word
 // of its command, one inside a substitution, a flag glued to what follows it, and text the reading took
 // for a quote or a here-document that was neither.
@@ -151,16 +134,6 @@ const stillWentThrough = [
   "sh -c 'git commit --no-verify -m x'",
   'eval "git push"',
 ]
-
-for (const command of stillWentThrough) {
-  test(`BUG: still runs, after the first fix: ${JSON.stringify(command)}`, { skip: 'pinned the bug the next tests flip' }, () => {
-    assert.equal(runHook(command).status, 0)
-  })
-}
-
-test('BUG: a comment that names a flag blocks the commit it follows', { skip: 'pinned the bug the next tests flip' }, () => {
-  assert.equal(runHook('git commit -m x  # never use -n here').status, 2)
-})
 
 const blockedHoweverWritten = [
   ...wentThrough,
@@ -299,42 +272,12 @@ const wentThroughAfterTheSecondFix = [
   `bash scripts/build.sh && git commit -m "$(cat <<'EOF'\nfix: don't crash\nEOF\n)" && git push`,
 ]
 
-for (const command of wentThroughAfterTheSecondFix) {
-  test(`BUG: still runs, after the second fix: ${JSON.stringify(command)}`, { skip: 'pinned the bug the next tests flip' }, () => {
-    assert.equal(runHook(command).status, 0)
-  })
-}
-
 const blockedForNothing = [
   'git commit -m "$(head -n 1 notes.txt)"',
   'git config --get core.hooksPath 2>/dev/null',
   `bash scripts/build.sh && git commit -m "$(cat <<'EOF'\ndocs: say when to git push\nEOF\n)"`,
   'git clean -nfd',
 ]
-
-for (const command of blockedForNothing) {
-  test(`BUG: blocked for nothing, after the second fix: ${JSON.stringify(command)}`, { skip: 'pinned the bug the next tests flip' }, () => {
-    assert.equal(runHook(command).status, 2)
-  })
-}
-
-test('BUG: without jq, python3 or node a push after a carriage return still runs', { skip: 'pinned the bug the next tests flip' }, () => {
-  assert.equal(runHook('git push\r\n', coreToolsOnly()).status, 0)
-})
-
-test('BUG: without jq, python3 or node a here-document closed behind a tab hides the push after it', { skip: 'pinned the bug the next tests flip' }, () => {
-  assert.equal(runHook("cat <<-EOF > notes.txt\n\tit's a note\n\tEOF\ngit push", coreToolsOnly()).status, 0)
-})
-
-const sixteenKilobytesQuoted = `echo '${'a note of seven words, said again. '.repeat(470)}'; git status`
-
-test('BUG: a long quoted text holds the call for more than five seconds', { skip: 'pinned the bug the next tests flip' }, () => {
-  const input = JSON.stringify({ tool_input: { command: sixteenKilobytesQuoted } })
-
-  const result = spawnSync('bash', [script], { input, encoding: 'utf8', timeout: 5000 })
-
-  assert.equal(result.error?.code, 'ETIMEDOUT')
-})
 
 for (const command of wentThroughAfterTheSecondFix) {
   test(`blocks, in every spelling an agent uses: ${JSON.stringify(command)}`, () => {

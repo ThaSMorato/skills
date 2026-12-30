@@ -120,7 +120,10 @@ pinned tests stay skipped until the owner has read them.
   found the guard, the walk, the plan check, the recorded state, the ring and the radius each still
   wrong in a way their tests did not see; the second, with 465 commands for the guard and 280 runs
   of the walk, found the guard, the walk, the plan check and the radius wrong again. Both are fixed
-  above, and pinned: 119 tests of this wave are skipped, for the owner to delete.
+  above, and each was pinned by a test before its fix.
+- **The pinned tests are gone.** The 123 skipped `BUG:` tests (119 of this wave, 4 of waves 08 and
+  25) held what was wrong while the fixes were read. The owner had them removed on 2026-12-30; the
+  tests that hold the right behaviour stay, and the pins are in the history at `0d103e6`.
 
 ### Wave 26: the design of the codebase
 

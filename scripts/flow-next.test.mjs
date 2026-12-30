@@ -44,14 +44,6 @@ describe('nextSteps', () => {
 
     // The ticket stage says a set is not ready for design until its validation is clean, and the
     // script sent its tickets on to design all the same.
-    test('BUG: a ticket of a set with a dirty verdict is sent on to design', { skip: 'pinned the bug the next tests flip' }, () => {
-      assert.equal(stepOfSet({ status: 'dirty' }).command, '/tm-design 01-read-model')
-    })
-
-    test('BUG: a ticket of a set that was never validated is sent on to design', { skip: 'pinned the bug the next tests flip' }, () => {
-      assert.equal(stepOfSet(null).command, '/tm-design 01-read-model')
-    })
-
     test('a ticket of a set that was never validated has the set validated first, by its feature', () => {
       assert.deepEqual(stepOfSet(null), { feature: 'ledger', ticket: '01-read-model', title: 'read model', stopped_at: 'tickets-validate', command: '/tm-tickets-validate ledger' })
     })
