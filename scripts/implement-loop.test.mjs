@@ -1,51 +1,30 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// The implement loop spends its window on test logs, blames an SI for a failure that was there before
-// it started, and calls a change done when only its TypeScript compiled. Each of these is a field or a
-// step the loop now has, and these tests hold them in place.
+// `progress.md` is the state of the implement loop: every SI, in whatever session it runs, opens it
+// to know what was failing before the ticket started, and the spec review opens it to tell a small
+// adaptation from drift. These are the fields and lines those readers look for.
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
-const IMPLEMENT = 'skills/implement/SKILL.md'
-const progressFrontmatter = read(IMPLEMENT).match(/```markdown\n---\nkind: progress\n([\s\S]*?)\n---\n/)?.[1] ?? ''
+// The mold of `progress.md`, read once, when a fresh run creates the file.
+const PROGRESS_MOLD = 'skills/implement/first-run.md'
+const progressFrontmatter = read(PROGRESS_MOLD).match(/```markdown\n---\nkind: progress\n([\s\S]*?)\n---\n/)?.[1] ?? ''
 
-test('test runs happen in a subagent that returns only the summary', () => {
+// Read by the loop itself, in the sessions after the one that wrote them.
+test('progress.md records what was already failing before the first SI', () => {
   assert.deepEqual(
-    { agent: existsSync(join(root, 'agents/test-runner.md')), used: read(IMPLEMENT).includes('`test-runner`') },
-    { agent: true, used: true },
-  )
-})
-
-test('the loop knows what was already failing before it started', () => {
-  assert.deepEqual(
-    { field: /^baseline_failures: /m.test(progressFrontmatter), section: /^## Baseline$/m.test(read(IMPLEMENT)) },
+    { field: /^baseline_failures: /m.test(progressFrontmatter), section: /^## Baseline$/m.test(read(PROGRESS_MOLD)) },
     { field: true, section: true },
   )
 })
 
-test('preflight checks that the dependencies are installed', () => {
-  assert.match(read(IMPLEMENT), /\*\*Dependencies installed:\*\*/)
-})
-
-test('final verification runs the built artifact, not only the compiler', () => {
-  assert.match(read(IMPLEMENT), /\*\*Build smoke test:\*\*/)
-})
-
-test('a small adaptation is recorded as a deviation the spec review reads', () => {
+test('the Deviation line an SI records is the one the spec review reads', () => {
   assert.deepEqual(
-    { recorded: read(IMPLEMENT).includes('- **Deviation:**'), read: read('agents/review-spec.md').includes('Deviation:') },
+    { recorded: read(PROGRESS_MOLD).includes('- **Deviation:**'), read: read('agents/review-spec.md').includes('`Deviation:`') },
     { recorded: true, read: true },
   )
-})
-
-test('every SI stop suggests what to keep across a compaction', () => {
-  assert.match(read(IMPLEMENT), /\/compact keep:/)
-})
-
-test('an SI ends only at its own close-out', () => {
-  assert.match(read(IMPLEMENT), /\*\*The SI ends at step 6\.\*\*/)
 })

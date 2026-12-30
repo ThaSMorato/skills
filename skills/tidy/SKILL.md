@@ -24,12 +24,12 @@ Kent Beck's four rules of Simple Design, as Robert C. Martin sets them out in *C
 ## Scope: a ticket's diff, or a path
 **Ticket mode** (`/tm-tidy <slug> <fixed-point>`): only the code in the ticket's diff (`git diff <fixed-point>...HEAD`), the same fixed point `/tm-review` used. Tidying code the ticket did not touch is a different change, with a different reviewer and a different risk. Note it as a candidate for later, and leave it.
 
-**Path mode** (`/tm-tidy <path>`): existing code with no ticket, such as a crusty area worth cleaning while you are in it. The scope is the files under the path. There is no review to wait for, so rule 1 is checked here instead: **name the tests that cover the code in scope** and run them green before proposing anything. Code with no covering test cannot be tidied, because nothing can prove its behavior was kept; say so, and suggest covering it first (a ticket, or `tdd`). The fixed point is `HEAD` when the stage starts.
+**Path mode** (`/tm-tidy <path>`): existing code with no ticket, such as a crusty area worth cleaning while you are in it. The scope is the files under the path. There is no review to wait for, so rule 1 is checked here instead: **name the tests that cover the code in scope** and run them green before proposing anything. Code with no covering test cannot be tidied, because nothing can prove its behavior was kept; say so, and offer the way in: the `tdd` skill's `untested-code.md` covers it first, at the outermost seam that exists. The fixed point is `HEAD` when the stage starts.
 
 In either mode, a function you touch is read **whole** with the rules, not only its changed lines: having touched it is not evidence that it is clean.
 
 ## 1. Propose
-**Read `docs/declined.md` first**, when it exists (`${CLAUDE_PLUGIN_ROOT}/templates/declined.md` has its format). A proposal that matches a `declined` entry (the same kind of move, over a scope the entry covers) is not proposed again unless its **Revisit when** has happened; say which entries suppressed what (*"skipped 2, per D-004 and D-011"*), so a suppression is never silent.
+**Read `docs/declined.md` first**, by the rules at the top of `${CLAUDE_PLUGIN_ROOT}/templates/declined.md`.
 
 **Before proposing**, check each candidate against what the repo already says about it:
 - **the repo's complexity gate**, when it has one (a lint rule, a CI threshold): score the code with it before and after; a proposal that moves no number the repo measures needs a stronger case than taste;
@@ -54,7 +54,7 @@ A proposal with no evidence, or one that changes behavior, is not a tidying. Dro
 
 Present the proposals grouped by rule, in order, as a structured choice. Where a proposal moves code between functions or files, show its before and after as the smallest view the `visuals` skill lists (a call tree or file tree diff sketch), next to it. **The user picks which to apply.** None is applied by default.
 
-**When the owner declines a proposal with a reason that will still hold next time**, offer to record it in `docs/declined.md`, so no later run proposes it again. A passing reason ("not now") or a self-evident one is not recorded; a reason that is really an architectural decision is an ADR instead (`/tm-adr-generate`).
+**A proposal the owner declines** is offered for `docs/declined.md` by the same rules.
 
 **In path mode, offer the HTML report** before asking: a path usually yields more proposals than a list carries well. Call the Skill tool with `thasmorato-skills:visuals` and render one card per proposal with `html-report.md`, then ask from the report.
 

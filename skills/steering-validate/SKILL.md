@@ -10,7 +10,7 @@ user-invocable: false
 An agent working in this repo reads several instruction files at once: the root `CLAUDE.md`, the one in the subproject, the rule scoped to the file it is editing, the stack guide the router names. When two of them disagree, the agent follows one in silence, and which one depends on what loaded first. This stage reads them all together and says where they disagree. It finds problems; it changes no file.
 
 ## 1. Inventory
-Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/steering-files.mjs"`. It prints every steering file with its kind (and a rule's `paths`), the references to paths that do not exist (`stale`, with their line), and the rules whose paths match no file yet (`unmatched`). Read every file it lists, and the commands table of `docs/guidelines.md` against the repo's manifests.
+Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/steering-files.mjs"`. It prints every steering file with its kind (and a rule's `paths`), the references to paths that do not exist (`stale`, with their line), the rules whose paths match no file yet (`unmatched`), and each `CLAUDE.md` with the `AGENTS.md` beside it, this machine's global pair included (`pairs`, with the lines the two do not share). Read every file it lists, and the commands table of `docs/guidelines.md` against the repo's manifests.
 
 An `unmatched` rule is not a finding by itself: it may be for files still to come. It is one only when neither the router nor any plan names such a path.
 
@@ -22,6 +22,7 @@ Two files conflict only when they apply to the same files: a rule's `paths`, a `
 | `CT` | contradiction | two files tell the agent opposite things for the same files: named exports against default exports, `pnpm` in one and `npm` in the router's commands | yes |
 | `SR` | stale reference | a path, a command or a guide that a file cites and the repo does not have: the script's `stale`, a command no manifest defines, a guide the router names that is not there | yes |
 | `DP` | duplicate | the same rule written in two places, which will drift: a `CLAUDE.md` that copies a stack guide's rule instead of pointing at it | yes |
+| `PD` | pair divergence | a pair in state `diverges` tells the two harnesses different things: a rule one side lacks, or states otherwise. Read the lines the script prints; a line about one harness alone (a hook, a sandbox, a tool the other lacks) is not a finding. A pair in state `imports` cannot diverge | yes |
 | `SH` | shadowed | a narrower file (a subproject's `CLAUDE.md`, a rule scoped to its paths) overrides a broader one without saying so; an override that says it overrides is not a finding | yes |
 | `PL` | plugin divergence | a repo guide or rule that contradicts one of the plugin's skills (`testing`, `clean-code`, `code-smells`, `architecture`) | no |
 
@@ -40,7 +41,7 @@ instructions: [<every value the project instructions already in your context ask
 status: clean | dirty
 run: <1 on the first validation; +1 on every re-run>
 files: <count of steering files read>
-findings: {CT: <n>, SR: <n>, DP: <n>, SH: <n>, PL: <n>}
+findings: {CT: <n>, SR: <n>, DP: <n>, PD: <n>, SH: <n>, PL: <n>}
 ---
 
 # Steering validation
@@ -49,4 +50,7 @@ findings: {CT: <n>, SR: <n>, DP: <n>, SH: <n>, PL: <n>}
 |---|---|---|---|
 ```
 
-The verdict is `dirty` when any `CT`, `SR`, `DP` or `SH` is found. Each fix belongs to whoever owns the file: `/tm-guidelines` for the router, the rules and the generated `CLAUDE.md` and `AGENTS.md` pointers; `/tm-generate-stack-guide <tech>` for a stack guide; `/tm-generate-test-guide` for the testing guide; the owner for a `CLAUDE.md` they wrote themselves. Then stop with the verdict and the findings: this stage changes no file, and the owner runs the stage that fixes each.
+The verdict is `dirty` when any `CT`, `SR`, `DP`, `PD` or `SH` is found. A finding on the global pair cites `file:line` on both sides and quotes nothing: the files are one person's, and this verdict is committed. Each fix belongs to whoever owns the file: `/tm-guidelines` for the router, the rules and the generated `CLAUDE.md` and `AGENTS.md` pointers; `/tm-generate-stack-guide <tech>` for a stack guide; `/tm-generate-test-guide` for the testing guide; the owner for a `CLAUDE.md` they wrote themselves, and for the global pair. Then stop with the verdict and the findings: this stage changes no file, and the owner runs the stage that fixes each.
+
+## 4. With `prune`
+After the verdict is written, read `pruning.md`, beside this file: it reads the guides rule by rule and proposes which rules to cut. It proposes only, and changes no verdict.

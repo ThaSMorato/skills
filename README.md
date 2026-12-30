@@ -80,11 +80,11 @@ The Codex package in `codex/` is generated: edit the source, then run `node scri
 
 ## Commands
 
-Every command carries the `tm-` prefix (since 0.7.0), so no Claude Code built-in or other plugin can take its name; the CHANGELOG has the table from the old names.
+Every command carries the `tm-` prefix (since 0.7.0), so no Claude Code built-in or other plugin can take its name; the CHANGELOG has the table from the old names. When the short name does not answer (`/tm-plan 03-checkout`), the long one does: `/thasmorato-skills:tm-<name>`.
 
 | Stage | Commands |
 |---|---|
-| Orchestration | `/tm-flow` · `/tm-docs-migrate` (temporary) |
+| Orchestration | `/tm-flow` · `/tm-change` · `/tm-docs-migrate` (temporary) |
 | Brownfield analysis | `/tm-analyze` · `/tm-audit-deps` |
 | Requirements | `/tm-decision-map` · `/tm-interview` · `/tm-questionnaire` · `/tm-research` |
 | Documentation | `/tm-prd` · `/tm-hld` · `/tm-fdd` · `/tm-doc-validate` |
@@ -92,7 +92,7 @@ Every command carries the `tm-` prefix (since 0.7.0), so no Claude Code built-in
 | Diagrams | `/tm-c4-generate` · `/tm-mermaid-generate` |
 | Decisions (ADR) | `/tm-adr-identify` · `/tm-adr-propose` · `/tm-adr-generate` · `/tm-adr-link` |
 | Standards | `/tm-guidelines` · `/tm-generate-stack-guide` · `/tm-generate-test-guide` · `/tm-steering-validate` · `/tm-guardrails` |
-| Development | `/tm-tickets` · `/tm-tickets-validate` · `/tm-ui-audit` · `/tm-ui-design` · `/tm-design` · `/tm-prototype` · `/tm-plan` · `/tm-plan-validate` · `/tm-implement` · `/tm-trim` · `/tm-review` · `/tm-tidy` · `/tm-acceptance` · `/tm-walkthrough` · `/tm-pr` · `/tm-pr-map` · `/tm-diagnose` · `/tm-test-audit` |
+| Development | `/tm-tickets` · `/tm-tickets-validate` · `/tm-ui-audit` · `/tm-ui-design` · `/tm-design` · `/tm-prototype` · `/tm-plan` · `/tm-plan-validate` · `/tm-implement` · `/tm-owner-steps` · `/tm-trim` · `/tm-review` · `/tm-tidy` · `/tm-acceptance` · `/tm-walkthrough` · `/tm-pr` · `/tm-pr-map` · `/tm-diagnose` · `/tm-test-audit` |
 | Looking back | `/tm-retro` · `/tm-session-analyze` · `/tm-flow-report` |
 | Learning | `/tm-teach` |
 | Session | `/tm-wait-what` · `/tm-handoff` |

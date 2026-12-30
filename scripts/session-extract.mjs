@@ -13,10 +13,11 @@
 
 import { closeSync, createReadStream, existsSync, mkdirSync, openSync, readdirSync, readSync, statSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
+import { spawnSync } from 'node:child_process'
 import { basename, join } from 'node:path'
 import { homedir } from 'node:os'
 import { StringDecoder } from 'node:string_decoder'
-import { codexSessionIdOf, createCodexSegmenter, resolveCodexTranscript } from './session-extract-codex.mjs'
+import { codexSessionIdOf, codexSessions, createCodexSegmenter, resolveCodexTranscript } from './session-extract-codex.mjs'
 
 const SYSTEM_REMINDER = /<system-reminder>[\s\S]*?<\/system-reminder>/g
 const HARNESS_MARKUP = /^\s*<(local-command-[a-z]+|task-notification)>/
@@ -61,11 +62,14 @@ export function projectDirCandidates(cwd) {
   return [...new Set([cwd.replace(/[^a-zA-Z0-9]/g, '-'), cwd.replace(/\//g, '-')])]
 }
 
-export function resolveTranscript({ projectsRoot = join(homedir(), '.claude', 'projects'), cwd, sessionId }) {
-  const candidates = projectDirCandidates(cwd)
-  const dir = candidates.map((name) => join(projectsRoot, name)).find((path) => existsSync(path))
+const CLAUDE_PROJECTS = join(homedir(), '.claude', 'projects')
+
+const projectDirsOf = ({ projectsRoot, cwd }) => projectDirCandidates(cwd).map((name) => join(projectsRoot, name)).filter((path) => existsSync(path))
+
+export function resolveTranscript({ projectsRoot = CLAUDE_PROJECTS, cwd, sessionId }) {
+  const [dir] = projectDirsOf({ projectsRoot, cwd })
   if (!dir) {
-    throw new Error(`No transcript directory for ${cwd} under ${projectsRoot}. Tried: ${candidates.join(', ')}`)
+    throw new Error(`No transcript directory for ${cwd} under ${projectsRoot}. Tried: ${projectDirCandidates(cwd).join(', ')}`)
   }
   if (sessionId) return namedSession(dir, sessionId)
   return mostRecentSession(dir)
@@ -88,6 +92,59 @@ function mostRecentSession(dir) {
   const working = sessions.find((transcript) => !ranOnlyTheAnalyzer(transcript, createSegmenter))
   if (!working) throw new Error(`No working session in ${dir}: every transcript only ran /${ANALYZER}. Name one with --session <id>.`)
   return working
+}
+
+/**
+ * Every session in which a stage was invoked on the ticket, oldest first, whichever harness ran it.
+ * A ticket's stages often run in a worktree outside the repository's folder, and a removed worktree
+ * leaves its transcripts behind: a session counts when the folder it ran in names the repository.
+ */
+export async function sessionsOfTicket({ ticket, cwd, repoName, projectsRoot, codexHome }) {
+  const namesRepo = folderNaming(repoName)
+  const claude = (existsSync(projectsRoot) ? readdirSync(projectsRoot) : [])
+    .filter(namesRepo)
+    .flatMap((dir) => readdirSync(join(projectsRoot, dir)).filter((name) => name.endsWith('.jsonl')).map((name) => join(projectsRoot, dir, name)))
+  const codex = (await codexSessions({ codexHome })).filter((session) => namesRepo(session.cwd)).map(({ path }) => path)
+  const sessions = [...claude.map((transcript) => ({ harness: 'claude', transcript })), ...codex.map((transcript) => ({ harness: 'codex', transcript }))]
+    .filter(({ harness, transcript }) => invokedOn({ transcript, segmenterOf: HARNESSES[harness].createSegmenter, ticket }))
+  if (sessions.length === 0) throw new Error(`No session of ${cwd} invoked a stage on ${ticket}, in Claude Code (${projectsRoot}) or in Codex (${codexHome})`)
+  return sessions.sort((a, b) => statSync(a.transcript).mtimeMs - statSync(b.transcript).mtimeMs)
+}
+
+// The name as a whole word of the path: `app` is in `trees/app/02-export` and in `app-02-export`,
+// and in neither `happy` nor `apps`. Claude Code's folder names are paths with every separator a dash.
+function folderNaming(repoName) {
+  const [encoded] = projectDirCandidates(repoName)
+  return (path) => `-${projectDirCandidates(path)[0]}-`.includes(`-${encoded}-`)
+}
+
+/** The folder name of the repository's main worktree, which a worktree's path is expected to carry. */
+function repoNameOf(cwd) {
+  const listed = spawnSync('git', ['worktree', 'list', '--porcelain'], { cwd, encoding: 'utf8' })
+  const main = listed.status === 0 ? listed.stdout.match(/^worktree (.+)$/m)?.[1] : undefined
+  return basename(main ?? cwd)
+}
+
+function invokedOn({ transcript, segmenterOf, ticket }) {
+  if (!namesAnywhere(transcript, ticket.split('/').at(-1))) return false
+  const segmenter = segmenterOf()
+  for (const line of linesOf(transcript)) {
+    const entry = line.trim() ? parseLine(line) : null
+    if (entry) segmenter.accept(entry)
+  }
+  return segmenter.segments().flatMap((segment) => segment.turns).some((turn) => turn.role === 'owner' && turn.kind === 'invoked' && isSameTicket(ticketIn(turn.text), ticket))
+}
+
+// Most transcripts never name the ticket: a scan of the raw lines spares parsing them.
+function namesAnywhere(transcript, slug) {
+  for (const line of linesOf(transcript)) if (line.includes(slug)) return true
+  return false
+}
+
+// A slug alone names the ticket in whichever feature; two named features have to agree.
+function isSameTicket(invoked, asked) {
+  const [one, other] = [invoked, asked].map((ticket) => ticket.split('/'))
+  return one.at(-1) === other.at(-1) && (one.length === 1 || other.length === 1 || one[0] === other[0])
 }
 
 // Stops at the first owner turn that is anything else, so a long working session costs a few lines.
@@ -396,10 +453,15 @@ function addResults(row, turn) {
 // A row is a stage on a ticket: `tm-implement 02-export`. The ticket is the one argument kept, and
 // only in the shape a ticket has, so free text typed after a command never reaches the table.
 function stageOf(invocation) {
-  const [command, ...args] = invocation.trim().split(/\s+/)
+  const [command] = invocation.trim().split(/\s+/)
   const name = command.replace(/^\//, '').replace(/^.*:/, '')
-  const ticket = args.find((arg) => TICKET.test(arg))
+  const ticket = ticketIn(invocation)
   return ticket ? `${name} ${ticket}` : name
+}
+
+/** The ticket an invocation names, empty when it names none. */
+function ticketIn(invocation) {
+  return invocation.trim().split(/\s+/).slice(1).find((arg) => TICKET.test(arg)) ?? ''
 }
 
 function addGap(row, turn, next) {
@@ -511,21 +573,38 @@ function parseArgs(argv) {
     else if (flag === '--projects-root') args.projectsRoot = value
     else if (flag === '--harness' && value in HARNESSES) args.harness = value
     else if (flag === '--codex-home') args.codexHome = value
-    else throw new Error(`Unknown argument ${flag} ${value ?? ''}. Usage: session-extract.mjs [--harness claude|codex] [--cwd <dir>] [--session <id>] [--out <dir>]`)
+    else if (flag === '--ticket') args.ticket = value
+    else throw new Error(`Unknown argument ${flag} ${value ?? ''}. Usage: session-extract.mjs [--harness claude|codex] [--cwd <dir>] [--session <id> | --ticket <slug>] [--out <dir>]`)
   }
   return args
 }
 
-async function main() {
-  const args = parseArgs(process.argv.slice(2))
+const codexHomeOf = (args) => args.codexHome ?? process.env.CODEX_HOME ?? join(homedir(), '.codex')
+
+async function extractInto(args, { harness, transcript }) {
+  const sessionId = await HARNESSES[harness].sessionIdOf(transcript)
+  const outDir = join(args.outRoot ?? join(args.cwd, '.scratch', 'session-analyze'), sessionId)
+  return { harness, ...(await extractSession({ transcript, outDir, harness })), transcript, outDir }
+}
+
+async function extractTicket(args) {
+  const sessions = await sessionsOfTicket({ ticket: args.ticket, cwd: args.cwd, repoName: repoNameOf(args.cwd), projectsRoot: args.projectsRoot ?? CLAUDE_PROJECTS, codexHome: codexHomeOf(args) })
+  const extracted = []
+  for (const session of sessions) extracted.push(await extractInto(args, session))
+  return { ticket: args.ticket, sessions: extracted }
+}
+
+async function extractOne(args) {
   const transcript =
     args.harness === 'codex'
-      ? await resolveCodexTranscript({ codexHome: args.codexHome ?? process.env.CODEX_HOME ?? join(homedir(), '.codex'), ...args, passOver: (rollout) => ranOnlyTheAnalyzer(rollout, createCodexSegmenter) })
+      ? await resolveCodexTranscript({ codexHome: codexHomeOf(args), ...args, passOver: (rollout) => ranOnlyTheAnalyzer(rollout, createCodexSegmenter) })
       : resolveTranscript(args)
-  const sessionId = await HARNESSES[args.harness].sessionIdOf(transcript)
-  const outDir = join(args.outRoot ?? join(args.cwd, '.scratch', 'session-analyze'), sessionId)
-  const result = await extractSession({ transcript, outDir, harness: args.harness })
-  process.stdout.write(`${JSON.stringify({ ...result, transcript, outDir })}\n`)
+  return extractInto(args, { harness: args.harness, transcript })
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2))
+  process.stdout.write(`${JSON.stringify(args.ticket ? await extractTicket(args) : await extractOne(args))}\n`)
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {

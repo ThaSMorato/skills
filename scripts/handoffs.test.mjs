@@ -4,84 +4,50 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// What breaks between stages is rarely a stage: it is the handoff. A validator that keeps going
-// round after round, a next step named before the disk was read, a prerequisite that dropped out of
-// the report, a pull request opened without the checks that only the moment before opening can make,
-// and a question that offers more than was asked.
+// What breaks between stages is rarely a stage: it is the handoff, and a handoff is a file one stage
+// writes and the next one opens. These are the fields, sections and paths the next reader looks for.
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
-const ASKING = 'skills/asking/SKILL.md'
-const ASKING_GATES = 'skills/asking/gates.md'
-const ASKING_HANDOFF = 'skills/asking/handoff.md'
 const PR = 'skills/pr/SKILL.md'
-const BLOCKER_STATE = '${CLAUDE_PLUGIN_ROOT}/scripts/blocker-state.mjs'
 
-test('the third dirty round hands the decision back to the owner', () => {
-  const judges = ['skills/plan-validate/SKILL.md', 'skills/tickets-validate/SKILL.md', 'skills/doc-validate/SKILL.md', 'commands/tm-review.md']
-
-  assert.deepEqual(judges.filter((path) => !/third `dirty` run/.test(read(path))), [])
+// Read from the artifact by the next run of the same judge, which counts from it.
+test('a judge records which run its verdict is', () => {
+  assert.deepEqual(['skills/doc-validate/SKILL.md', 'skills/change-review/review-file.md'].filter((path) => !/^run: </m.test(read(path))), [])
 })
 
-test('every judge counts its runs', () => {
+// Written by one round of the review and read by the next, which computes its delta from it.
+test('a review round records the commit it read, in the field the next round reads', () => {
   assert.deepEqual(
-    ['skills/doc-validate/SKILL.md', 'commands/tm-review.md'].filter((path) => !/^run: <1 on the first/m.test(read(path))),
-    [],
+    { written: /^reviewed_head: </m.test(read('skills/change-review/review-file.md')), read: read('skills/change-review/rounds.md').includes('`reviewed_head`') },
+    { written: true, read: true },
   )
 })
 
-test('the stages of a ticket read the blockers from the script, not from memory', () => {
-  const stages = ['commands/tm-design.md', 'commands/tm-plan.md', 'skills/implement/SKILL.md', PR]
-
-  assert.deepEqual(stages.filter((path) => !read(path).includes(BLOCKER_STATE)), [])
-})
-
-test('a stop report opens with where each criterion stands', () => {
-  assert.match(read(ASKING_HANDOFF), /^## 7\. Hand off[^\n]*\n[\s\S]*\| AC \| State \| Blocked by \|/m)
-})
-
-test('a question never offers more than was asked, and always offers the least', () => {
-  const asking = read(ASKING)
-
+test('progress.md has the section a stop report writes an open prerequisite to', () => {
   assert.deepEqual(
-    { widens: /never widens the request/.test(asking), minimal: /minimal variant/.test(asking), ownGate: /no recommended "approve"/.test(read(ASKING_GATES)) },
-    { widens: true, minimal: true, ownGate: true },
+    { progress: /^## Open prerequisites$/m.test(read('skills/implement/first-run.md')), written: read('skills/asking/handoff.md').includes('`## Open prerequisites`') },
+    { progress: true, written: true },
   )
 })
 
-test('an open prerequisite stays in every report until it is resolved', () => {
-  assert.deepEqual(
-    { progress: /^## Open prerequisites$/m.test(read('skills/implement/SKILL.md')), asking: /Open prerequisites/.test(read(ASKING_HANDOFF)) },
-    { progress: true, asking: true },
-  )
-})
-
-test('the pull request is checked before it is opened and reported after', () => {
+// scripts/flow-state.mjs looks for the body of a pull request at this path.
+test('the body of a pull request is written where the flow looks for it, with its section for changed decisions', () => {
   const pr = read(PR)
 
   assert.deepEqual(
     {
-      preflight: /^## Preflight$/m.test(pr),
-      postflight: /^## Postflight$/m.test(pr),
-      decisions: pr.includes('## Decisions that change the request'),
       path: pr.includes('.scratch/<feature-slug>/prs/<NN>-<slug>.md'),
-      visibleDirect: pr.includes('Decided (supersedes'),
+      decisions: /^## Decisions that change the request$/m.test(pr),
+      supersedingMarker: ['skills/flow/gears.md', PR].filter((path) => !read(path).includes('`> Decided (supersedes …)`')),
     },
-    { preflight: true, postflight: true, decisions: true, path: true, visibleDirect: true },
+    { path: true, decisions: true, supersedingMarker: [] },
   )
 })
 
-test('a ticket records where it lives in a tracker', () => {
-  assert.match(read('templates/ticket.md'), /^- \*\*Tracker:\*\* /m)
-})
-
-test('trim and tidy check a proposal before they offer it', () => {
+test('a ticket has the Tracker line the pull request stage and the tickets stage read', () => {
   assert.deepEqual(
-    { tidy: /^\*\*Before proposing\*\*/m.test(read('skills/tidy/SKILL.md')), trim: /Before proposing/.test(read('skills/trim/SKILL.md')) },
-    { tidy: true, trim: true },
+    { template: /^- \*\*Tracker:\*\* /m.test(read('templates/ticket.md')), readers: [PR, 'commands/tm-tickets.md'].filter((path) => !read(path).includes('`Tracker:`')) },
+    { template: true, readers: [] },
   )
-})
-
-test('the gear is asked again when the work outgrows it', () => {
-  assert.match(read('commands/tm-flow.md'), /\*\*Ask the gear again\*\*/)
 })

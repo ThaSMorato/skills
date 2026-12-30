@@ -55,6 +55,7 @@ test('a living-document template keeps its status in one place', () => {
   assert.deepEqual(twice, [])
 })
 
+// `skills/doc-validate/living.md` selects an ADR by `scope`, `requirements` and `features`.
 test('an ADR says where it applies, what it binds, and when it was found', () => {
   const keys = keysOf(frontmatterOf('templates/adr.md'))
   const expected = ['scope', 'subprojects', 'requirements', 'features', 'retroactive', 'discovered', 'formalized']
@@ -62,15 +63,7 @@ test('an ADR says where it applies, what it binds, and when it was found', () =>
   assert.deepEqual(expected.filter((key) => !keys.includes(key)), [])
 })
 
-test('a single decision is triaged by its own command', () => {
-  const command = 'commands/tm-adr-propose.md'
-
-  assert.deepEqual(
-    { exists: existsSync(join(root, command)), delegates: existsSync(join(root, command)) && read(command).includes('`adr-analyzer`') },
-    { exists: true, delegates: true },
-  )
-})
-
+// GitHub and Obsidian render a callout from this line, which opens every marker a document carries.
 test('the three markers are callouts', () => {
   const asking = read('skills/asking/markers.md')
 
@@ -80,15 +73,17 @@ test('the three markers are callouts', () => {
   )
 })
 
+// A section of the feature's FDD, which outlives the session that wrote it.
 test('the FDD asks who may do what', () => {
   assert.match(read('templates/fdd.md'), /^## Authorization\b/m)
 })
 
-test('doc validation checks links and ADR coverage', () => {
+// The finding code is written into the validation file, and `links.md` gives its rules by the code.
+test('doc validation has a finding code for a broken link and a pair for ADR coverage', () => {
   const skill = read('skills/doc-validate/SKILL.md')
 
   assert.deepEqual(
-    { links: /\| `LK-N` \|/.test(skill), adrPair: /\| `adr → features` \|/.test(skill) },
-    { links: true, adrPair: true },
+    { links: /\| `LK-N` \|/.test(skill), linkRules: read('skills/doc-validate/links.md').includes('`LK-N`'), adrPair: /\| `adr → features` \|/.test(skill) },
+    { links: true, linkRules: true, adrPair: true },
   )
 })

@@ -13,10 +13,14 @@ description: "Break an FDD into tracer-bullet tickets with blocking edges, then 
 > a second long wait, never a run of short polls.
 > Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step
 > finishes, not while it runs.
+>
+> Read **one document per command**, and never ask for less output than the default. A list of sources in a stage is
+> read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the
+> missing lines by range (`sed -n '<from>,<to>p' <file>`) before acting on the document.
 
 > **Codex setup.** This stage spawns plugin subagents. Before anything else, read
 > `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
-> is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> is not `0.8.0`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
 **Argument** (the text after the skill name): <feature name or slug> (or a path/issue reference)
@@ -25,6 +29,8 @@ description: "Break an FDD into tracer-bullet tickets with blocking edges, then 
 Break the feature's design into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it. This is interactive: quiz the user before publishing anything.
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
+
+Before writing, read `references/skills/doc-validate/reentry.md`: a verdict may be waiting.
 
 A ticket may be executed by an agent **or picked up by the owner**, so it carries the why and the constraints, not only the instruction. `references/templates/ticket.md` is the contract.
 
@@ -95,4 +101,4 @@ The frontmatter's `gear` is the gear `$thasmorato-skills:tm-flow` confirmed for 
 
 `Status` starts `ready` for unblocked tickets and `blocked` for the rest. It records **readiness, not who executes**: the old `ready-for-agent` presumed the executor, and the owner picking the ticket up made the field a lie.
 
-Work the **frontier**: any ticket whose blockers are all done: `$thasmorato-skills:tm-design` → `$thasmorato-skills:tm-plan` → `$thasmorato-skills:tm-plan-validate` → `$thasmorato-skills:tm-implement` → `$thasmorato-skills:tm-review`.
+Close on the **frontier**, each ticket with its next command, per the hand-off.

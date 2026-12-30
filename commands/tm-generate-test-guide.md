@@ -1,4 +1,5 @@
 ---
+name: tm-generate-test-guide
 description: Analyze a project's stack and generate a project-specific testing-guide skill (what to test, at which layer, and how, per artifact type, including acceptance-test flows).
 argument-hint: "<project folder> (default: current directory)"
 disable-model-invocation: true

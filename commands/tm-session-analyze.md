@@ -1,6 +1,7 @@
 ---
+name: tm-session-analyze
 description: Read a whole working session (every compaction segment) and report where the owner had to correct, reject or repeat something and what in the environment got in the way, each tagged with the level it would change (the plugin's flow, this repo's skills, or its code), with the repeats across segments first.
-argument-hint: "(optional) session id, default: the most recent session of this directory"
+argument-hint: "(optional) session id or ticket (NN-slug), default: the most recent session here"
 disable-model-invocation: true
 ---
 
@@ -8,7 +9,7 @@ Analyze the working session: $ARGUMENTS
 
 > Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
 
-`/tm-retro` reads what the work left on disk. This reads what only the conversation holds: the owner correcting a proposal, rejecting a question, asking for the same thing twice. `/compact` shrinks the context window but deletes nothing from the transcript, so the whole session, every segment, is still there to read. `/clear` is different: it starts a new session with a transcript of its own, so a flow whose stages each ended on `/clear` is one session per stage, and each run of this command reads one of them.
+`/tm-retro` reads what the work left on disk. This reads what only the conversation holds: the owner correcting a proposal, rejecting a question, asking for the same thing twice. `/compact` shrinks the context window but deletes nothing from the transcript, so the whole session, every segment, is still there to read. `/clear` is different: it starts a new session with a transcript of its own, so a flow whose stages each ended on `/clear` is one session per stage. **Given a ticket**, follow `${CLAUDE_PLUGIN_ROOT}/skills/retro/ticket-sessions.md`: every session of it, as one set.
 
 ## 1. Extract
 Check that Node is available (`node --version`). If it is not, say so and stop: the extractor needs it, and a 200 MB transcript cannot be filtered by reading it.
@@ -38,7 +39,6 @@ A session shows what no artifact records, so this is where the environment lens 
 - **From the segment analysts' environment signals** (tool calls with their outcome, the one exception to the owner-turn rule): navigation (a run of searches before the file was found), automated checks (an error, then retry: a failed call the agent repaired itself, which no owner turn records; propose the check that would have caught it before the run), tool economy (a large result where a narrower call would do, or a costly call repeated), information access (something the agent could not see).
 - **From owner turns**: a correction the owner had to make twice about the same convention is a standard; classify it **mechanical** (propose the lint rule, hook or CI job that would catch it) or **judgement** (a line in the stack guide or the review standard). A `CLAUDE.md` instruction the owner had to repeat is not working where it is: say what should replace it (a check, a pointer, a skill).
 - Give each environment finding its level like every other finding: a gap in the plugin's own stages is `flow`.
-- Order the environment findings most severe first, as the lens says.
 
 `/tm-retro` reads these sections for the session side of its environment, so write them even when they are short.
 

@@ -3,7 +3,7 @@
 // amends a living document by reading its outline and the sections an effort touches, so a section
 // has to come back in one read, and a file has to stay small enough for its outline to say where
 // things are. Every effort adds and none removes, so without a budget a validation can fail on, the
-// documents only grow. /tm-doc-validate runs this and reports each entry as a `DS` finding.
+// documents only grow. /tm-doc-validate runs this and reports each entry as an `SB` finding.
 // Usage: node doc-size.mjs [--root <dir>] [<file>...]   (prints JSON; exits 1 when anything is over)
 // With no file, it reads every Markdown file under the living folders of <root>.
 // No dependencies beyond the Node standard library.

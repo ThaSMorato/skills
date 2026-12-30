@@ -13,10 +13,14 @@ description: "Validate a design document against the one it came from before the
 > a second long wait, never a run of short polls.
 > Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step
 > finishes, not while it runs.
+>
+> Read **one document per command**, and never ask for less output than the default. A list of sources in a stage is
+> read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the
+> missing lines by range (`sed -n '<from>,<to>p' <file>`) before acting on the document.
 
 > **Codex setup.** This stage spawns plugin subagents. Before anything else, read
 > `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
-> is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> is not `0.8.0`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
 **Argument** (the text after the skill name): <from> <to> (e.g. "prd hld"), or omit to validate every available pair
@@ -32,4 +36,6 @@ Before delegating, confirm both sides of each pair exist: a missing target shoul
 
 After it returns, show for each pair: the verdict, the open issues most-severe first, and (first, because it is the one nothing else looks for) anything in the **coverage** category, where the source said something and the target dropped it.
 
-If any pair is `dirty`, the fix goes back to the stage that wrote the document: re-run its command, or edit the file directly. Then re-run this. If everything is `clean`, hand back to the gate: the user approves the document and its `Status` becomes `approved`.
+If any pair is `dirty`, the fix goes back to the stage that wrote the document: its command, typed with nothing after it, reads this verdict and revises against it (`references/skills/doc-validate/reentry.md`). A hand edit of the file works too. Then this stage again.
+
+**A clean document is approved here.** When every pair that targets a document is `clean` and its `status` is not `approved`, ask whether to approve it, one structured choice per document: approve, read it first, or request changes. On "approve", set `status: approved` in the document's frontmatter; on "request changes", `changes-requested`, with what the owner asked written as the next amendment's input. The approval is the owner's own each time: no standing answer gives it. Then close on the next command, per the hand-off.

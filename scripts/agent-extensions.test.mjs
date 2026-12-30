@@ -223,18 +223,17 @@ describe('the dependency audit covers agent extensions', () => {
   const pluginRoot = join(dirname(new URL(import.meta.url).pathname), '..')
   const auditor = readFileSync(join(pluginRoot, 'agents', 'dependency-auditor.md'), 'utf8')
 
-  test('the auditor runs the extensions script and reports them in their own section', () => {
+  // scripts/agent-extensions.mjs parses `--root`.
+  test('the auditor runs the extensions script with the flag it parses, and reports them in their own section', () => {
     assert.match(auditor, /node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/agent-extensions\.mjs" --root \./)
     assert.match(auditor, /`## Agent extensions`/)
   })
 
-  test('the declaration files are read only through the script, which keeps env values out of context', () => {
-    assert.match(auditor, /Read none of these files yourself/)
-    assert.match(auditor, /every path in the script's `files` goes into `lockfiles`/)
-  })
-
-  test('the report keeps env names only, and its stale check covers the extension files', () => {
-    assert.match(auditor, /env \*\*names\*\*, never values/)
-    assert.match(auditor, /lockfiles: \[<every manifest, lockfile and agent-extension file read/)
+  // `/tm-flow` reads `lockfiles` from the report to tell whether the audit is stale.
+  test('the report records the files it read in the field the flow checks for staleness', () => {
+    assert.deepEqual(
+      { written: /^lockfiles: \[/m.test(auditor), read: readFileSync(join(pluginRoot, 'skills', 'flow', 'gears.md'), 'utf8').includes('`lockfiles`') },
+      { written: true, read: true },
+    )
   })
 })

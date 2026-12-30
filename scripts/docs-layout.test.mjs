@@ -35,6 +35,7 @@ test('no stage cites a path of the old docs layout', () => {
   assert.deepEqual(stale, [])
 })
 
+// The migration is the one reader of the old paths: it looks for them in a project an earlier version wrote.
 test('the migration knows every old path', () => {
   const text = existsSync(join(root, MIGRATION)) ? read(MIGRATION) : ''
 

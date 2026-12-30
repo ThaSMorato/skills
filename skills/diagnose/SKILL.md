@@ -29,7 +29,7 @@ Every command, output and captured artifact you show has its secrets replaced by
 - **fast**: seconds, not minutes;
 - **unattended**: you can run it alone (a human only through the HITL script).
 
-When the loop cannot be built, stop and say so: list what you tried, and ask the owner for access to an environment that reproduces it, a redacted captured artifact, or permission to add temporary instrumentation where it fails. Hypotheses come after the loop, never instead of it.
+When the loop cannot be built, stop and say so: list what you tried (the **Data sources** of `docs/guidelines.md` among them), and ask the owner for access to an environment that reproduces it, a redacted captured artifact, or permission to add temporary instrumentation where it fails. Hypotheses come after the loop, never instead of it.
 
 ## 2. Three hypotheses, of different kinds
 Name at least three, **deliberately from different kinds**, so the search is not three variations of the first idea:
@@ -73,7 +73,7 @@ With the cause at `file:line`:
 **Done when** a search for the debug prefix finds nothing, the throwaway scripts and prototypes are deleted (or kept on purpose under a clearly named debug path), and the loop command is written in the output so the fix step can re-run it. After the fix, the loop runs again against the original, un-reduced scenario, and **the hypothesis that held goes in the commit or PR message**, so the next person debugging this area learns from it.
 
 ## 7. Sweep for the same defect
-The cause is a pattern, not only a line: the same unchecked null, the same missing `await`, the same query built by concatenation. Once the cause is known, write the search that finds the pattern (a grep, an AST query, a linter rule) and run it over the repository. Read each hit, since a match is not a defect, and list every confirmed one by `file:line`; their count is `siblings`. They are not fixed in this ticket: each becomes a line in `.scratch/<feature-slug>/follow-ups.md`, or a ticket when the owner says so. When the search could run on every change (a lint rule, a guardrail), say so.
+The cause is a pattern, not only a line: the same unchecked null, the same missing `await`, the same query built by concatenation. Once the cause is known, write the search that finds the pattern (a grep, an AST query, a linter rule) and run it over the repository. Read each hit, since a match is not a defect, and list every confirmed one by `file:line`; their count is `siblings`. They are not fixed in this ticket: each becomes a line in `.scratch/<feature-slug>/follow-ups.md`, or a ticket when the owner says so. When the pattern fits a tool the repository already runs (its linter, its dependency linter), write the rule that stops it coming back, as config or as one narrow custom rule, and prove it: red on the code of the bug, green on the fix. It goes out as a follow-up, with that proof.
 
 ## When fix attempts are running (inside `/tm-implement`)
 Each attempt **names the hypothesis it tests and its kind** (code, environment/data, measurement). **Three attempts in a row of the same kind stop the loop**: go back to step 2 and look at the other kinds. That is what keeps three tries from being spent on one guess (three timeout tweaks, three variations of one conditional).

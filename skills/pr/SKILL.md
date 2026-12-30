@@ -21,12 +21,12 @@ Opening the pull request is the first effect outside this machine, and each chec
 - **A file the branch did not touch:** a file in the diff against the base that no commit on the branch changed is the base moving underneath. Offer to merge the base again, or to leave the file to its own pull request. A merge on this branch that resolved a conflict owes the steps of `${CLAUDE_PLUGIN_ROOT}/skills/implement/after-merge.md`: name the ones not done.
 - **The repo's own obligations:** the pull request template (`.github/pull_request_template.md` and its kin), a changelog entry, a rule in `CONTRIBUTING` or the guidelines: the body fills them.
 
-Committing, pushing and following CI stay with the owner: this stage checks that the first two are done and does not do them.
+Committing and pushing stay with the owner: this stage checks that both are done and does neither.
 
 ## Sources
 Read, do not recall:
-- the diff: `git diff <fixed-point>...HEAD`, the same fixed point `/tm-review` used;
-- the ticket (acceptance criteria, `Type`), the plan and its `progress.md` (the test results per SI, the **Not verified** list);
+- the diff: `git diff <fixed-point>...HEAD`, from the review file's `fixed_point` when none was given;
+- the ticket (acceptance criteria, `Type`), the plan and its `progress.md` (the test results per SI, the **Not verified** list), and every `## Flagged for the owner` an unattended run left in it or in the review file;
 - the acceptance record, `.scratch/<feature-slug>/acceptance/<NN>-<slug>.md`: its screenshots are the evidence, and when production code (anything outside the tests and `docs/`) changed after its `verified_at`, say it is stale and offer `/tm-acceptance` again;
 - the review file under `.scratch/<feature-slug>/reviews/`: lenses run, findings and their verdicts;
 - the `trim/` and `tidy/` files, when they exist: which commits are structural;
@@ -38,6 +38,8 @@ Use the glossary's terms (`CONTEXT.md`), and resolve every id as the `asking` sk
 ## The body
 
 ```markdown
+<flagged for the owner, when anything is: first, each with its evidence>
+
 ## Summary
 <one sentence of why: the problem or the acceptance criterion this change answers, in domain words>
 <one or two sentences: what the change does, in domain words>
@@ -60,6 +62,7 @@ Use the glossary's terms (`CONTEXT.md`), and resolve every id as the `asking` sk
 **Door:** <one-way | two-way>: <why>
 **Blast radius:** <one word>: <who or what is affected if it is wrong>
 **Review attention:** <close | normal | light>: <why>
+**Reverted decisions:** <each reason the code stated that this change removes or contradicts, and what replaces it; omit when none>
 
 ## Decisions that change the request
 <each decision this work recorded that changes what was asked: the decision, who made it, and what the request said before; `none` when there is none>
@@ -134,5 +137,5 @@ ci_red_after_open: pending | true | false
 ## Postflight
 After the body is written, and again after the pull request opens:
 - **Sibling placeholders:** a placeholder this ticket was meant to fill, elsewhere (a `TODO(<NN>)`, a stub, a "see ticket <NN>" line in another ticket, a follow-up), is now filled or stale; list each by path.
-- **Tracker fields:** when there is a tracker, the fields it expects for a pull request (status, the linked pull request, the reviewer): say what to set, and set nothing.
+- **Tracker fields:** when there is a tracker, the fields it expects for a pull request (status, the linked pull request, the reviewer): say what to set, and set only what a standing answer lists.
 - **The remaining tickets:** each ticket of the feature not yet merged, as `<NN>-<slug>` with its title, and what merging this one unblocks for it.

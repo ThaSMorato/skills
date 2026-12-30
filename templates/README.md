@@ -5,7 +5,8 @@
 | Template | Filled by | Produces |
 |---|---|---|
 | `requirements-brief.md` | `/tm-interview` | `.scratch/<effort>/brief.md` |
-| `context.md` | `domain-model` skill | `CONTEXT.md` |
+| `context.md` | `domain-model` skill | `CONTEXT.md`, or a context's own glossary |
+| `context-index.md` | `domain-model` skill, when a glossary is split | the root `CONTEXT.md` of a project with more than one context |
 | `research-report.md` | `researcher` | `docs/research/<slug>.md` |
 | `library-reference.md` | `ticket-design`, `ticket-plan`, `researcher`, `generate-stack-guide` | `docs/research/libraries/<library>@<version>.md` |
 | `prd.md` | `prd-writer` | `docs/product/prd.md`, or `docs/features/<feature>/prd.md` at `Level: feature` |
@@ -28,6 +29,7 @@
 | `e2e-spec.md` | `/tm-plan`, when the repo has an E2E runner | `.scratch/<feature>/plans/<NN>-<slug>/e2e.md` |
 | `system-profile.md` | `architectural-analyzer` | `docs/analysis/system-profile.md` |
 | `declined.md` | `/tm-tidy`, `/tm-trim`, `/tm-review` (append-only) | `docs/declined.md` |
+| `standing-answers.md` | any stage, on the owner's yes (the `asking` skill, §8) | `docs/standing-answers.md` |
 | `component-analysis.md` | `component-analyzer` | `docs/analysis/components/<component>.md` |
 | `dependency-graph.md` | `architectural-analyzer` (read by `reconciler`) | `docs/analysis/dependency-graph.md` |
 | `retro.md` | `/tm-retro` | `docs/retro/<YYYY-MM-DD>-<scope>.md` |

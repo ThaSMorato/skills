@@ -9,6 +9,7 @@
 // retro-measure.mjs the retro's and the flow report's counts.
 // Usage: node flow-state.mjs [--root <dir>]          (prints JSON)
 //        node flow-state.mjs resolve <text> [--root <dir>] (the tickets a loose slug names)
+//        node flow-state.mjs next [<ticket>] [--root <dir>] (what comes next: see flow-next.mjs)
 // No dependencies beyond the Node standard library.
 
 import { createHash } from 'node:crypto'
@@ -16,14 +17,15 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
 import { readFrontmatter } from './artifact-frontmatter.mjs'
+import { parseBlockers } from './blocker-state.mjs'
+import { documentSteps, nextSteps } from './flow-next.mjs'
+import { isFinished } from './progress-status.mjs'
 import { readWorktrees } from './worktrees.mjs'
 
 const STATUS_LINE = /^- \*\*Status:\*\*\s*([^\n|]+?)\s*$/m
 const TITLE = /^# \d{2}: (.+)$/m
 const BODY_STATUS = /^(?:- )?\*\*Status:\*\*\s*`?([A-Za-z][A-Za-z_ ]*?)`?\s*$/m
 const FIRST_SI = /^#{2,3} SI-/m
-// `done` is the second value versions before 0.7.0 wrote. This list is the one definition of finished.
-const FINISHED = ['completed', 'done']
 
 export function flowState({ cwd, run }) {
   const { root, worktrees } = readWorktrees({ cwd, run })
@@ -45,6 +47,19 @@ export function flowState({ cwd, run }) {
       }
     }),
   }
+}
+
+/** What `next [<ticket>]` prints: the frontier with each ticket's next command, and the documents' next step. */
+export function whatIsNext({ cwd, text }) {
+  const state = flowState({ cwd })
+  return { ...nextSteps(state, { only: slugNamedBy({ cwd, text }) }), documents: documentSteps({ root: state.root }) }
+}
+
+function slugNamedBy({ cwd, text }) {
+  if (!text) return undefined
+  const matches = resolveTicket({ cwd, text })
+  if (matches.length !== 1) throw new Error(`"${text}" names ${matches.length} tickets${matches.length ? `: ${matches.map(({ slug }) => slug).join(', ')}` : ''}`)
+  return matches[0].slug
 }
 
 export function resolveTicket({ cwd, text }) {
@@ -73,6 +88,7 @@ function readTicket({ feature, slug, path, root, copies }) {
     slug,
     title: text.match(TITLE)?.[1] ?? null,
     status: text.match(STATUS_LINE)?.[1] ?? fields.status ?? null,
+    blocked_by: parseBlockers(text),
     ticket: fields,
     worktree: home === root ? 'main' : home,
     design: existsSync(at('design', `${slug}.md`)),
@@ -80,6 +96,7 @@ function readTicket({ feature, slug, path, root, copies }) {
     validation: validationOf(at('plans', slug)),
     progress: progressOf(at('plans', slug, 'progress.md')),
     review: frontmatterOf(at('reviews', `${slug}.md`)),
+    review_rounds: keptRounds(at('reviews'), slug),
     second_opinion: frontmatterOf(at('reviews', `${slug}.second-opinion.md`)),
     trim: frontmatterOf(at('trim', `${slug}.md`)),
     tidy: frontmatterOf(at('tidy', `${slug}.md`)),
@@ -108,10 +125,6 @@ function validationOf(planDir) {
   return { ...fields, stale }
 }
 
-export function isFinished(ticket) {
-  return FINISHED.includes(ticket.progress?.status)
-}
-
 function featureState(tickets, retros) {
   if (tickets.every(isFinished)) return tickets.every((ticket) => retros.some((retro) => covers(retro, ticket))) ? 'retro done' : 'awaiting-retro'
   return tickets.some((ticket) => ticket.design || ticket.plan || ticket.progress) ? 'in progress' : 'not started'
@@ -133,6 +146,12 @@ function readRetros(root) {
 // feature names, with every ticket of each covered.
 function featuresOf(fields) {
   return Array.isArray(fields.features) ? fields.features.map(String) : String(fields.scope ?? '').split(/[\s,]+/).filter(Boolean)
+}
+
+// The rounds a re-run of the review kept before writing the latest over them.
+function keptRounds(dir, slug) {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir).filter((name) => name.startsWith(`${slug}.run-`) && name.endsWith('.md')).map((name) => frontmatterOf(join(dir, name)))
 }
 
 function frontmatterOf(path) {
@@ -171,18 +190,25 @@ function markdownFiles(dir) {
   return readdirSync(dir).filter((name) => name.endsWith('.md')).sort()
 }
 
+/** The words the script answers to; with none, it prints the whole state. */
+export const SUBCOMMANDS = ['resolve', 'next']
+
 function parseArgs(argv) {
   const at = argv.indexOf('--root')
   const cwd = at === -1 ? process.cwd() : argv[at + 1]
   const words = argv.filter((arg, index) => !arg.startsWith('--') && (at === -1 || index !== at + 1))
+  if (words[0] && !SUBCOMMANDS.includes(words[0])) throw new Error(`"${words[0]}" is no subcommand of flow-state.mjs: it answers ${SUBCOMMANDS.join(', ')}, or the whole state with none`)
   if (words[0] === 'resolve' && !words[1]) throw new Error('Usage: node flow-state.mjs resolve <text> [--root <dir>]')
+  if (words[0] === 'next') return { mode: 'next', text: words[1], cwd }
   return words[0] === 'resolve' ? { mode: 'resolve', text: words[1], cwd } : { mode: 'state', cwd }
 }
+
+const ANSWERS = { state: flowState, resolve: resolveTicket, next: whatIsNext }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
   try {
     const args = parseArgs(process.argv.slice(2))
-    console.log(JSON.stringify(args.mode === 'resolve' ? resolveTicket(args) : flowState(args), null, 2))
+    console.log(JSON.stringify(ANSWERS[args.mode](args), null, 2))
   } catch (error) {
     console.error(error.message)
     process.exit(1)

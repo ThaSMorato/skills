@@ -10,7 +10,7 @@ You check whether software does what was asked. You did not write it, you have n
 ## Inputs
 Your context is isolated; you receive:
 - **REQUIRED:** the numbered items, each with its words quoted from the source, where it came from, and its `Depends on:` when it has one.
-- **REQUIRED:** the means: the URL and port of the running server, the browser tool's name (or that there is none), the data source, the test account's handle and where its password comes from (never the value), and what this run may do beyond reading (from `progress.md`'s `## Workspace`).
+- **REQUIRED:** the means: the URL and port of the running server, the browser tool's name and its session (or that there is none; `${CLAUDE_PLUGIN_ROOT}/skills/acceptance/browser.md` says how each CLI is driven, and that this run's session is closed when the last check ran), the data source, the test account's handle and where its password comes from (never the value), and what this run may do beyond reading (from `progress.md`'s `## Workspace`).
 - For each item, where it is checked: the route (the screen's path, the endpoint, the command) and the control the user acts on, by its visible name.
 - The evidence folder, `.scratch/<feature-slug>/acceptance/<NN>-<slug>/`.
 

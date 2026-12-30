@@ -26,6 +26,8 @@ Each category has its own evidence. Cite it, as everywhere in a retro; a categor
 | **Tool economy** | Expensive tool calls that a script, a narrower command or a better-shaped tool would replace. | in a session only: the tool calls the extract kept, with the size of each result | `/tm-session-analyze` |
 | **Information access** | A fact the agent needed was out of reach: dev server logs, a test database, read access to a third-party service, a browser to see the UI. | on disk: `unverified` items, `> Assumed:` marks, `Not verified` sections, escalations that ended in "could not observe"; in a session: the owner pasting what the agent could not reach | `/tm-retro`, `/tm-session-analyze` |
 
+**A guardrail that is installed still drifts.** With a `docs/guardrails.md`, run each check it lists and compare with the record: a check slower by half or more than its `Time` column says, and one that examines nothing, or a fraction of what its `Examined` column says, are findings for `/tm-guardrails`. For each reporting rule whose count reached zero, ask the owner whether to graduate it to blocking: nothing graduates by itself.
+
 **Read the repository's own check command first** (its `lint` / `check` / `test` scripts, its CI workflow) before proposing a check. A check that already exists but is not wired, or is silently broken, is the finding; a new one would duplicate it.
 
 **A repository with no guardrail is a finding in itself**, even when nothing in scope went wrong: it is a standing missed chance, not a neutral default. The fix is `/tm-guardrails`; when it already ran, `docs/guardrails.md` says what was installed and how it was proven.
@@ -36,6 +38,9 @@ Before proposing where a coding-standards finding lands, classify it:
 - **Judgement**: consistency across files, "matches the surrounding style", a trade-off. It becomes a line in the stack guide or the review standard, read by `review-standards` during review.
 
 Checks over prose: a check fires every time at no attention cost, and a rule in prose fires only when someone reads it at the right moment.
+
+## A new standard comes with its precedent
+The agent copies what it sees: a new rule beside old code that teaches the opposite makes the reviewer accuse whoever imitated it. When the retro proposes a standard, a check or a line of a guide, search the repo for the code that already breaks it, and propose with it the `/tm-tidy <path>` that cleans those places (a structural ticket when they are more than a tidy takes), citing each place and the count.
 
 ## Where standards are enforced
 The **review** enforces standards, not the implementation. The implementer carries the most context pressure (exploring, writing, debugging); the reviewer receives a diff and has room to apply a long list. So a standard lands in a stack guide or the review standard that `review-standards` reads, and the steering file (`CLAUDE.md`) keeps only **pointers** to where things are. A steering file that grows rules is a finding under **Steering files**.

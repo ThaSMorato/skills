@@ -1,4 +1,5 @@
 ---
+name: tm-fdd
 description: Write a Feature Design Doc for one feature, from the HLD (docs/architecture/hld.md).
 argument-hint: "<feature name or slug> [effort slug]"
 disable-model-invocation: true
@@ -9,6 +10,8 @@ Call the Agent tool with `fdd-writer` to write or amend the Feature Design Doc, 
 The FDD is living: an existing one is amended, never rewritten, and it carries no acceptance criteria. The effort is the slug `/tm-interview` gave this work: take it from the argument, or use the only `.scratch/*/decomposition.md` that lists this feature; with more than one and no argument, ask which. Pass the agent both.
 
 > Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
+
+Before writing, read `${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/reentry.md`: a verdict may be waiting.
 
 If no feature was given, ask which feature to spec. If `docs/architecture/hld.md` doesn't exist, tell the user to run `/tm-hld` first instead of delegating.
 

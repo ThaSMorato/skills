@@ -14,6 +14,7 @@ Read, in this order:
 - `docs/analysis/components/*.md` (if present): the existing primitives in the components this work touches. This is the file that answers "what already exists" before you design something new.
 - `docs/architecture/boundaries.md` (if present): which components this work may touch and which dependency edges are legal.
 - `docs/adr/*.md` and `docs/guidelines.md`: binding in the area you're touching; load the stack guide the router names for the files involved, the files it will create included. A guide's routing table sends you to a rules file by path or by what the code does (returns a failure, keeps state, adds a route): match the planned paths and what each node does against the routing table, since no rule fires for a file that does not exist yet, and read each rules file a row names.
+- `.scratch/<feature-slug>/prototypes/*.md` (if any): what a prototype of this effort answered. The record's **Pitfalls** and what it decided along the way bind the nodes they touch: cite it there.
 - `CONTEXT.md`: the vocabulary.
 - `docs/features/<feature>/ui/<screen>.md` (if the ticket builds a screen that has one): the screen spec `$thasmorato-skills:tm-ui-design` wrote. Its states, copy, widths and components are decided: the UI nodes implement them, and a node that needs something the spec does not say is an open decision for the owner, not a value to fill in.
 
@@ -54,6 +55,8 @@ Then, for each capability the ticket needs, **search before you assume it must b
 The map is complete when **every acceptance criterion in the ticket has a node that satisfies it**. Walk the ACs by id and name the node for each. An AC with no node is the gap this check exists to find; a node serving no AC is either scope creep or a missing AC.
 
 ## 5. Confirm, then persist
+A node whose interface three or more callers will use, or one the owner marks, is designed twice first: `references/skills/ticket-design/design-twice.md`.
+
 Present the map and **confirm uncertain decisions with the user** before coding. When a decision cannot be settled on paper (whether a state model holds up, what a screen should look like), offer `$thasmorato-skills:tm-prototype` for it; its answer comes back as a `> Decided:` citing the prototype file. When the owner settles a structural decision here that no ADR records ("use a queue for this"), name `$thasmorato-skills:tm-adr-propose` for it before the plan builds on it.
 
 Then write it to `.scratch/<feature-slug>/design/<NN>-<slug>.md`:
@@ -61,7 +64,7 @@ Then write it to `.scratch/<feature-slug>/design/<NN>-<slug>.md`:
 ```markdown
 ---
 kind: node-map
-plugin_version: 0.7.3
+plugin_version: 0.8.0
 model: <the model id your harness reports for this session; `unknown` when it does not say>
 harness: <claude-code | codex>
 instructions: [<every value the project instructions already in your context ask this field to list, exactly as written; [] when none does; never open a file to find one>]

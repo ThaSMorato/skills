@@ -1,4 +1,5 @@
 ---
+name: tm-ui-audit
 description: 'Evaluate an existing screen in the running software and list its problems with evidence and severity: an isolated design critique, a technical pass and a worst-case data run. Reports; never edits.'
 argument-hint: "<screen: a route, URL or name>"
 disable-model-invocation: true

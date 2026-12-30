@@ -43,6 +43,7 @@ revision: <1 when first written; +1 every time the plan is revised after a dirty
 - **Contracts changed:** <every interface, route, event, message or schema this SI changes, with its consumers (callers, specs, observers); `none` when it changes none>
 - **Mirror:** <optional: `path:line` rows from the node map's Conventions to mirror that this SI's code should look like>
 - **Dependencies:** <SI ids that must complete first, or `none`>
+- **Done by:** <only on a step no agent can do: `owner (<what they do>; evidence: <the path it leaves>)`>
 - **Acceptance criteria:** <observable outcome(s), each naming the ticket AC id it serves, e.g. "(AC-2)">
 
 ### SI-2: <name>
@@ -100,4 +101,5 @@ revision: <1 when first written; +1 every time the plan is revised after a dirty
 - **A visual AC is checked in the browser, at its SI's seam.** When an AC is about how something looks (a color, a spacing, a visibility, a layout at a width), the SI's Tests names a computed style check in the browser (`getComputedStyle` of the element the AC names, at the widths and themes it names), not a class name asserted in a unit test.
 - **Verification prerequisites are produced, not assumed.** State, fixtures and config an AC check needs come from an SI and are listed in `## Verification prerequisites`.
 - **Mark the decisions the sources do not give.** A threshold, a failure behavior or a visibility rule that the ticket, node map and FDD are silent on is written with `> Assumed:` under the SI that depends on it (the `asking` skill §4 and §6). Facts are not assumptions: if the repo can answer it, look it up.
+- **A step only the owner can do is an SI of its own, marked.** A login on a third party's dashboard, an SMS or an identity prompt, a physical device, an account only they hold: the SI carries `Done by: owner`, says what the owner does and the path of the evidence it leaves, and has no red step. `/tm-implement` never runs it: it waits for the owner to record it done in `progress.md`. What an agent can do with a stub or a test account is not an owner step. `/tm-owner-steps <NN-slug> SI-<n>` walks the owner through one.
 - **No stale detail.** Prefer intent over hard-coded file paths and code snippets; the exception is a decision-encoding snippet trimmed to the decision. A `Mirror:` pointer is not stale detail: it names existing code to imitate, copied from the node map, and carries no snippet.

@@ -129,26 +129,7 @@ describe('summarizeEvalRuns', () => {
   })
 })
 
-describe('the skill anatomy says how to test a skill without contamination', () => {
-  const anatomy = readFileSync(join(root, 'docs', 'anatomy', 'skill-anatomy.md'), 'utf8')
-  const section = anatomy.split(/^## /m).find((part) => part.startsWith('Testing a skill')) ?? ''
-
-  test('description triggering is measured by the eval suite, per model', () => {
-    assert.match(section, /`node scripts\/skill-evals\.mjs plan`/)
-    assert.match(section, /near miss/)
-  })
-
-  test('a live test drops the harness context that could make it pass for the wrong reason', () => {
-    assert.match(section, /--setting-sources project,local/)
-    assert.match(section, /--strict-mcp-config/)
-  })
-
-  test('a live test runs where no file already holds the answer', () => {
-    assert.match(section, /outside the plugin's source/)
-    assert.match(section, /fixture/)
-  })
-
-  test('the checklist asks for it', () => {
-    assert.match(anatomy, /- \[ \] An open skill has a `-fires` and a `-near-miss` case under `evals\/`/)
-  })
+// scripts/skill-evals.mjs takes `plan`.
+test('the skill anatomy runs the eval suite with the subcommand the script parses', () => {
+  assert.match(readFileSync(join(root, 'docs', 'anatomy', 'skill-anatomy.md'), 'utf8'), /`node scripts\/skill-evals\.mjs plan`/)
 })

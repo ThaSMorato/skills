@@ -27,8 +27,8 @@ An item that can only be checked after another one passes (the edit after the cr
 ## 2. Find the means
 A check needs a way to see the software run. Find it before concluding there is none:
 - **The migrations and the server first.** A pending migration or a server that is down fails every item that touches them, and says nothing about the feature. Check both before anything else.
-- **A browser tool,** when any item needs a screen. Search the available tools for one (`ToolSearch` with "playwright" or "browser", or the MCP servers listed). A missing tool is a reason only after this search.
-- **The repo's own recipe.** The seed and reset commands and the test accounts are in `docs/guidelines.md` (the `Seed` and `Reset the data` rows, and the test accounts table): read them there first. For the rest, search the project's skills, stack guides and testing guide for how this project captures a screen, logs in or puts the data in a given state, and follow it before improvising one. A recipe found outside the router is worth a line in the report: `$thasmorato-skills:tm-guidelines` records it for the next run.
+- **A browser,** when any item needs a screen: find it, name its session and close it at the end, by `<plugin root>/agent-references/skills/acceptance/browser.md`. A missing tool is a reason only after it.
+- **The repo's own recipe.** The seed and reset commands, the test accounts and the **Data sources** are in `docs/guidelines.md`: read them there before asking the owner for any. For the rest, search the project's skills, stack guides and testing guide for how this project captures a screen, logs in or puts the data in a given state, and follow it before improvising one. A recipe found outside the router is worth a line in the report: `$thasmorato-skills:tm-guidelines` records it for the next run.
 - **A running server.** Read the dev command and port from `docs/guidelines.md`, the stack guide or the scripts (`package.json`, `Procfile`, `bin/`), and check the port. When a navigation fails, try once more before deciding the server is down. When it is down and `progress.md`'s `## Workspace` lets this run start a server, start it once, for this run; otherwise ask the owner to start it with the command you found and wait: a long watcher you start competes with theirs.
 - **Real data.** Use the data the environment already has (the local database, the seeds, a fixture the project's testing guide names) before mocking an integration. When nothing real exists for an item, ask the owner for a sample; a mock is the last resort, and the index says so at the top.
 
@@ -54,7 +54,7 @@ Each item gets one verdict, the strongest its means allow:
 
 Walk a whole-scenario item **as its persona**: with only what they would know, through the way they would find the feature, never by typing a URL only the team knows. Write down every point where you hesitated, searched, read a message twice or took a step the scenario did not have: that is **friction**. Friction is not a failure (the persona got there) and goes in its own section, with a screenshot and the step it happened on, for the owner to judge.
 
-A visual item (layout, copy, a state the user sees) is **browser** or **not verified**; a test does not see the screen. An item that fails is a defect: report it and stop, and the fix goes back through `$thasmorato-skills:tm-implement`'s loop before this stage runs again.
+A visual item (layout, copy, a state the user sees) is **browser** or **not verified**; a test does not see the screen. An item that fails is a defect: `<plugin root>/agent-references/skills/acceptance/simple-failure.md` says whether it is fixed here or goes back through `$thasmorato-skills:tm-implement`'s loop.
 
 **`mocked`** is `true` when any verdict rests on a mocked integration or on data made up for the check instead of the environment's own; the record names which items at the top.
 
@@ -71,7 +71,7 @@ Write `.scratch/<feature-slug>/acceptance/<NN>-<slug>.md`:
 ```markdown
 ---
 kind: acceptance
-plugin_version: 0.7.3
+plugin_version: 0.8.0
 model: <the model id your harness reports for this session; `unknown` when it does not say>
 harness: <claude-code | codex>
 instructions: [<every value the project instructions already in your context ask this field to list, exactly as written; [] when none does; never open a file to find one>]
@@ -121,4 +121,4 @@ With every item passed, follow `<plugin root>/agent-references/skills/acceptance
 **Done when** every criterion this ticket's ACs trace to is `absorbed` or `delivered, waiting on` its other tickets.
 
 ## Gate
-Open the report with one line per acceptance criterion, as the `asking` skill's §7 table (AC, state, blocked by). Then report the counts, every failure, every **not verified** item resolved to its words, the `capture only` verdicts, the means provided and whether each was put back, the friction notes, the suggested cases, any AC to amend because what it names is not visible, and the criteria absorbed (each with where it went and its test) or waiting. The work is done when nothing failed and the owner has read the **not verified** list; until then, say what is missing instead of "done". Next: `/new`, then `$thasmorato-skills:tm-walkthrough` or `$thasmorato-skills:tm-pr`.
+Open the report with one line per acceptance criterion, as the `asking` skill's §7 table (AC, state, blocked by). Then report the counts, every failure, every **not verified** item resolved to its words, the `capture only` verdicts, the means provided and whether each was put back, the friction notes, the suggested cases, any AC to amend because what it names is not visible, and the criteria absorbed (each with where it went and its test) or waiting. The work is done when nothing failed and the owner has read the **not verified** list; until then, say what is missing instead of "done". Close on the next command, per the hand-off.

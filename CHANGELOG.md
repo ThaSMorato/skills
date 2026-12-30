@@ -1,5 +1,861 @@
 # Changelog
 
+## 0.8.0
+
+Twenty-nine waves, from the backlog of 0.8.0 (#89 to #99). The final run was a short one, on
+my-rpg-app (2026-12-30): the plan check of a ticket, its implementation through a pause and a
+re-entry, a pair validated twice, and the ADR review on a copy. What it found is under *The final
+run*. The other items of the final run's list in #89 were not run live, and are left to use.
+
+### The final run
+
+What running the release on a real project found, fixed. Each bug is pinned by a skipped test
+before its fix, for the owner to delete after reading it.
+
+- **A link to a blocker's pull request is not a ticket.** `parseBlockers` read the number that ends
+  `https://github.com/<owner>/<repo>/pull/15` as ticket `15`, so a ticket whose blockers were all
+  merged, each written with its link, waited in `flow-state.mjs next` on six tickets that do not
+  exist. A URL is dropped from the line before the ticket numbers are read.
+
+### Wave 29: the review of the stack
+
+What the review of waves 00 to 28 found, fixed. Each bug was pinned by a test before its fix, and the
+pinned tests stay skipped until the owner has read them.
+
+- **The owner's walk hides only what it read as a shell does.** A line of the env file that starts
+  with `export`, pads its equals sign or ends in CRLF used to be read as missing, so a failing check
+  showed the value in clear. `owner-walk.mjs` reads those and keeps `export` when it rewrites a
+  line. A value counts as read when every reader takes it the same way: bare, with nothing a shell
+  would cut, expand or redirect (`#`, `$`, `;`, `&`, `|`, `<`, `>`, a parenthesis), or whole inside
+  one pair of quotes, with no backslash and no space a shell would drop when it prints the value.
+  Any other line is not read, and while one such line or one captured variable is unread, a failed
+  call comes with `output_withheld` and the names and lines, not with its output. Every value of a
+  name written twice is hidden, and so is the value of a variable someone commented out.
+- **The git guard reads a command the way the shell does.** A `git` on the second line of a command,
+  a flag followed by `;` and a flag in quotes all went through, for every rule (`git push;` too).
+  The guard splits the command in one pass: a line break is a separator, a comment is dropped, a
+  quoted text is one word, and what a `$( )` or a pair of backticks runs is a command of its own,
+  so `git -C "$(pwd)" push` is a push and `git commit -m "$(head -n 1 notes)"` skips no hook. The
+  text handed to `sh -c`, to `eval` or to a shell by `<<<` is read as commands, the shell called by
+  its path or behind its options too. The body of a here-document is data unless a shell reads it:
+  a `bash build.sh &&` on the same line no longer turns a commit message into commands. A rule
+  fires wherever the word `git` stands (behind `sudo`, `xargs`, `if`, inside a substitution, by
+  its path) and reads one command at a time; it may name what the command must also hold and what
+  lets it through. So `clean --force`, `branch -d -f`, `restore -- <path>`, `restore --worktree`,
+  a long option cut short and `config --unset core.hooksPath` are blocked, and `clean -nfd`,
+  `config --get core.hooksPath` and `restore --staged` are not. A variable that switches the hooks
+  off counts when it is set for the git call or exported beside one. The price: an unquoted `git`
+  followed by a guarded word is read as a call, whatever runs it. Two earlier versions of this fix
+  rewrote quoted text one character at a time, which bash 3.2 does in the square of the length: a
+  16 KB quoted argument held every call for 29 seconds. A 30 KB command is answered in under a
+  second now, with sed alone too. It runs on the bash 3.2 of macOS.
+- **The file size check sees a rename.** A file renamed and grown past the ceiling used to pass. It
+  is measured against the path it had, so moving a long file without growing it still passes.
+- **The radius of a change is searched in every file, and says what it skipped.** `change-radius.mjs`
+  looked in a fixed list of paths: a PRD split over files, a subfolder of a feature, an ADR whose
+  status has a capital letter, an ADR that names a requirement only in its frontmatter, and an
+  effort's scope, cut and criteria were left out in silence. It walks `docs/` now and gives each
+  file the stage of its folder; text is told by content, so a YAML contract is searched. In an
+  effort it reads the folders the flow writes, a file in a ticket's folder under that ticket's
+  stage, and names every other folder without opening it: the folder of an effort also holds
+  worktrees and installed dependencies, and reading them all took minutes on a real project. Only
+  a plain file is opened: a link, a pipe, a file the user may not open and a folder named like a
+  document are named, and the search goes on where it used to stop or hang. What is not searched
+  comes under `skipped`, grouped by reason with a count. A term is found in the heading of a
+  section, inside an emphasis and with its words on two lines. A status key in capitals and CRLF
+  line ends are read. A root where nothing was searched exits 1, with why. On two real local
+  projects it searches 2,543 and 127 files, in 3 seconds and under 1, where the old list searched
+  1,358 and 83.
+- **A verdict no longer stands for a plan whose type changed.** `validated-state.mjs` left the whole
+  frontmatter out of its record. The fields the rules are chosen by (a plan's `type` and `gear`, a
+  document's `level`, the ids an ADR binds) are a part of their own, `(frontmatter)`, read in the
+  order of their names; the fields that move by themselves (revision, model, plugin version,
+  harness, instructions, status) and the count of SIs, which follows the body, stay out. A record
+  from before has that part `added` once: both validators keep the verdict then.
+- **The plan check judges a command outside Node, and only where the repository settles it.** A
+  finding of this script costs a plan a round, so a command is `missing` when what it needs is
+  plainly not there, and `not judged` wherever being wrong would send a sound plan back. A runner
+  (`bundle exec`, `go`, `cargo`, `mix`, `rake`, `mvn`, `composer`, `poetry`) is judged by its
+  manifest, sought in the folder the command enters and up to three folders below it, unless it is
+  asked for what needs no project (`go version`). A make target is read behind `-C`, `-j4` and a
+  variable, on a rule line with other targets, and is not judged when the makefile includes
+  another or has a pattern rule. npm runs a script behind `run`, `run-script` and `test` alone;
+  a command of the manager itself (`npm pack`, `yarn workspace`, `bun test`) and a script sent to
+  another package (`-w`, `--filter`) are not judged. A file to run that the repository holds is
+  held; one it does not hold may be the file the plan writes, and is not judged. A command nothing
+  here knows is the project's when `docs/guidelines.md` lists it as written. A `package.json` that
+  is not JSON no longer stops the check. **Item 45 stays narrowed:** its fourth check, a departure
+  from a rule with no `> Decided:`, takes judgement and is not in the script; the validator still
+  reads for it.
+- **`next` holds a ticket at the gate of its set.** A ticket with no node map is sent to
+  `/tm-tickets-validate <feature>` while its set has no verdict, and to `/tm-tickets <feature>`
+  while the verdict is dirty. It used to be sent on to `/tm-design`.
+- **The fifth visual check judges the whole paint.** A ring is the layers centered on the element,
+  and is unseen only when each of them is in the surface's color: the usual ring over an offset
+  passes, and a ring in the surface's color is caught whatever shadow the element drops beside it.
+  A border is read on its four sides, so one on the bottom alone is caught. Run in a real browser
+  on the first three cases.
+- **The review's second round works in worktree mode.** Each round's diff is kept from step 2 of
+  the review, where the first round reads it, as `<NN>-<slug>.run-<n>.diff`; a round that finds none
+  runs as a first review and says so.
+- **A finding with no written standard reaches the review file.** Synthesis dropped every finding
+  without a named rule, and the standards lens was told not to raise one, so `rules_wanted` could
+  only be zero. Such a finding stands on its failure scenario.
+- **An unattended run follows its table.** A row of `asking/unattended.md` replaces what the stage
+  says to do at the same gate; the two contradicted each other on a failure that does not
+  reproduce and on the pinned tests, which are the one skip the implement's ban does not cover.
+- **The phrase pins that came back are gone.** Twelve tests born after wave 00 held that one given
+  stage carries a pointer, or ran over a typed list of stages; two more mixed that with a contract
+  and keep only the contract. What they protected is held from the other side, by rules over every
+  document found by listing: every `/tm-` command a document names is a command the plugin has,
+  every subcommand a document calls `flow-state.mjs` with is one it answers (and the script now
+  refuses a word that is none), and no document names `ToolSearch`. That last ban ran over a typed
+  list of five documents, and two others still named the tool: `agents/researcher.md` and
+  `skills/ticket-design/library-docs.md`, fixed.
+- **`tdd` points at the definition of a seam.** A test made it repeat the sentence of
+  `architecture/rules/deep-modules.md`; it says where a test stands and names that rule.
+- **GitHub folds the generated package.** `.gitattributes` marks `codex/**` as generated: it was
+  1,270 of the 1,519 files of the stack's diff.
+- **Item 50 stays narrowed.** The backlog asked for a test that requires the literal command in
+  every stage's closing. That is the wording of a passage only the model reads, a phrase pin by
+  `docs/anatomy/test-anatomy.md`, so it is not written. What is held: each command the script can
+  print exists, and each call of the script uses a subcommand it answers. The closing of
+  `/tm-acceptance` named two commands with no argument and takes its command from the hand-off
+  now.
+- **The lists of exceptions only go down, and a test holds it.** `AGENTS.md` said a number of
+  `doc-ceiling.json` or `copied-lines.json` is raised only where the review sees it; over this
+  stack nine of fifteen ceilings went up with no review between them. `list-ratchet.mjs` compares
+  both lists with the base branch (the one a pull request targets, or `main`): a number higher
+  than there, or an entry the base does not have, fails `npm test` without a reason written for
+  that very number in `scripts/list-raises.json`. The file opens with the reason of every entry
+  the two lists have today, each raise with its wave and its bytes. CI fetches the history for
+  it. Decided by the owner; a total per folder was left out.
+- **These fixes were reviewed twice before they were merged.** A reader with no stake in them, holding
+  the review's comments, ran the scripts on inputs of its own after each version. The first reading
+  found the guard, the walk, the plan check, the recorded state, the ring and the radius each still
+  wrong in a way their tests did not see; the second, with 465 commands for the guard and 280 runs
+  of the walk, found the guard, the walk, the plan check and the radius wrong again. Both are fixed
+  above, and each was pinned by a test before its fix.
+- **The pinned tests are gone.** The 123 skipped `BUG:` tests (119 of this wave, 4 of waves 08 and
+  25) held what was wrong while the fixes were read. The owner had them removed on 2026-12-30; the
+  tests that hold the right behaviour stay, and the pins are in the history at `0d103e6`.
+
+### Wave 26: the design of the codebase
+
+- **One definition of seam.** `skills/tdd/SKILL.md` now uses the one of
+  `architecture/rules/deep-modules.md`: a place where behavior can be changed without editing
+  code at that place. A test stands at a seam, and the rule of testing at agreed seams stays.
+- **A path for code with no test** (`skills/tdd/untested-code.md`): the change points, the
+  outermost seam that already exists, characterization tests there (each shown red by one
+  mutation), the extraction that creates the seam, then tests at the new interface and the
+  characterization replaced. `/tm-tidy <path>` offers it where it used to say "cover it first".
+- **A component declares its public entry.** `templates/boundaries.md` gains Public entries and
+  the manifest key `entry`; `boundary-architect` writes them, and `/tm-guardrails` turns each
+  into a dependency-linter rule: code outside imports only the entry. The rule's shape was run
+  on a small project with `dependency-cruiser`: the import past the entry failed, the import
+  through it and the component's own test passed.
+- **Design it twice** (`skills/ticket-design/design-twice.md`): a node three or more callers
+  will use gets two or three designs from different briefs, compared by depth, locality and
+  leverage, and the choice is a `> Decided:` in the map.
+- **The rules of `docs/declined.md` live in its template.** `/tm-tidy` and `/tm-trim` point at
+  them, and two lines leave the list of lines copied on purpose.
+- On the ceiling list: `skills/ticket-design/SKILL.md` rose from 12,845 to 13,021, and
+  `skills/tidy/SKILL.md` left the list at 9,798 bytes.
+
+### Wave 25: guardrails and checks
+
+- **The git guard stops a commit that goes around the hooks** (rule `skip-hooks`): `--no-verify`,
+  `commit -n` alone or in a cluster, `HUSKY=0` and `SKIP=` before git, and a changed
+  `core.hooksPath`. Its message tells the agent to fix what the hook reports.
+- **Fixed: two ways any blocked command got through the guard.** It only looked at what followed
+  `git` at the start of a command, so `GIT_TRACE=1 git reset --hard` and `git -c x=y push` ran.
+  Variables before git and options between git and the subcommand are now read through. The two
+  tests that pinned the bug are skipped, for the owner to delete.
+- **Each check has a time, a count and a ratchet** (`skills/guardrails/checks.md`): the inventory
+  times each command and records how much it examined; the pre-commit hook fits a budget the
+  owner picks; a check that fails today can block on the staged files only; a lint tool is split
+  rule by rule into blocking and reporting, with the count of each reporting rule. `/tm-retro`
+  compares the record with a new run and asks whether a rule that reached zero graduates.
+- **A file size check**, optional (`skills/guardrails/file-size.sh`): fails a staged file over a
+  ceiling of tokens that the commit made longer, skips generated and binary files, and prints
+  how a file of that kind is split, from the stack guide's new "Where code goes when a file grows".
+- **An exception list is a suppression too.** `/tm-implement` does not add a path to a check's
+  exception list to get green, and `review-standards` reports a diff that does.
+- **`/tm-diagnose` hands over the rule that keeps the bug from coming back**, proven red on the
+  bug and green on the fix, when the pattern fits a tool the repository already runs.
+  `skills/diagnose/SKILL.md` rose from 10,666 to 10,869 on the ceiling list.
+
+### Wave 23: the interview
+
+- **A sensitive surface gets one security question.** When a feature touches sign-in or
+  permissions, money, personal data or an upload, the interview asks who may do it, what happens
+  to the data and what an abuse would look like, and the answer enters the brief's Constraints.
+- **The round reports the terms, not their count:** each term created or renamed, with its
+  definition, for the owner to refuse in the next answer.
+- **Acceptance is a signal too.** After two rounds with every recommendation accepted, the
+  interview asks once whether something important is missing, and goes on; the gate still
+  closes the brief.
+- **The interview graduates to the map.** When the fog grows or the session gets heavy, it offers
+  to leave with `early-exit` and open `/tm-decision-map <effort>`, which reads the brief's Open
+  questions. A question at the wrong fidelity becomes an Open question typed `prototype` or
+  `research`, never a forced answer.
+
+### Wave 22: the prototype
+
+- **Fidelity is a ladder, written whole** in `skills/prototype/SKILL.md`: a conversation, a
+  breadboard, a prototype, the real code, and one goes down a rung before adding variants.
+- **Two new branches.** `breadboard.md`: the places, affordances and connections of a flow, in
+  text, for the question that does not need a screen yet. `integration.md`: a throwaway spike
+  against a real service in its test mode, from a list of checks written first, each with
+  `pass`, `fail` or `not run` and its evidence; a key it needs is typed through `/tm-owner-steps`.
+- **The record leaves a trail.** It gains `## Checks`, `## Pitfalls` and `## Decided along the
+  way` (a confirmed choice is a `> Decided:` marker, which the decision map's sweep already
+  finds), and `/tm-design` and `/tm-plan` read the effort's records. UI variants are shown at
+  three volumes: empty, one, more than a page.
+- **A decision that waits for a prototype is taken with its fallback.** The map's Decided line
+  carries `(holds if <condition>, by prototype <slug>; otherwise <the fallback>)`, the record
+  answers with `condition: met | not met`, and a failed prototype moves the line to the fallback.
+- `skills/ticket-design/SKILL.md` rose from 12,647 to 12,845 on the ceiling list.
+
+### Wave 21: the decision map
+
+- **A new map starts from what was set aside.** `decision-map.mjs evolutions` lists the entries
+  of every `evolutions.md` under `docs/` that became nothing yet, and Create offers the ones in the
+  effort's area as a decision, as fog or as out of scope once more. On a real project the two
+  logs hold 62 and 61 such entries; the first reading found none in one of them, whose titles
+  follow a dash and whose `Became` closes with a period or a note, and both shapes are now read.
+- **Two sessions never take the same decision.** The map's table gains `In progress`, the day a
+  session took the row; `frontier` leaves those out and lists them under `in_progress`. With
+  more than one decision on the frontier, the map and `/tm-flow` say the others can run in
+  sessions of their own, and the `Next step` lists each `/tm-research` to start in the background.
+- **What an answer revealed becomes rows** of Open decisions, with their `Blocked by`.
+- **The map feeds the PRD.** `prd-writer` reads the map: each `D-<n>` is cited where it shaped the
+  PRD, and a decision that shaped nothing is named by id. `/tm-prd` then runs `decision-map.mjs
+  uncited`, which lists the Decided lines the PRD names nowhere, and re-runs the writer until
+  there are none. `agents/prd-writer.md` rose from 10,094 to 10,482 on the ceiling list.
+
+### Wave 20: the owner's steps
+
+- **`/tm-owner-steps`**, a new stage (`skills/owner-steps/SKILL.md`), for the steps only a person
+  can do: a login on a third party's dashboard, a key shown once, a CI secret. It first rules out
+  what an API or a CLI does, then writes a **walk**: each step with the provider's page as its
+  source, what that page omits, and how the step is known done.
+- **The secret never reaches the agent.** The walk is data; one script, `scripts/owner-walk.mjs`,
+  runs it. `run` is typed by the owner in a terminal of their own (it refuses any other shell),
+  asks a secret hidden, refuses a value of the wrong shape and an env file git would commit, and
+  writes the env file. `check` is what the agent runs: per step, whether each variable is there
+  with the right shape and whether a real call accepts it, with every value hidden in what a
+  failed call printed.
+- An SI marked `Done by: owner` and an owner task of the decision map point at the stage; it
+  records the SI in `progress.md` with the check as its evidence, once the owner says so.
+
+### Wave 28: shallow modules
+
+- **`/tm-analyze shallow [<path>]`** hunts, in code that already exists, the modules worth
+  deleting or deepening. A new agent, `shallow-module-hunter`, applies the tests of
+  `architecture/rules/deep-modules.md` (the deletion test, the second adapter, the interface as
+  the test surface) and looks for the same logic written inline in several places and for a
+  domain rule nobody named. Each candidate carries counted evidence with the search that
+  produced it, the gain in locality and leverage, its strength, and where it goes: `/tm-tidy
+  <path>`, `/tm-interview` or `/tm-decision-map`, or the owner when copies diverge. With no path,
+  the repo is narrowed by churn, by risk paths or by the folders no test reaches. It writes
+  `docs/analysis/shallow-modules.md` and changes nothing.
+
+### Wave 27: rules of the lenses
+
+- **Data Clumps** is a smell of the catalog (`skills/code-smells/rules/data-clumps.md`): the same
+  few values travelling together in two or more places, with the test of deleting one.
+- **Comment Justifies a Workaround** is another (`rules/comment-justifies-workaround.md`): a
+  comment that explains why the code goes around an obstacle says the change took the short way.
+  The fix is the cause, or, when the constraint is real, a comment that says how to tell it is
+  gone, and `/tm-adr-propose` when it shapes more than the file.
+- **A deleted "why" is a reverted decision.** `review-docs` reports a comment giving the reason
+  for a choice that the diff deletes or now contradicts; the pull request names it in a new line
+  of Merge danger, **Reverted decisions**. That line raised `skills/pr/SKILL.md` from 12,904 to
+  13,036 on the ceiling list.
+
+### Wave 19: the stages that drive a browser
+
+- **A browser is found in three places, in order** (`skills/acceptance/browser.md`): the project's
+  own record in the router's Data sources, a browser CLI on the PATH (`playwright-cli`,
+  `agent-browser`), then the harness's tools and MCP servers. The plugin takes whichever is there
+  and prefers none. The search no longer names a tool only Claude Code has.
+- **One session per run, closed when the checks end.** A CLI's session is named for the run, and
+  the browser is closed before the report, with the closing recorded under `## Means provided`.
+  `/tm-acceptance`, its checker, `/tm-ui-audit` and `/tm-ui-design` follow the same file.
+- **A fifth visual check: seen against its surface** (`skills/acceptance/visual-checks.md`). A
+  border, an outline, a ring or a fill in the computed color of the surface under it fails the
+  item that says the user sees it. The function is run by the tests from the document that holds
+  it, and was run in a real browser through both CLIs: a ring in the surface's color came back
+  `["ring"]`, a ring of another color `[]`.
+- `skills/acceptance/SKILL.md` fell from 13,905 to 13,899 on the ceiling list.
+
+### Wave 18: the facts of a project
+
+- **A script someone runs by hand is a row of the commands table**, with a `Symptom` column
+  (`templates/guidelines.md`): what the agent sees when that script is the answer. `review-docs`
+  reports a diff that adds such a script with no row, or a row without its symptom; the fix is
+  `/tm-guidelines`.
+- **Data sources** is a table of the router, beside the seeds and the test accounts: each source
+  the agent can reach in the project and how to read it, no secret. `/tm-diagnose` and
+  `/tm-acceptance` read it before asking the owner for access.
+- **The parallel-sessions page says whether each runner leaves nested worktrees out**
+  (`templates/parallel-sessions.md`, section 7). `worktrees.mjs` prints the worktrees that are
+  `nested` in the repository's folder; on a real project it listed 2 of 7.
+- The ceiling list: `agents/guideline-generator.md` rose from 10,288 to 10,619 and
+  `skills/diagnose/SKILL.md` from 10,608 to 10,666, by the sentences that point at the new
+  tables; `skills/acceptance/SKILL.md` fell from 13,925 to 13,905.
+
+### Wave 17: review and retro
+
+- **The pair table counts the first round and who implemented.** A re-run of the review used to
+  leave only its last round, so a ticket whose first review raised 44 findings showed 2.
+  `retro-measure.mjs` reads the rounds a re-run keeps (`<NN>-<slug>.run-<n>.md`): `first` is round
+  1, `later` a round after it, with `Late` for its findings on lines an earlier round had read;
+  `second` is still the other harness's opinion. A ticket's **First-round findings** are its row.
+  A first round nobody kept is listed as not measured, never read from a later one. Each lens is
+  counted over every round. On a resumed run `/tm-implement` leaves `model`, `harness` and
+  `effort` as the first run wrote them.
+- **`/tm-retro` reads what the reviewers wrote on the pull requests.** `node
+  scripts/review-voices.mjs <scope>` reads, through `gh`, the comments and the review texts of
+  each pull request a ticket recorded, every human reviewer with the bots left out and counted.
+  Only GitHub is read: a pull request elsewhere is listed with the reason and nothing fails.
+  `skills/retro/review-voices.md` says how to read them: a comment written on two pull requests
+  is a standard in the wrong place, and one no lens raised measures what the review misses.
+- **Rules a review wanted and could not find.** `review-standards` marks a finding it judged by
+  the surrounding code with `No written standard` and the rule it wanted, mechanical or
+  judgement. The review file lists them in a section of their own and counts them in
+  `rules_wanted`; `/tm-plan-validate` reports one without making the plan `dirty`; the retro
+  counts a rule wanted in two tickets as a standard to write.
+- **A new standard comes with its precedent** (`skills/retro/environment.md`): the retro searches
+  the code that already breaks the rule it proposes, and proposes the `/tm-tidy` with it.
+- **`/tm-session-analyze <NN-slug>` reads every session of a ticket** as one set
+  (`skills/retro/ticket-sessions.md`). `session-extract.mjs --ticket` finds each session in which
+  a stage was invoked on it, in Claude Code and in Codex, in the repository's folder and in any
+  worktree whose path names the repository. On four real tickets it found 11, 6, 7 and 14
+  sessions; searching the repository's folder alone found 0, 5, 1 and 0.
+- The ceiling list: `skills/retro/SKILL.md` 13,963 to 13,959, and `commands/tm-session-analyze.md`
+  11,893 to 11,888: each pointer replaced a sentence.
+
+### Wave 16: steering, pairs and pruning
+
+- **`/tm-steering-validate` compares each `CLAUDE.md` with the `AGENTS.md` beside it**, and this
+  machine's global pair (`~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`). `steering-files.mjs`
+  prints `pairs`, each `same`, `imports` or `diverges`, with the lines the two do not share. A pair
+  that tells the two harnesses different things is the new finding `PD`, and makes the verdict
+  `dirty`. A file that imports its pair cannot fall behind it. A finding on the global pair cites
+  lines and quotes nothing: the verdict file is committed.
+- **`/tm-steering-validate prune`** reads the guides rule by rule and proposes which to cut
+  (`skills/steering-validate/pruning.md`): `stale`, `contradicts`, `duplicate`, `no-op`,
+  `wrong home`, or `mechanical`, which carries the check and how many places break it today. It
+  proposes only, and changes no verdict.
+
+### Wave 24: the terms of a glossary
+
+- **The glossary bar** (`skills/domain-model/glossary-bar.md`, beside the ADR bar) says what an
+  entry needs (one line, its own words defined, the synonyms to avoid), what does not belong
+  (implementation detail, a generic word, a word nobody uses, a value, a term out of scope), and
+  how to choose between two words: scenarios first, then the word the users say and the one the
+  code already writes. `domain-model` reads it before writing a term.
+- **`Avoid`** is a column of the glossary (`templates/context.md`): the synonyms nobody should
+  write. `/tm-doc-validate` (`GL-N`) and `review-standards` name a word found there.
+- **`node scripts/glossary-terms.mjs`** reads a glossary term by term: `check` prints the entries
+  that fail a mechanical test, with the reason, and the glossary's bytes and terms; `drift` prints
+  where the code and the text a user reads still say a word under `Avoid`; `count` prints how
+  often each candidate word is written. On a real glossary of 65 KB, past what one read returns,
+  it read 76 terms with a median definition of 435 characters.
+- **`/tm-doc-validate` reports the entries that fail the bar** (`GT-N`), and the owner confirms
+  each exit. This row can be cut without the rest; `skills/doc-validate/SKILL.md` grew by it, and
+  its number in `scripts/doc-ceiling.json` rose from 11,345 to 11,585.
+- **In brownfield, `/tm-interview` ends by listing the drift**, and its closing offers `/tm-tidy`
+  before `/tm-prd`. It renames nothing.
+- `scripts/markdown-table.mjs` reads a table by its column names, for `glossary.mjs` and
+  `glossary-terms.mjs`.
+
+### Wave 13: the amendment in one pass
+
+- **After its gate, `/tm-change` amends the radius in one pass** (`skills/change/amend.md`): it
+  dispatches the writer of each document's stage, all at once, each with the change file as its
+  only source and its own sections, then validates once, by the delta, each pair with an amended
+  end, in a context that did not write them. A `dirty` pair is not looped on: its stage, typed
+  again, revises against the verdict.
+- **A small radius is amended in the session**: one document, at most three sections, false by the
+  same sentence. A line of the boundary contract had cost a whole `/tm-boundaries`.
+- **A ticket set or a plan already validated that cites the decision goes back to `dirty`**, with
+  a finding that quotes the change. This part can be cut without the rest.
+- A test holds each writer the pass dispatches to the one its stage's command calls.
+
+### Wave 12: the radius of a change
+
+- **`/tm-change "<the new decision>"`** is the door for a change of something the documents already
+  decide (`skills/change/`). It records the change once, finds every place the old decision is
+  written, and shows the radius and the route before anything is rewritten: the owner goes on,
+  narrows it or gives it up knowing the cost. One such change had cost 37 stage commands and 29
+  validations, each stage reopened in order.
+- **`node scripts/change-radius.mjs --term "<words or id>"`** prints the sections that name the
+  decision in the living documents, the accepted ADRs and the glossaries, the open tickets, node
+  maps and plans that cite it, the finished tickets that shipped it, and the route: the stages that
+  own those places, with their arguments, in the order the documents derive from each other.
+  A section is the same part the validators' delta records (`documentParts`, from
+  `validated-state.mjs`).
+- `/tm-flow` sends a change of a written decision to that door, where it used to pick a gear.
+- This wave writes no document: the amendment is wave 13.
+
+### Wave 11: the accepted ADRs are reviewed
+
+- **`/tm-adr-identify --review`** reads every accepted ADR against two rules
+  (`skills/domain-model/adr-review.md`): it no longer clears the bar, or the code no longer follows
+  it. One verdict per ADR (`keep`, `leaves`, `split`, `drifted`), written to
+  `docs/validation/adr-review.md`; the owner decides row by row, and an ADR that leaves stays in
+  its file, `deprecated`, with `moved-to` saying where its decision lives now. Nothing is deleted
+  or rewritten by the review.
+- **Contradicting an ADR that no longer clears the bar is an amendment of the document the rule
+  belongs to**, and no longer one more amendment of the ADR (`adr-bar.md`, the order's rule 1).
+- **"Not ADR-worthy" says where the decision goes and the command that writes it there**
+  (`adr-bar.md`, *Where a decision below the bar goes*). It used to stop.
+- `/tm-flow` offers the review when a commit by someone else landed after the last one, and once
+  when a project has ADRs and no review. `adr-analyzer` reads a comment that says why as a signal.
+  `review-standards` says a `deprecated` or `superseded` ADR binds nothing.
+
+### Wave 10: a glossary per context
+
+- **A project with two conversations has two glossaries.** The root `CONTEXT.md` stays the door
+  every stage opens: with one context it is the glossary, and nothing changes; with several it is
+  the index of glossaries (`templates/context-index.md`), whose `## Contexts` table names each
+  context, its glossary file and what it covers. The index carries its own reading rule, so the
+  stages that cite `CONTEXT.md` did not change.
+- **`node scripts/glossary.mjs [<feature slug or path>]`** prints the glossaries to read for a
+  piece of work, in reading order, and the files the index names that the disk does not hold.
+- **`skills/domain-model/contexts.md`** says when to split (two groups use one word in two ways,
+  both right, and the prefixes keep growing), how, and that a glossary in another repository is
+  read and never edited.
+- Not done: an ADR scoped to one context. The ADR's `scope` field already names a layer or a
+  feature, and nothing measured asks for more.
+
+### Wave 14: the short path in the code
+
+- **In the Direct gear, `/tm-flow` makes the change in the session** (`skills/flow/direct.md`):
+  one line saying what changes, the test first, the area's checks, a report. The coordinator used
+  to send a one-line change back behind `/clear`, to be asked for again. It stops being Direct, and
+  says so before the change, when it needs a decision a document holds, a new dependency edge, a
+  migration, a second seam, or a behavior no test covers.
+- **`/tm-acceptance` fixes a simple failure in the session** (`skills/acceptance/simple-failure.md`):
+  the verdict `failed` is recorded, the owner chooses per failure (gate `acceptance: simple-fix`),
+  the fix is made test-first and recorded under `## Fixed during acceptance`, and the stage runs
+  again whole. Simple is one place, in a file the ticket already changed, inside what the plan
+  decided, with the cause in the evidence. The owner had refused the round through `/clear` and
+  `/tm-implement` seven times out of seven.
+- `skills/acceptance/SKILL.md` kept its size: the pointer took the place of its hard-coded next
+  commands, which the hand-off gives.
+
+### Wave 09: a stage run again reads its verdict
+
+- **A document stage typed with nothing after it revises against the `dirty` verdict about its
+  document** (`skills/doc-validate/reentry.md`, which `/tm-prd`, `/tm-hld`, `/tm-components`,
+  `/tm-decompose`, `/tm-fdd` and `/tm-tickets` read before writing). 146 stage commands had been
+  typed again with "- dirty validation" after them. A clean verdict asks for nothing: a document
+  is not rewritten because its command was typed.
+- **`/tm-doc-validate` approves a clean document in place**, on the owner's answer to one choice
+  per document. 69 "you can approve" turns came right after a clean verdict, in a stage that could
+  not record it. No standing answer gives an approval.
+- `flow-state.mjs next` names, for each `dirty` pair, the stage that revises it (`revised_by`).
+- `commands/tm-tickets.md` lost its hard-coded chain of stages, which the hand-off now gives, and
+  its number in `scripts/doc-ceiling.json` came down from 13,051 to 12,981.
+
+### Wave 08: the next command is read from the disk
+
+- **`node scripts/flow-state.mjs next [<ticket>]`** prints what comes next (`scripts/flow-next.mjs`):
+  every ticket nothing blocks, with where it stopped and its next command, arguments included; the
+  tickets that wait, and on what; the ones whose pull request body is written; the features owed a
+  retro; the first living document missing or not approved; each pair with a `dirty` verdict and
+  the command that validates it again. "What's next?" was asked 35 times in 28 sessions, and "is
+  the slug the only argument?" 26 times.
+- **A stage's closing copies that command** (`skills/asking/handoff.md`). `/tm-plan` and
+  `/tm-implement` now load `asking`, which they never did. A test holds every command the script
+  can print to a command file the plugin has, and to a stage that loads the hand-off.
+- **`/tm-flow` is a stage skill** (`skills/flow/`), read by branch: `SKILL.md` (5.7 KB) answers
+  "where am I, what's next", and `gears.md`, `documents.md`, `tickets.md` and `parallelism.md` are
+  read when the request needs them. It was one command of 25.6 KB, loaded whole at every "what's
+  next?". `commands/tm-flow.md` left `scripts/doc-ceiling.json`. The text moved; none was rewritten.
+- **Fixed: a date or another id written beside a blocker was read as a ticket.**
+  `- 01 (merged 2026-11-05)` named tickets `11` and `05`, and `AC-03` named ticket `03`, so
+  `blocker-state.mjs` reported blockers with no ticket file. On a real project the false ones went
+  from 373 to 67. The two tests that pinned the bug are skipped, for the owner to delete.
+- `scripts/progress-status.mjs` holds the one definition of a finished ticket, which
+  `flow-state.mjs`, `flow-next.mjs` and `retro-measure.mjs` read.
+
+### Wave 15: the plan is read against the guides before the code is written
+
+- **`/tm-plan-validate` dispatches the standards lens over the plan**, once, in a context of its own
+  (`skills/plan-validate/standards-pass.md`). The validator already opened the rules file in 12 of
+  the 13 plan defects the review's standards lens found afterwards, and let the rule pass; a reader
+  holding only the rules goes rule by rule. Each rule it reports is an `IC` finding. On a delta it
+  reads only the SIs judged again. `review-standards` learns to read a plan as the change when no
+  diff exists.
+- This wave stands or falls by its exit: the pass run over the plans of those 13 defects. If it
+  finds half or fewer of the ones that can be repeated, the wave is reverted.
+- `skills/plan-validate/SKILL.md` grew by the pointer, and its number in `scripts/doc-ceiling.json`
+  rose from 17,109 to 17,268.
+
+### Wave 07: in Codex, a document is read whole
+
+- **The preamble of every Codex entry gains a reading rule:** one document per command, never less
+  output than the default, and when a result says `truncated output`, the missing lines are read by
+  range before the document is acted on. Codex returns at most 40,000 bytes for a read and cuts the
+  middle; no document of the package is longer, so the cut came from reading several at once. A test
+  holds the rule in every entry made from a command. The rule adds 323 bytes to each of them: the
+  three commands on the ceiling list (`tm-flow`, `tm-tickets`, `tm-session-analyze`) had their numbers
+  raised by that much in `scripts/doc-ceiling.json`.
+- **Two source lists stop reading as one command.** `/tm-plan` lists the documents that constrain a
+  ticket one per line, and where `/tm-implement` loads its four skills the Codex copy says one per
+  command. The lists of `/tm-plan-validate`, `/tm-pr` and `/tm-acceptance` were already one source
+  per line and are left as they are: the preamble is what reaches them.
+
+### Wave 06: a document pair nobody touched is not read again
+
+- **`/tm-doc-validate` records what it validated and judges the delta.** The validation file of a
+  pair gains `## Validated state`, written by the same `scripts/validated-state.mjs` the plan
+  validator uses, one row per section of the pair's two sides. On a later run an untouched pair keeps
+  its verdict without its documents being opened; in a pair that changed, the changed sections and
+  what cites them are judged again, and the others keep the verdict they had
+  (`skills/doc-validate/delta.md`).
+- `skills/doc-validate/SKILL.md` lost its paragraph of history and its number in
+  `scripts/doc-ceiling.json` went from 11,387 to 11,345.
+
+### Wave 05: a plan is checked by a script before a validator spends a round on it
+
+- **`scripts/plan-check.mjs`.** `/tm-plan` runs it before handing the plan over and after every
+  amendment, and `/tm-plan-validate` takes its findings as findings, each under the prefix it carries:
+  a request that changed after the tickets were cut, a deliverable naming a script or a make target
+  the repository does not have, an SI that edits its own ticket, a criterion the plan does not account
+  for, a dependency that does not exist or closes a cycle, a ticket or a node map that is not on disk.
+  A command whose runner it does not know is listed as not judged. Run over 400 real plans, it found
+  nothing in 260 and a request that had moved in 136.
+- **`/tm-plan-validate` judges what changed since its last verdict.** `scripts/validated-state.mjs`
+  records each part of the plan, the ticket and the node map under `## Validated state`, and says
+  which parts changed. A plan nobody edited keeps its verdict without a second reading; an amended
+  one has the changed SIs, and what cites them, judged again (`skills/plan-validate/delta.md`).
+- **A step only the owner can do is an SI marked `Done by: owner`**, with the evidence it leaves.
+  `/tm-implement` never runs it and waits for the owner to record it in `progress.md`; the validator
+  files an unmarked one under `IC`.
+- **`blocker-state.mjs` reads `done (PR #123)` as done.** It compared the Status line with the bare
+  word, so a blocker the owner annotated still blocked.
+- `/tm-plan` no longer reads a kept review round (`.run-<n>.md`) as an earlier ticket's review.
+- `skills/plan-validate/SKILL.md` lost three sentences of rationale and its number in
+  `scripts/doc-ceiling.json` went from 17,194 to 17,109.
+
+### Wave 04: a review round reads the one before it
+
+- **Each round keeps its record.** A re-run of `/tm-review` copies the review file to
+  `reviews/<NN>-<slug>.run-<n>.md` before writing; `reviews/<NN>-<slug>.md` stays the latest round,
+  the one the scripts read. The record gains `reviewed_head`, the commit the round read.
+- **From the second round on, a lens gets the round before and the delta** (`git diff
+  <reviewed_head>..HEAD`; in worktree mode, against the kept diff). The delta is reviewed as a first
+  review. A finding on a line the delta did not touch is raised only with an `Escaped round <n>` line
+  saying why that round passed it, and is counted in `late`. An empty delta ends the round. The rule
+  is `skills/change-review/rounds.md`, read only when the ticket already has a review.
+- **A severity floor for a defect of the plan.** A finding whose fix is above the code sends the work
+  back to the plan only from `high` up; below that it is fixed in the change or deferred.
+
+### Wave 03: a run nobody answers has its own branch
+
+- **`unattended`, a word of the arguments.** Nine commands take it (`/tm-implement`, `/tm-review`,
+  `/tm-acceptance`, `/tm-pr`, `/tm-tidy`, `/tm-trim`, `/tm-plan`, `/tm-plan-validate`,
+  `/tm-diagnose`) and read `skills/asking/unattended.md` (§9) before any gate. Without the word every
+  gate is asked as before; `continuous` still only skips the pause between SIs.
+- **A gate nobody answers takes one of three exits**, after a standing answer was looked for: decide
+  from the approved documents and record the decision; go on with the item flagged under
+  `## Flagged for the owner`; or keep it as the run's one question, asked last. A change of scope, a
+  product choice, a value no source gives, a consent, and any act that leaves the machine are never
+  decided there. The file carries the rule gate by gate for the stages a wrapper runs: a failure that
+  does not reproduce is recorded as not reproduced and the run goes on, the pinned tests of a bug stay
+  skipped and flagged, a suppression is not added.
+- **Who wins against the prompt that started the run is settled by subject:** what the session cannot
+  do and what happens between stages are the wrapper's; how a stage works inside is the plugin's.
+- **`/tm-pr` opens the body with what was flagged.** The `pr` skill grew 163 bytes and its number in
+  `scripts/doc-ceiling.json` rose to 12,904.
+- The rule that a stage names the next stage for the owner (`scripts/skill-invocation.test.mjs`) did
+  not need to change: the branch never tells the run to start a stage.
+
+### Wave 02: an answer the owner gives every time is read, not asked
+
+- **`docs/standing-answers.md`, one file per repo.** A decision the owner takes the same way on every
+  run (a gate always answered alike, an instruction typed as an argument every time, a preflight stop
+  with one way out) is recorded once, in the format of `templates/standing-answers.md`. A stage reads
+  the file before it opens a gate, applies the entry that answers it and says it did; the rule is
+  `skills/asking/standing-answers.md` (§8), and `/tm-implement` and `/tm-plan`, which do not load
+  `asking`, point at it. A fact about the project stays out, and so does removing a pinned test.
+  The stage records an entry only on the owner's yes, offered as one line of its closing report.
+- **Six gates have a name**, so an entry and its gate meet without guessing: `review: cut`,
+  `review: close`, `pr: open`, `pr: after-open`, `implement: dirty-tree`, `implement: pause`. A test
+  holds the list of the template and the names the stages use to each other.
+- **`/tm-review` no longer asks what the disk says.** With no fixed point it takes the `fixed_point` of
+  the ticket's review file, or the base `blocker-state.mjs` prints; when the ticket's `manifest.txt`
+  exists and its files are uncommitted, it reviews the working tree without `--worktree`.
+- **`/tm-pr` takes the fixed point from the review file**, and after the pull request opens does what
+  a `pr: after-open` answer lists (the tracker's fields, the reviewer, following CI). The `pr` skill
+  no longer says CI stays with the owner or that no tracker field is ever set.
+
+### Wave 01: the documents read at every entry carry only what that entry uses
+
+- **`/tm-implement` reads what the entry it is in needs.** The skill was 20,572 bytes, read again
+  at every SI, and about half of it ran once. It is five files now. `SKILL.md` (9,853 bytes) is
+  the per-SI loop and what every entry needs; `preflight.md` is the checks of every entry;
+  `first-run.md` is what a fresh run does before the first SI (the blockers, what the owner
+  allows, the baseline, the task list and the mold of `progress.md`); `fix-loop.md` is read when
+  an SI's tests fail; `final-verification.md` after the last SI. A resumed run reads 11.6 KB where
+  it read 20.6. The text moved as it was. The stop between SIs is said once, in step 6 of the
+  loop: the opening paragraph, the Input, the Rules and the command no longer repeat it, and
+  `commands/tm-implement.md` is the pointer to the skill. `skills/implement/SKILL.md` leaves the
+  ceiling's exception list.
+
+- **`/tm-review` is a pointer, and the review is a stage skill.** The command held the whole
+  process, 18,538 bytes, against the anatomy's thin command. It is the `change-review` skill now
+  (`review` and `code-review` are names of Claude Code). `SKILL.md` (9,113 bytes) is the path every
+  review walks; `dispatch.md` says which lenses a diff leaves out and what every lens is told;
+  `review-file.md` is the frontmatter of the review file; `fixing.md` is read when a finding is
+  confirmed; `second-opinion.md` with `--second-opinion` and once the review is closed. A review
+  with nothing to fix reads 13.8 KB where it read 18.5. The text moved as it was, the call and the
+  review file are the same, and `commands/tm-review.md` leaves the ceiling's exception list.
+
+- **Three commands stop repeating their skill.** `/tm-plan` restated the re-entry of a plan and
+  the stop without a node map, `/tm-plan-validate` the list of checks, `/tm-pr` the lists of the
+  skill's preflight and postflight. Each sense is in the skill only. A command keeps what only it
+  says: `/tm-plan` the `amend` argument, the blockers read before slicing and the one next
+  command; `/tm-pr` the review that must exist before the body and the question before opening
+  the pull request.
+
+- **The artifact header cannot drift.** The four lines every artifact opens with (`plugin_version`,
+  `model`, `harness`, `instructions`), with how to fill each one, are written in 22 documents. They
+  stay there: a pointer would cost a read at every stage run. A rule in
+  `scripts/plugin-version.test.mjs` fails when one copy differs from the others or changes the
+  order, and the skill anatomy's checklist names the header.
+
+- **A line written in two documents fails `npm test`.** `scripts/copied-lines.mjs` refuses a line
+  of 120 bytes or more that two documents of `skills/`, `commands/`, `agents/` or `templates/`
+  hold, so a paste cannot bring back what this wave took out. `scripts/copied-lines.json` lists the
+  seven lines copied on purpose with how many documents hold each: the note a stage skill opens
+  with (33), the `instructions` line of the artifact header (22), and five pointers and
+  instructions that 2 to 5 commands, agents or skills each need. The rule sees a literal copy,
+  never the same sense in other words. `AGENTS.md` states it.
+
+### Wave 00: the repository's own tooling
+
+No stage changes what it does in this wave. Every wave after it edits the text of a stage, and this
+one makes that edit cheaper: the repository says what the edit carries, a test stops repeating a
+sentence, and a document that grew is refused.
+
+- **The repository has its own instructions.** A session opened here did not know that an edit to
+  a stage's text carries the rebuild of `codex/`, `npm test` and a line in this file: the owner said
+  it each time. `AGENTS.md` says it now, with where a wave's entry goes while `plugin.json` keeps
+  the released version (under `## <next version> (in progress)`, the first heading of this file)
+  and where the anatomy of a skill, a command and an agent is. `CLAUDE.md` is the import of it:
+  probed on Claude Code 2.1.358, an `AGENTS.md` alone is not loaded, and one imported from
+  `CLAUDE.md` is. The three rules for writing a skill that lived in the owner's global files live
+  there, and the checklist of each anatomy points at the fan-out.
+  `scripts/repo-instructions.test.mjs` fails when the two files hold more than one copy of the
+  text, or when either cites a path the repository lacks.
+- **`/tm-plan 03-checkout` pasted in the terminal opens the stage.** `/tm-plan` typed alone opened
+  the menu, but the line a postflight tells the owner to run, pasted with its arguments, answered
+  "Unknown command", and the owner went back and wrote `/thasmorato-skills:tm-plan 03-checkout`.
+  Each of the 54 commands now carries `name: tm-<file>` in its frontmatter, the one change of this
+  wave that someone who installs the plugin sees. The long name still answers and no name changes.
+  The accepted risk: the documentation promises the bare name in writing only for a plugin's
+  skills, and for a file under `commands/` it rests on "same frontmatter as skills" and on the
+  probes (Claude Code 2.1.358). If a later Claude Code stops honouring the field, the plugin is
+  back where it was. The Codex build ignores the field. `scripts/command-names.test.mjs` fails on a
+  command with no `name`, or with one that is not its file name.
+- **`npm test` refuses a document that grew.** Nothing measured the plugin's own documents:
+  nineteen were past 10 KB as Codex reads them, the largest `commands/tm-flow.md` at 29,420 bytes,
+  and every wave adds text to one of them. The ceiling is a ratchet with two heights. One read in
+  Codex returns 40,000 bytes, so no document passes that, with no exception. Below it the target is
+  10,000 bytes, and `scripts/doc-ceiling.json` lists each document over it with the size it had
+  when listed. That number only goes down: a listed document that grew is refused, and so is one
+  that shrank while its number kept the slack, or that is back inside the target and still listed.
+  A change that needs the room cuts another passage or raises the number in the same diff, in
+  plain sight. A document is measured in the generated package, once per source file, at its
+  largest copy (`scripts/doc-ceiling.mjs`). `scripts/doc-size.mjs` is another check, for the living
+  documents of the repository that uses the plugin.
+- **`DS-N` means one thing.** The code was "Dispersion" in `plan-validate` and in
+  `tickets-validate`, and "Document size" in `doc-validate`, so a `DS-3` in a verdict had to be
+  read with the validator that wrote it. "Dispersion" keeps the code; "Document size" is `SB-N`
+  now (size budget), a code none of the three tables used. A document validation already on disk
+  still carries `DS-N` with the old meaning.
+- **A test of a stage's text is a contract pin or a writing rule, and the phrase pins are gone.**
+  About two in five tests read a stage's text, and most of those repeated a sentence of it
+  (`**The SI ends at step 6.**`), so every edit of a stage was an edit of two files and the
+  sentence was cemented. Three names now, told apart by who reads the text the test fixes
+  (`docs/anatomy/test-anatomy.md`). A *contract pin* fixes a token another file or a script reads:
+  a field or a heading of an artifact (`baseline_failures:`, `## Sources checked`), a path, the
+  flags of a script. It stays, and names its reader. A *writing rule* holds for every document of
+  a kind. It stays. A *phrase pin* fixes wording only the model reads. It is deleted, the ones born
+  of a bug included, after a try at rewriting each as one of the other two. A test that mixed the
+  two keeps the contract. That one given stage points at a file, an agent or a script was a phrase
+  pin on that stage; the two ends of every pointer are rules now, four of them new in
+  `scripts/references.test.mjs`: every agent is named by another document, every file of a skill
+  is cited by another document, every script is cited by a document or named by another script,
+  and every command is listed in the README. The command line of an outside program (`claude`,
+  `gh`) is a contract only when the repository holds its other end, and a ban on a wording is a
+  rule only when it runs over every folder.
+
+  The behaviors below lost the test that repeated their wording. Each is described in the entry of
+  the wave it shipped in; nothing reads their text but the model, so the retro is what notices one
+  coming back.
+  - **`/tm-implement`** (0.7.0, Waves C2a, D2, D3 and H): tests run through `test-runner`; the
+    preflight checks that the dependencies are installed; the final verification runs a build
+    smoke test; a stop suggests the `/compact keep:` text; an SI ends at its close-out, step 6;
+    each new case is shown red with `mutate-once.mjs`; a visual criterion with no browser tool is
+    `blocked`; the seed, the reset and the test account come from the router before any search; a
+    session in a linked worktree takes its port and database from `docs/parallel-sessions.md`; a
+    merge that resolved a conflict is followed by `after-merge.md` (install, regenerate, rerun the
+    area, recheck acceptance), here, in `/tm-pr` and in `/tm-flow`.
+  - **The design, the plan and its validation** (0.7.3, and 0.7.0, Wave C1b): the design and the
+    plan route each node and each SI by what it does and read the rules file a row names; a
+    departure from a guide rule, an ADR or the Exclusions is a `> Decided:` citing file and line;
+    the validator reads the stack guides' rules, never the router alone; `IC` against a rule
+    holds even when the node map prescribes the departure; every state the plan keeps is traced;
+    a file cited as existing and missing is `GR`; an SI that edits the ticket or the criteria
+    file is `IC`; `clean` needs `## Sources checked`; the four readers of a library read the
+    installed version (`library-docs.md`); the researcher reads the ADRs and the lockfile first;
+    the tickets validator checks that an edge names what is consumed; a bugfix is planned only
+    from a diagnosis with its cause found; the pattern scout brings the layout and the closest
+    sibling rule; a visual criterion names the computed style in the plan and the cascade in the
+    design.
+  - **`/tm-review`** (0.7.0, Waves D3 and G): a fix that changes what a caller or the user
+    observes is asked on its own, before any code; a question with no source carries no
+    recommendation, and a rule the project wrote is recommended; a UI or CSS fix is checked in the
+    browser; the review never commits to satisfy its preflight, and a file outside the manifest
+    stays out of the findings; a skipped second opinion is said with its reason, the command is
+    named and never run, no lens receives the first review, and `/tm-flow` names the second
+    opinion as optional.
+  - **`/tm-pr`, `/tm-pr-map`, `/tm-walkthrough` and `visuals`** (0.7.0, Wave L1): a map lists every
+    changed file exactly once with a reading order, drawn with `change-map.mjs`; `/tm-pr-map`
+    fetches `pull/<number>/head`, takes its evidence from `gh pr checks`, and never posts,
+    comments, approves or checks out; a one-way door is always `close`, storing what a user
+    writes raises the attention, and the attention is never a reason to skip the owner's review;
+    the body says why in one sentence, an open pull request is edited with `gh pr edit`, and a
+    defect found while writing is named as not reviewed; `/tm-pr` has a preflight and a
+    postflight.
+  - **The tests** (0.7.0, Wave D2): the plan names the behavior that turns a case red, and `tdd`
+    the assertions that pass vacuously; `review-tests` reports a surviving mutant and asks that a
+    test assert the reason of an error; the mocks limit is about three; the stack guide names the
+    mutation tool; `/tm-diagnose` sweeps for the same defect elsewhere (its section 7); the
+    guideline generator records where a test account's password comes from, never the value.
+  - **`/tm-acceptance`** (0.7.0, Wave D1): the verdicts come from `acceptance-checker`; the visual
+    checks are mechanical where they can be (`naturalWidth`, `elementFromPoint`, overflow,
+    viewport), from `visual-checks.md`, which `ui-audit` reads too.
+  - **The hand-offs** (0.7.0, Wave C2b): the third `dirty` run of a judge hands the decision back
+    to the owner; the stages of a ticket read its blockers from `blocker-state.mjs`; a stop report
+    opens with where each criterion stands; a question never widens the request, offers the
+    minimal variant, and has no recommended "approve" at the stage's own gate; `/tm-trim` and
+    `/tm-tidy` check a proposal before offering it; `/tm-flow` asks the gear again when the work
+    outgrows it.
+  - **Parallel sessions** (0.7.0, Wave H): the env file is described by its variable names, never
+    by a value; `/tm-flow` reads every worktree before it builds the matrix, keeps the worktree
+    column, asks the worktree question when frontier tickets can run at once, and prints the
+    worktree commands only when asked, never running them.
+  - **The ADR bar** (0.7.2): the bar is structural, evident, stable and costly to reverse; a base
+    technology clears it when chosen or replaced, not when used; a change of mind that is cheap to
+    undo stays where it is written; a recorded decision is amended only when the change contradicts
+    it; the bar's sections apply in the order its file gives, a temporary choice below, and the
+    analyzer follows that order and takes a changed section only through the bar; a writer reports
+    each changed decision with its record (`recorded:`, `contradicts:`, `below the bar:`,
+    `clears the bar:`); the five stage commands hand a changed decision off through
+    `changed-decisions.md` and name no ADR command of their own, and that file names
+    `/tm-adr-propose "<decision>"`, never the sweep; a regression is a change that contradicts an
+    accepted ADR, never "a changed decision with no ADR"; the back-edge of `/tm-flow` proposes one
+    decision.
+  - **The decision map** (0.7.0, Wave J): the destination is agreed first, and a map with no fog is
+    skipped; each decision type names the stage that resolves it, which the owner runs; one decision
+    per session, a revision keeping what it replaced (`was:`) and a new decision taking the next free
+    id; each session sweeps what was decided elsewhere and reviews every fog item against it; the map
+    never writes code, and closes into `/tm-decompose`; `/tm-flow` offers `/tm-decision-map <effort>`.
+  - **The retro and the reports** (0.7.0, Waves I1 and I2, and 0.7.1, Wave B): a finding takes the
+    lowest level that resolves it, and a repo's skill extends the plugin's without copying it; the
+    four stages that tag a finding cite `levels.md`; `/tm-retro` and `/tm-session-analyze` write the
+    report and stop, with no invitation to act, and no stage that looks back edits a plugin file; the
+    matrix comes from `flow-state.mjs` and the counts from `retro-measure.mjs`; the last ticket of a
+    feature names `/tm-retro` for the owner; the retro ranks a precedent ahead of its copies; the
+    retro's command is a pointer with no rule of its own; every step of the retro's workflow ends on
+    `**Done when**`; a defect is a `repo-code` finding, never a third kind; a mechanical finding goes
+    straight to a check, without the promotion filter; the environment lens says which stage reads
+    each category; the session analysis reports the wasted calls, and its analyst reads a `queued`
+    turn as the owner's; the flow report puts the other answers, clarifications and overrules beside
+    the cost.
+  - **Living documents and ADRs** (0.7.0, Waves E2 and E3): the six writers of a living document
+    follow `living.md`; `/tm-acceptance` absorbs through `absorb.md`; `/tm-adr-propose` delegates to
+    `adr-analyzer`.
+  - **Steering and guardrails** (0.7.0, Wave I3): the guidelines generator writes a pointer, never the
+    rule copied, into the `CLAUDE.md` and `AGENTS.md` of each subproject; the plan and the design load
+    the guides of the files they will create; `Runs in` is detected from the compose file; a `PL`
+    finding never makes the steering verdict `dirty`; the guardrails inventory looks for dead code,
+    cycles and warnings let through (`knip`, `vulture`, `deadcode`, `madge`), and the message of a
+    dependency-linter rule names the fix.
+  - **Re-sending the context less** (0.7.1, Wave D): a living document is read by its outline and the
+    sections an effort touches, and searched before anything is added; the PRD writer moves the
+    `## JSON contract` of an old PRD beside it, which the validator reads as a relocation, not a
+    removal; a hand-off reads "you run: `/clear`, then" the next command, in `asking`, in the command
+    anatomy, in `/tm-flow` and in the six stages that name what comes next; what only the
+    conversation holds is written by `/tm-handoff` before `/clear`; one wait per command, once per
+    SI, and in Codex a wait that returns early is followed by another long one; `/tm-acceptance`
+    sends the checker to the route and the control, and the checker reads a snapshot before a
+    source file; `/tm-review` lists the changed files once (`git diff --name-only`), resolves the
+    guides once from the routing table, runs `review-ui` and `review-data` only when the diff
+    touches their surface (the data one decided from the hunks), runs every other lens on every
+    diff, defines **documentation only**, and runs the full set when in doubt; `review-standards`
+    reads the Non-negotiables on every review, the guides the review resolved, and the ADRs whose
+    `scope` is `repo-wide`; `/tm-flow-report` names the agent of its fan-out; the session analysis
+    passes over a session that only ran it, one session per stage.
+  - **The catalogs a review loads** (0.7.0, Wave B), one case each, which a project hit and the
+    catalog lacked: bcrypt is only CPU-hard and truncates at 72 bytes, with the minimum Argon2id,
+    scrypt and bcrypt parameters; a sealed session cookie (Iron Session) has no revocation of its
+    own; refresh rotation consumes atomically, revokes the whole family, and survives a concurrent
+    refresh (grace window, single-flight); a one-time link in a GET is consumed by a link scanner
+    (`#token=`); a secret typed in a terminal stays in the shell history; a login that returns early
+    for an unknown user needs a dummy hash; `NEXT_PUBLIC_` ships to every visitor (`server-only`);
+    existence disclosure, 404 or 403, where masking is not authorizing; `review-docs` checks a
+    generated OpenAPI spec for a schema with no `properties` and for every status the handler
+    returns; `review-architecture` reads `apparent-modularization.md`, the smell with the deletion
+    test; a business rule at the edge (guard, interceptor, middleware) is a smell the web detail
+    points at; a swallowed error is judged by the boundary of the unit of work (dead-letter); a
+    compensation inside one database is a finding; a stack guide mines **Runtime assets**,
+    **Configuration** and **Migrations**; Playwright names the app started outside `webServer` and
+    the server-side call `page.route` cannot see; MSW has an E2E mode in `instrumentation.ts`; a
+    Mermaid label with a syntax character is quoted.
+  - **Agent documents and the session analysis** (0.7.1, Wave C): `writing-for-agents` holds its
+    seven sections and each named rule under them, and the skill anatomy points at it without
+    restating its terms; the guideline generator, the two guide generators, the retro and the
+    session analysis call the skill before they write; the session analysis reads the steering
+    files of both scopes for no-ops and for rules in the wrong home, cites a personal file by file
+    and line number, never quoted or paraphrased, and lists an instruction the session never
+    exercised as **Not exercised**, never as a no-op; a query that found nothing is not a failed
+    call; an error then a retry is a signal, and tool economy is judged on whether a call failed
+    and how many characters came back.
+  - **Skill descriptions** (0.7.0, Wave K): the descriptions of `architecture`, `clean-code`,
+    `data-access` and `security` open with the trigger ("Use when someone asks") and say to load
+    the skill even when the problem looks familiar. Whether a description fires is measured by
+    `claude plugin eval` over `evals/`.
+  - **Artifacts and audits**: the `instructions:` list of an artifact is filled from the sentinels
+    the harness loaded, never by opening a file to find one (the 22 producers); the dependency
+    auditor reads the declaration files of agent extensions only through the script and reports env
+    names, never values; a live test of a skill runs outside the plugin's source, with no fixture
+    that names the answer, with `--setting-sources project,local` and `--strict-mcp-config`; the
+    Codex entry of `/tm-implement` names the tools a wait is made with (`yield_time_ms`,
+    `wait_agent`, `send_message`); the session analysis names the steering files by the paths each
+    harness loads them from (`.claude/CLAUDE.md`, `CLAUDE.local.md`, `~/.claude/CLAUDE.md`,
+    `~/.codex/AGENTS.md`).
+
+  Where every document of a kind already complied, a pin on a typed list of files became a rule over
+  the folder: no document tags a finding with the old two levels, no living-document template
+  carries a milestone tag, no document tells its reader to read a living document whole, and no
+  document sends the owner to the next command without `/clear` before it. Of 312 tests of text
+  (the estimate was about 209), 100 are deleted, 17 are held by a rule over a folder, 2 became a
+  contract, 73 keep only their contract and 120 stay as they were; `scripts/content-rules.test.mjs`
+  had nothing left and is gone. The three pins of the 0.7.3 bug, skipped under "delete when read",
+  are deleted now that the owner has read them beside the fix: no test of the suite was skipped
+  when this wave closed (later waves skip the tests that pin their own bugs).
+  `npm test` runs 532 tests, down from 649.
+
 ## 0.7.3
 
 One fix, from a retro of the software factory's run of `my-rpg-app` mesa-ao-vivo/04 and the reviews

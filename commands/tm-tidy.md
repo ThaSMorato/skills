@@ -1,10 +1,13 @@
 ---
+name: tm-tidy
 description: Make working code simple, Beck's four rules of Simple Design in order (expression, then duplication, then size), as structural changes with the tests untouched and green. After /tm-review on a ticket's diff, or on any path that has tests covering it.
-argument-hint: "<ticket slug> <fixed point (the same one /tm-review used)>  |  <path>"
+argument-hint: "<ticket slug> <fixed point (the same one /tm-review used)>  |  <path> [unattended]"
 disable-model-invocation: true
 ---
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/tidy/SKILL.md` and follow it for: $ARGUMENTS
+
+With `unattended`, read `${CLAUDE_PLUGIN_ROOT}/skills/asking/unattended.md` before any gate.
 
 > Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
 

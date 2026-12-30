@@ -1,4 +1,5 @@
 ---
+name: tm-walkthrough
 description: 'Teach the owner the change the AI built before it merges: an HTML lesson over the ticket''s diff (what it does, where it lives, the path per acceptance criterion, what can go wrong) with a recall quiz, then re-explain what was missed.'
 argument-hint: "<ticket slug> <fixed point, the one /tm-review used>"
 disable-model-invocation: true

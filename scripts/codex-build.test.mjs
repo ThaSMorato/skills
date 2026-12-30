@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildCodexPackage, translate, KNOWLEDGE_SKILLS, PACKAGE_DIR } from './build-codex.mjs'
+import { buildCodexPackage, translate, KNOWLEDGE_SKILLS, PACKAGE_DIR, READING_RULE } from './build-codex.mjs'
 import { installAgents } from './codex-install-agents.mjs'
 
 // The Codex package is generated from the Claude Code source, never edited by hand. Codex reads only
@@ -57,6 +57,15 @@ test('every command has a locked entry skill', () => {
     .filter((name) => !/allow_implicit_invocation: false/.test(read(`skills/${name}/agents/openai.yaml`) ?? ''))
 
   assert.deepEqual({ missing, unlocked }, { missing: [], unlocked: [] })
+})
+
+// Codex cuts what a read returns at a fixed size, the middle first, and a stage that lists eight sources
+// invites one `cat` for all of them. The rule is in the preamble, so it reaches every stage without one of
+// them repeating it.
+test('every entry made from a command carries the rule for reading a document whole', () => {
+  const entries = commandNames.map((name) => `skills/${name}/SKILL.md`)
+
+  assert.deepEqual({ some: entries.length > 0, without: entries.filter((path) => !read(path).includes(READING_RULE)) }, { some: true, without: [] })
 })
 
 test('every knowledge skill is exposed and left open to the model', () => {

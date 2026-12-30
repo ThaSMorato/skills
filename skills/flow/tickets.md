@@ -1,0 +1,34 @@
+> Part of the `flow` skill (see `SKILL.md`). Read for the tickets' matrix and the order of the per-ticket loop.
+
+## A matrix, not a stage
+Development is a **loop per ticket**, so "the next step" is *which ticket, and which sub-stage it stopped at*.
+
+**Every worktree first.** Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/worktrees.mjs"`: it lists the repository's worktrees, each with its branch, how its `.scratch` got there (`tracked`, `shared` through a link to the main one, `copy`, `none`) and the `progress.md` files it holds. A ticket in progress in another worktree is in progress there, not `not started` here: its cells come from that worktree's `.scratch`, and the worktree column names it (`main` for the main one). A `copy` that is ahead of the main `.scratch` says so: its ticket's `plans/<NN>-<slug>/` returns to the main worktree when the ticket ends.
+
+Build this table from `node "${CLAUDE_PLUGIN_ROOT}/scripts/flow-state.mjs"`: it reads every ticket's artifacts by their frontmatter, from the worktree that holds each, and resolves a loose slug in the scope (`resolve <text>`; more than one match is a question). Each feature has a state: a feature `awaiting-retro` (every ticket completed, and at least one that no retro covered) has `/tm-retro <feature>` next, for the owner.
+
+| ticket | worktree | design | plan | validate | implement | review |
+|---|---|---|---|---|---|---|
+| `01-auth` | main | ✅ | ✅ | ✅ clean | 3/5 SIs | - |
+| `02-profile` | `../app-02-profile` | ✅ | ✅ | ⚠️ dirty | - | - |
+| `03-billing` | - | - | - | - | - | - |
+
+- **design**: `.scratch/<feature>/design/<NN>-<slug>.md` exists
+- **plan**: `plans/<NN>-<slug>/plan.md` exists
+- **validate**: `validation.md`'s `status:` frontmatter, and its `plan_sha256` against the plan's current hash (`shasum -a 256 plan.md`): a mismatch shows as ⚠️ stale, because the plan changed after the verdict
+- **implement**: `progress.md`'s `sis_done`/`sis_total` frontmatter (a `progress.md` without frontmatter predates it; read the count from the body and say so)
+- **review**: `.scratch/<feature>/reviews/<NN>-<slug>.md` exists; its `verdicts` say how many findings the verifier confirmed. A `second_opinion` (the `.second-opinion.md` beside it) adds `+ 2nd (<harness>)`
+
+The **frontier** is the tickets whose blockers are all `done`, crossed with where each stopped. When two or more frontier tickets sit in epics that are parallel-safe with each other, the report ends with the worktree question of `${CLAUDE_PLUGIN_ROOT}/skills/flow/parallelism.md`, asked as a structured choice, before the next stage.
+
+The worktree column is kept whenever the repository has more than one worktree, even when every ticket lives in the main one: it is how the owner sees that nothing runs elsewhere.
+
+## The order of the development stages (per frontier ticket)
+12. `/tm-tickets <feature>` → vertical slices with blocking edges, validated as a set by `/tm-tickets-validate` before the gate. **GATE:** the set must be `clean`, and the tickets-to-seams count is the first thing to read.
+13. Per frontier ticket: `/tm-design` → **GATE** → `/tm-plan` → `/tm-plan-validate` (**GATE:** must be `clean`) → `/tm-implement` (SI by SI, STOP between SIs; recommend `/effort xhigh` before it, the level for demanding agentic code: `max` is not the default, and when `xhigh` falls short the next step is a stronger model, then `max`) → optional `/tm-trim <slug> <fixed-point>`: make the change smaller with the behavior identical, so the review reads less → `/tm-review <fixed-point>` → **GATE** → optional second opinion in the other harness, when `/tm-review` offers it (`--second-opinion`, which the owner runs there) → optional `/tm-tidy <slug> <fixed-point>`: the four rules of Simple Design over what is left → `/tm-acceptance <slug>`: every AC and request part checked in the running software, after the last change to production code → optional `/tm-walkthrough <slug> <fixed-point>`: a lesson over the change with a recall quiz, so the owner understands what merges → `/tm-pr <slug> <fixed-point>`: the PR body (summary as a picture, before/after evidence, merge danger), opened only when the user says so. Both are structural, apply only what the user chooses, and run in every gear that has a review. The order trim → review → tidy → acceptance holds: a production change after `/tm-review` (other than the tidyings, which have their own review) gets a second review pass or a skip the owner states, and `/tm-acceptance` runs after the last one.
+    - **Back-edge:** if implementation surfaces a decision that clears the ADR bar, propose `/tm-adr-propose "<the decision, in one sentence>"` and an FDD update, and if it revealed a new axis of change, revisit `/tm-boundaries`. Keep the docs live.
+    - **Screens:** a ticket that builds a new screen with nothing to copy (no Figma, prototype, image or existing page) runs `/tm-ui-design <screen>` before `/tm-design`; a redesign runs `/tm-ui-audit <screen>` first, then `/tm-ui-design`. A screen with a spec in its feature's `ui/` goes straight to `/tm-design`.
+    - **Bugs:** a bug whose cause is not known starts at `/tm-diagnose`, never at a fix. It ends with the cause and the pinned and flipped tests; an obvious fix is then made test-first (Direct), anything larger becomes a `Type: bugfix` ticket whose Source is the diagnosis, through `/tm-design` → `/tm-plan` in the Small gear. **The gear is chosen after `/tm-diagnose`, never before:** until the cause is known, nobody knows whether the fix is one line or a redesign.
+14. When an epic or a cycle finishes: `/tm-retro <epic>`. Every other stage writes forward; this is the only one that writes back, reading what the work left on disk and recording what it taught: process findings to `docs/retro/`, product findings to `docs/evolutions.md`. Run it over a set of tickets, never one: a single ticket has no repetition to find, and repetition is what separates an incident from a standard worth moving into a guide.
+15. When a working session ends: `/tm-session-analyze`, after `/clear` like any stage (with no id it reads the session before the one it runs in). A flow whose stages each ended on `/clear` is one session per stage, so run it for each session worth reading, by id. `/tm-retro` reads the artifacts; this reads what only the conversation holds (the owner correcting, rejecting, repeating), across every compaction segment, and tags each finding with its level: `flow` (improve the plugin), `repo-skill` (a skill or guide here) or `repo-code` (this repo's code). It owns the environment lens: what got in the way (navigation, tool economy, missing information, instructions that did not hold).
+16. When planning the plugin's next version: `/tm-flow-report <projects>` reads the `flow`-tagged findings of several projects' retros and meta-retros, groups them by the stage they would change, and puts the measurements side by side per `plugin_version`.

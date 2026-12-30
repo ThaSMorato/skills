@@ -1,4 +1,5 @@
 ---
+name: tm-audit-deps
 description: Audit the project's dependencies for vulnerable, deprecated, unmaintained or license-risky libraries, using the ecosystem's own audit tools, plus the MCP servers, plugins, hooks and skills the repo declares.
 argument-hint: "(optional) focus, e.g. security, licensing, or an ecosystem"
 disable-model-invocation: true

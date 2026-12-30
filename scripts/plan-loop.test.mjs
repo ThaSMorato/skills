@@ -23,8 +23,8 @@ test('a verdict belongs to the plan it validated', () => {
   assert.deepEqual(
     {
       recorded: /^plan_sha256: /m.test(read(PLAN_VALIDATE)),
-      implementChecks: read('skills/implement/SKILL.md').includes('plan_sha256'),
-      flowChecks: read('commands/tm-flow.md').includes('plan_sha256'),
+      implementChecks: read('skills/implement/preflight.md').includes('plan_sha256'),
+      flowChecks: read('skills/flow/tickets.md').includes('plan_sha256'),
     },
     { recorded: true, implementChecks: true, flowChecks: true },
   )

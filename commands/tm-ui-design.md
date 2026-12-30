@@ -1,4 +1,5 @@
 ---
+name: tm-ui-design
 description: 'Design a new screen or redesign an existing one before it is built: the brief in rounds, three directions as HTML with captures, the chosen one through every state and width with an isolated critic, then the screen spec in its feature folder.'
 argument-hint: "<screen: a name, or the ticket or feature it belongs to>"
 disable-model-invocation: true

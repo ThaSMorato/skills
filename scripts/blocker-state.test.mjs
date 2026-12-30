@@ -34,6 +34,32 @@ describe('parseBlockers', () => {
 
     assert.deepEqual(parseBlockers(sut), ['01', '03'])
   })
+
+  test('the number that ends another id is not a ticket, and a range of tickets still is', () => {
+    const sut = ticketText({ blockedBy: '- 01 (its AC-03 and the F2-12 contract, see CM-07)\n- 02-04' })
+
+    assert.deepEqual(parseBlockers(sut), ['01', '02', '04'])
+  })
+
+  test('a date and a pull request number written beside a blocker are not tickets', () => {
+    const sut = ticketText({ blockedBy: '- 01 (merged 2026-11-05)\n- the upload of PR #42' })
+
+    assert.deepEqual(parseBlockers(sut), ['01'])
+  })
+
+  // PINNED BUG (2026-12-30): green before the fix and red after it, so it is skipped. It is the record
+  // of what was wrong, and the owner deletes it after reading the fix.
+  test('BUG: the pull request number at the end of a link to it reads as a ticket', { skip: 'pinned the bug the next test flips' }, () => {
+    const sut = ticketText({ blockedBy: '- 01: Bestiary: [PR #15](https://github.com/owner/repo/pull/15).' })
+
+    assert.deepEqual(parseBlockers(sut), ['01', '15'])
+  })
+
+  test('a link to the blocker\'s pull request is not a ticket', () => {
+    const sut = ticketText({ blockedBy: '- 01: Bestiary: [PR #15](https://github.com/owner/repo/pull/15).' })
+
+    assert.deepEqual(parseBlockers(sut), ['01'])
+  })
 })
 
 describe('classifyBlocker', () => {
@@ -47,6 +73,14 @@ describe('classifyBlocker', () => {
 
   test('a blocker implemented but never opened as a pull request still blocks', () => {
     assert.deepEqual(classifyBlocker({ progressStatus: 'completed' }), { state: 'implemented, no PR', resolved: false })
+  })
+
+  test('a blocker marked done with a note after the word no longer blocks', () => {
+    assert.deepEqual(classifyBlocker({ ticketStatus: 'done (PR on #123)' }), { state: 'done', resolved: true })
+  })
+
+  test('a status that only starts with the letters of done still blocks', () => {
+    assert.equal(classifyBlocker({ ticketStatus: 'done-ish, waiting on QA' }).resolved, false)
   })
 
   test('a blocker its ticket marks done no longer blocks', () => {

@@ -7,8 +7,6 @@ user-invocable: false
 
 Read a source document and the document derived from it, and decide whether the derivation holds. This skill **finds problems**; it does not fix them and it does not write documents.
 
-The code phase already works this way: `plan` writes, `plan-validate` judges, `implement` refuses to start on a dirty verdict. The doc phase had authoring and a human gate and nothing in between, so the person at the gate reads four pages looking for what is missing, which is the hardest thing for a reader to see. This stage turns *"read this and approve"* into *"resolve these three conflicts"*.
-
 ## Input
 `$thasmorato-skills:tm-doc-validate <from> <to>`: the pair to check. Recognised pairs:
 
@@ -24,6 +22,8 @@ The code phase already works this way: `plan` writes, `plan-validate` judges, `i
 | `adr → features` | `docs/adr/*.md` ↔ `docs/features/README.md` and `docs/product/prd.md` | both directions |
 
 With no argument, validate every pair whose two sides both exist. A pair with an effort side (`.scratch/<effort>/…`) runs once per effort folder that has the file; an argument after the pair (`brief prd checkout-v2`) picks one.
+
+**When a pair already has its validation file**, read `<plugin root>/agent-references/skills/doc-validate/delta.md` first: this run judges what changed since that verdict, and an untouched pair is not read again.
 
 If the target doesn't exist, abort: *"No `<to>` at `<path>`. Run `/<stage>` first."*
 
@@ -50,10 +50,11 @@ The PRD, the HLD, the component map, the boundary contract, the feature index an
 | `IV-N` | Invention | An element of the target that traces to nothing in the source |
 | `RN-N` | Unanswered driver | An `RNF` in the PRD with no architectural response in the HLD |
 | `IC-N` | Inconsistency | Two documents contradict, including two FDDs specifying conflicting contracts for a component they both list as touched |
-| `GL-N` | Glossary drift | A term used with a meaning the glossary doesn't give, or a synonym introduced for a canonical term |
+| `GL-N` | Glossary drift | A term used with a meaning the glossary doesn't give, a synonym introduced for a canonical term, or a word a term lists under `Avoid` |
+| `GT-N` | Glossary term | An entry of the glossary that fails the glossary bar (`<plugin root>/skills/domain-model/glossary-bar.md`, *Pruning a glossary*), with its reason. The owner confirms each exit |
 | `OL-N` | Overloading conflict | The two descriptions of a load-bearing term disagree with each other |
 | `SR-N` | Serialization gap | The prose and its JSON contract carry different content: the PRD's is `prd.contract.json` beside it, the scope's is inside `scope.md`. A PRD from before 0.7.1 still carries it as a `## JSON contract` section: compare that one, and say in the report that `$thasmorato-skills:tm-prd` moves it on its next amendment; where it sits is not a finding. A PRD with neither has no contract: one `SR` finding |
-| `DS-N` | Document size | A living document over the size budget, or one of its sections over the section budget, as `node "<plugin root>/agent-references/scripts/doc-size.mjs" <target>` prints it. The finding names the sections to split or move; a document nobody can read in part stops being read |
+| `SB-N` | Document size | A living document over the size budget, or one of its sections over the section budget, as `node "<plugin root>/agent-references/scripts/doc-size.mjs" <target>` prints it. The finding names the sections to split or move; a document nobody can read in part stops being read |
 | `MD-N` | Metadata | A `(required)` section empty, an unresolved `> Needs Input`, `Status`/`Level` incoherent between source and target, or a feature's `README.md` whose `State` disagrees with its index row |
 | `RG-N` | Regression | In an amended living document, compared with its version on the base branch: an element removed or changed with no source behind it, an id renumbered or reused, a `> Decided:` changed, a change that contradicts an accepted ADR with no ADR or Potential ADR amending it, or text about the change instead of the system; walked by [`<plugin root>/agent-references/skills/doc-validate/living.md`](living.md) |
 | `LK-N` | Broken link | A relative link in the target whose file does not exist, or a link written as a `[[wikilink]]`; the rules are in [`<plugin root>/agent-references/skills/doc-validate/links.md`](links.md) |
@@ -75,7 +76,7 @@ Write `docs/validation/<from>-to-<to>.md`:
 ```markdown
 ---
 kind: doc-validation
-plugin_version: 0.7.3
+plugin_version: 0.8.0
 model: <the model id your harness reports for this session; `unknown` when it does not say>
 harness: <claude-code | codex>
 instructions: [<every value the project instructions already in your context ask this field to list, exactly as written; [] when none does; never open a file to find one>]
@@ -92,6 +93,9 @@ run: <1 on the first validation of this pair; +1 on every re-run>
 - **Where:** <source element and target location>
 - **Why it blocks:** <one or two sentences>
 - **Suggested resolution:** <the smallest change that would clear it>
+
+## Validated state
+<the table `node "<plugin root>/agent-references/scripts/validated-state.mjs" <every file of the pair's two sides>` prints>
 
 ## Resolved
 <issues cleared on a re-run, moved here with their ID>

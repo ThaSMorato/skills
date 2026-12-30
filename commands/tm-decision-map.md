@@ -1,4 +1,5 @@
 ---
+name: tm-decision-map
 description: Start or move an effort's decision map, one decision per session, for an effort too big for one session whose path is not clear yet.
 argument-hint: "<effort slug>"
 disable-model-invocation: true

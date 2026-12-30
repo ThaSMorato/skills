@@ -13,11 +13,17 @@ description: "After $thasmorato-skills:tm-implement and before $thasmorato-skill
 > a second long wait, never a run of short polls.
 > Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step
 > finishes, not while it runs.
+>
+> Read **one document per command**, and never ask for less output than the default. A list of sources in a stage is
+> read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the
+> missing lines by range (`sed -n '<from>,<to>p' <file>`) before acting on the document.
 
-**Argument** (the text after the skill name): <ticket slug> <fixed point, the one $thasmorato-skills:tm-review will use>
+**Argument** (the text after the skill name): <ticket slug> <fixed point, the one $thasmorato-skills:tm-review will use> [unattended]
 
 
 Read `references/skills/trim/index.md` and follow it for: the text after the skill name
+
+With `unattended`, read `references/skills/asking/unattended.md` before any gate.
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
 

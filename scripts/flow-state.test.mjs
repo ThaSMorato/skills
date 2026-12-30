@@ -6,7 +6,7 @@ import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { flowState, resolveTicket } from './flow-state.mjs'
+import { flowState, resolveTicket, whatIsNext } from './flow-state.mjs'
 
 // Where each ticket stands is in the frontmatter its stages wrote. Read mechanically, the matrix is
 // the same for /tm-flow, /tm-retro and /tm-flow-report; read by a model out of prose, it drifts.
@@ -63,6 +63,83 @@ describe('flowState and resolveTicket', () => {
       { findings: sut.review.findings, severity: sut.review.by_severity, lenses: sut.review.lenses_run },
       { findings: 4, severity: { critical: 0, high: 1, medium: 2, low: 1 }, lenses: ['quality', 'tests'] },
     )
+  })
+
+  const SET_VERDICT = '.scratch/ledger/tickets-validation.md'
+  const CLEAN = '---\nkind: tickets-validation\nstatus: clean\n---\n'
+
+  test('what is next is read from the disk: the ticket nothing blocks, its command, and the one that waits', () => {
+    ticket('ledger', '01-read-model')
+    put('.scratch/ledger/design/01-read-model.md', '# Node map\n')
+    put('.scratch/ledger/issues/02-export.md', '# 02: export\n\n## Metadata (required)\n- **Status:** ready\n\n## Blocked by (required)\n- 01 (the read model)\n')
+
+    const sut = whatIsNext({ cwd: repo })
+
+    assert.deepEqual(
+      { frontier: sut.frontier.map(({ ticket, command }) => `${ticket}: ${command}`), waiting: sut.waiting.map(({ ticket, waits_on }) => `${ticket} on ${waits_on[0].ticket}`), documents: sut.documents.next },
+      { frontier: ['01-read-model: /tm-plan 01-read-model'], waiting: ['02-export on 01-read-model'], documents: null },
+    )
+  })
+
+  test('the next subcommand prints the answer as JSON, and names a ticket that does not exist on stderr', () => {
+    ticket('ledger', '01-read-model')
+    put(SET_VERDICT, CLEAN)
+    const script = join(dirname(new URL(import.meta.url).pathname), 'flow-state.mjs')
+    const run = (...args) => spawnSync('node', [script, 'next', ...args, '--root', repo], { encoding: 'utf8' })
+
+    const found = run()
+    const unknown = run('nope')
+
+    assert.deepEqual(
+      { command: JSON.parse(found.stdout).frontier[0].command, status: unknown.status, error: unknown.stderr.trim() },
+      { command: '/tm-design 01-read-model', status: 1, error: '"nope" names 0 tickets' },
+    )
+  })
+
+  test('asked about a ticket by a loose name, what is next answers for that one', () => {
+    ticket('ledger', '01-read-model')
+    ticket('ledger', '02-export')
+    put(SET_VERDICT, CLEAN)
+
+    assert.deepEqual(whatIsNext({ cwd: repo, text: 'export' }).frontier.map(({ command }) => command), ['/tm-design 02-export'])
+  })
+
+  test('a ticket set with no verdict on disk is validated before any of its tickets is designed', () => {
+    ticket('ledger', '01-read-model')
+
+    assert.deepEqual(whatIsNext({ cwd: repo }).frontier.map(({ command }) => command), ['/tm-tickets-validate ledger'])
+  })
+
+  test('a ticket set whose verdict on disk is dirty goes back to the ticket stage', () => {
+    ticket('ledger', '01-read-model')
+    put(SET_VERDICT, '---\nkind: tickets-validation\nstatus: dirty\n---\n')
+
+    assert.deepEqual(whatIsNext({ cwd: repo }).frontier.map(({ command }) => command), ['/tm-tickets ledger'])
+  })
+
+  test('a word that is no subcommand is refused, with the ones the script answers', () => {
+    const script = join(dirname(new URL(import.meta.url).pathname), 'flow-state.mjs')
+
+    const sut = spawnSync('node', [script, 'nxt', '--root', repo], { encoding: 'utf8' })
+
+    assert.deepEqual({ status: sut.status, error: sut.stderr.trim() }, { status: 1, error: '"nxt" is no subcommand of flow-state.mjs: it answers resolve, next, or the whole state with none' })
+  })
+
+  test('a name that fits two tickets is refused with both', () => {
+    ticket('ledger', '01-read-model')
+    ticket('ledger', '02-read-export')
+
+    assert.throws(() => whatIsNext({ cwd: repo, text: 'read' }), /names 2 tickets: 01-read-model, 02-read-export/)
+  })
+
+  test('a round kept beside the review is not read as the review: the review is the latest round', () => {
+    ticket('ledger', '01-read-model')
+    put('.scratch/ledger/reviews/01-read-model.run-1.md', '---\nkind: review\nrun: 1\nfindings: 7\n---\n')
+    put('.scratch/ledger/reviews/01-read-model.md', '---\nkind: review\nrun: 2\nfindings: 1\n---\n')
+
+    const sut = ticketOf(flowState({ cwd: repo }), 'ledger', '01-read-model')
+
+    assert.deepEqual({ run: sut.review.run, findings: sut.review.findings }, { run: 2, findings: 1 })
   })
 
   test('a second opinion in the other harness is read from its own file, beside the review', () => {

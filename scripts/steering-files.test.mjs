@@ -82,3 +82,104 @@ describe('readSteering', () => {
     assert.deepEqual({ unmatched: readSteering({ root: repo }).unmatched, stale: readSteering({ root: repo }).stale }, { unmatched: [{ file: '.claude/rules/billing.md', paths: ['src/billing/**/*.ts'] }], stale: [] })
   })
 })
+
+// Codex reads AGENTS.md and Claude Code reads CLAUDE.md. Where a folder holds both, the two are meant
+// to say the same thing, and the one nobody edited falls behind: a real global pair kept an old
+// coverage rule on the side of the harness that writes the code.
+describe('the pairs of CLAUDE.md and AGENTS.md', () => {
+  let repo
+  let home
+  const put = (base, path, text) => {
+    mkdirSync(dirname(join(base, path)), { recursive: true })
+    writeFileSync(join(base, path), text)
+  }
+  const pairsOf = () => readSteering({ root: repo, home }).pairs
+
+  beforeEach(() => {
+    repo = realpathSync(mkdtempSync(join(tmpdir(), 'steering-')))
+    home = realpathSync(mkdtempSync(join(tmpdir(), 'steering-home-')))
+  })
+
+  afterEach(() => {
+    rmSync(repo, { recursive: true, force: true })
+    rmSync(home, { recursive: true, force: true })
+  })
+
+  test('two files of one folder that say the same lines are a pair that is the same', () => {
+    put(repo, 'apps/web/CLAUDE.md', '# Web\n- Run `pnpm test`.\n')
+    put(repo, 'apps/web/AGENTS.md', '# Web\n- Run `pnpm test`.\n')
+
+    assert.deepEqual(pairsOf(), [{ claude: 'apps/web/CLAUDE.md', agents: 'apps/web/AGENTS.md', state: 'same', only_claude: [], only_agents: [] }])
+  })
+
+  test('a line written in one and not in the other is reported on its side, with its line', () => {
+    put(repo, 'CLAUDE.md', '# Root\n- Coverage is pragmatic.\n- Close the browser.\n')
+    put(repo, 'AGENTS.md', '# Root\n- Everything is fully tested.\n')
+
+    assert.deepEqual(pairsOf(), [
+      {
+        claude: 'CLAUDE.md',
+        agents: 'AGENTS.md',
+        state: 'diverges',
+        only_claude: [{ line: 2, text: '- Coverage is pragmatic.' }, { line: 3, text: '- Close the browser.' }],
+        only_agents: [{ line: 2, text: '- Everything is fully tested.' }],
+      },
+    ])
+  })
+
+  test('blank lines and the spaces around a line are no difference', () => {
+    put(repo, 'CLAUDE.md', '# Root\n\n- Run the tests.  \n')
+    put(repo, 'AGENTS.md', '# Root\n  - Run the tests.')
+
+    assert.deepEqual(pairsOf().map(({ state }) => state), ['same'])
+  })
+
+  test('a file that imports the other cannot fall behind it, and is not compared', () => {
+    put(repo, 'CLAUDE.md', '@AGENTS.md\n\n- A line for Claude Code only.\n')
+    put(repo, 'AGENTS.md', '# Root\n- Run the tests.\n')
+
+    assert.deepEqual(pairsOf(), [{ claude: 'CLAUDE.md', agents: 'AGENTS.md', state: 'imports', only_claude: [], only_agents: [] }])
+  })
+
+  test('a file that imports some other document is still compared with its pair', () => {
+    put(repo, 'CLAUDE.md', '@docs/conventions.md\n- Run the tests.\n')
+    put(repo, 'AGENTS.md', '- Run the tests.\n')
+
+    assert.deepEqual(pairsOf().map(({ state, only_claude }) => ({ state, only_claude })), [{ state: 'diverges', only_claude: [{ line: 1, text: '@docs/conventions.md' }] }])
+  })
+
+  test('a pair diverges when the lines are missing on the side of CLAUDE.md alone', () => {
+    put(repo, 'CLAUDE.md', '# Root\n')
+    put(repo, 'AGENTS.md', '# Root\n- Run the tests.\n')
+
+    assert.deepEqual(pairsOf().map(({ state, only_claude }) => ({ state, only_claude })), [{ state: 'diverges', only_claude: [] }])
+  })
+
+  test('a folder with one of the two files holds no pair', () => {
+    put(repo, 'CLAUDE.md', '# Root\n')
+    put(repo, 'apps/api/AGENTS.md', '# Api\n')
+
+    assert.deepEqual(pairsOf(), [])
+  })
+
+  test('the global pair is compared too, each file where its harness reads it', () => {
+    put(home, '.claude/CLAUDE.md', '- Coverage is pragmatic.\n')
+    put(home, '.codex/AGENTS.md', '- Everything is fully tested.\n')
+
+    assert.deepEqual(pairsOf(), [
+      {
+        claude: '~/.claude/CLAUDE.md',
+        agents: '~/.codex/AGENTS.md',
+        state: 'diverges',
+        only_claude: [{ line: 1, text: '- Coverage is pragmatic.' }],
+        only_agents: [{ line: 1, text: '- Everything is fully tested.' }],
+      },
+    ])
+  })
+
+  test('a machine with one global file has no global pair', () => {
+    put(home, '.claude/CLAUDE.md', '- Coverage is pragmatic.\n')
+
+    assert.deepEqual(pairsOf(), [])
+  })
+})

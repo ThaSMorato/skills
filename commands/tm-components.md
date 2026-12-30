@@ -1,4 +1,5 @@
 ---
+name: tm-components
 description: Build the system component map from the HLD, the named parts every FDD maps its feature onto (the system-level C3).
 argument-hint: "(none): runs once per system; re-run when the HLD changes or /tm-reconcile reports drift"
 disable-model-invocation: true
@@ -7,6 +8,8 @@ disable-model-invocation: true
 Call the Agent tool with `component-mapper` to write `docs/architecture/components.md` from `docs/architecture/hld.md`.
 
 > Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
+
+Before writing, read `${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/reentry.md`: a verdict may be waiting.
 
 This is the step that closes a real gap in the chain: the HLD is **required** to list components, and until now nothing turned that list into a shared map, so each FDD invented its own carve-up and nobody owned the cross-feature picture.
 

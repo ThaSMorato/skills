@@ -1,4 +1,5 @@
 ---
+name: tm-interview
 description: Open the Doc-Dev flow with the requirements interview, producing the brief, glossary, and ADRs.
 argument-hint: "[feature or project name]"
 disable-model-invocation: true
@@ -27,4 +28,4 @@ Once the gate passes, write the artifacts the `/tm-prd` agent will consume (its 
 - `CONTEXT.md`: the glossary, including the two-axis definitions for load-bearing terms.
 - `docs/adr/NNNN-*.md`: any ADRs emitted inline during the interview. Allocate numbers per the rule in `/tm-adr-generate`: the next free number across both `docs/adr/*.md` and `docs/adr/potential/`, four digits.
 
-Do NOT write the PRD here; that is the `/tm-prd` step.
+Do NOT write the PRD here; that is the `/tm-prd` step. When the interview listed drift (the code saying a word the glossary avoids), the closing offers `/tm-tidy <path>` over it before `/tm-prd`. When the interview graduated to the map, the closing is `/tm-decision-map <effort>`.

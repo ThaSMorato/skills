@@ -1,6 +1,6 @@
 ---
 name: tm-steering-validate
-description: "Check that the instructions an agent follows in this repo agree with each other (CLAUDE.md and AGENTS.md at every level, path-scoped rules, stack and testing guides, the guidelines router) and give a clean/dirty verdict."
+description: "Check that the instructions an agent follows in this repo agree with each other (CLAUDE.md and AGENTS.md at every level and as pairs, the global pair included, path-scoped rules, stack and testing guides, the guidelines router) and give a clean/dirty verdict. With `prune`, propose which rules of the guides to cut."
 ---
 
 > **Codex.** Paths that start with `references/` are inside this skill's folder (the folder of this `SKILL.md`);
@@ -13,8 +13,17 @@ description: "Check that the instructions an agent follows in this repo agree wi
 > a second long wait, never a run of short polls.
 > Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step
 > finishes, not while it runs.
+>
+> Read **one document per command**, and never ask for less output than the default. A list of sources in a stage is
+> read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the
+> missing lines by range (`sed -n '<from>,<to>p' <file>`) before acting on the document.
 
-**Argument** (the text after the skill name): (none): the whole repo
+> **Codex setup.** This stage spawns plugin subagents. Before anything else, read
+> `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
+> is not `0.8.0`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
+
+**Argument** (the text after the skill name): (none): the whole repo | prune: also propose which rules of the guides to cut
 
 
 Read `references/skills/steering-validate/index.md` and follow it for: the text after the skill name
@@ -23,4 +32,4 @@ Read `references/skills/steering-validate/index.md` and follow it for: the text 
 
 Preflight: Node is available (`node --version`): the inventory is a script. With no steering file at all, say so and stop: there is nothing to compare, and `$thasmorato-skills:tm-guidelines` writes the first ones.
 
-Postflight: the path to `docs/validation/steering.md`, the verdict, the findings by category with both sides quoted, the `PL` divergences apart, and which stage owns each fix.
+Postflight: the path to `docs/validation/steering.md`, the verdict, the findings by category with both sides quoted, the `PL` divergences apart, and which stage owns each fix. With `prune`, the count of proposals by reason.

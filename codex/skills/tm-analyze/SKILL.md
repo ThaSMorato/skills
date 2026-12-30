@@ -1,6 +1,6 @@
 ---
 name: tm-analyze
-description: "Analyze an existing codebase (brownfield), the structural profile and architecture report, then optional per-component deep dives."
+description: "Analyze an existing codebase (brownfield), the structural profile and architecture report, then optional per-component deep dives. With `shallow`, hunt the modules worth deleting or deepening."
 ---
 
 > **Codex.** Paths that start with `references/` are inside this skill's folder (the folder of this `SKILL.md`);
@@ -13,17 +13,26 @@ description: "Analyze an existing codebase (brownfield), the structural profile 
 > a second long wait, never a run of short polls.
 > Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step
 > finishes, not while it runs.
+>
+> Read **one document per command**, and never ask for less output than the default. A list of sources in a stage is
+> read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the
+> missing lines by range (`sed -n '<from>,<to>p' <file>`) before acting on the document.
 
 > **Codex setup.** This stage spawns plugin subagents. Before anything else, read
 > `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
-> is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> is not `0.8.0`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
-**Argument** (the text after the skill name): (optional) component name to deep-analyze; omit for the whole system
+**Argument** (the text after the skill name): (optional) a component name to deep-analyze | shallow [<path>]: hunt modules to delete or deepen; omit for the whole system
 
 
 ## One component named
 If the text after the skill name names a component, call the `spawn_agent` tool with `agent_type = "tm-component-analyzer"` to deep-analyze it into `docs/analysis/components/<component>.md`.
+
+## Shallow modules
+If the text after the skill name starts with `shallow`, this run hunts modules worth deleting or deepening, in the path that follows the word. With no path, ask how to narrow the repo, one structured choice: by churn (recommended), by the guidelines' risk paths, by the folders no test reaches, or a path the owner names.
+
+Call the `spawn_agent` tool with `agent_type = "tm-shallow-module-hunter"`, passing the scope. It writes `docs/analysis/shallow-modules.md`. Check the file is on disk and starts with its frontmatter, then show the candidates strongest first, each with its counted evidence and where it goes, and what was left out. Offer the HTML report as below. **Nothing is changed here:** the owner picks a candidate and runs the command it names.
 
 ## Whole system
 Otherwise, run in two passes: the global map first, then depth, because coupling and seams live *between* parts and an analysis that starts inside one part cannot see them.

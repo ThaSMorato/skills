@@ -35,7 +35,9 @@ export function readWorktrees({ cwd, run = runCommand }) {
     const scratch = scratchMode({ worktree: worktree.path, isMain, tracked, mainScratch })
     return { path: worktree.path, branch: worktree.branch, main: isMain, scratch, tickets: scratch === 'shared' ? [] : readProgress(worktree.path) }
   }
-  return { root: main.path, worktrees: [describe(main, true), ...linked.map((worktree) => describe(worktree, false))] }
+  // A worktree inside the main one is a second copy of every file, in the path a runner walks.
+  const nested = linked.map((worktree) => worktree.path).filter((path) => path.startsWith(`${main.path}/`))
+  return { root: main.path, worktrees: [describe(main, true), ...linked.map((worktree) => describe(worktree, false))], nested }
 }
 
 export function planWorktrees({ tickets, base, cwd, run = runCommand }) {

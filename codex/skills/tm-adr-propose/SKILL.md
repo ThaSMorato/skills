@@ -13,10 +13,14 @@ description: "Triage one decision the owner wants to make (\"adopt X\", \"stop d
 > a second long wait, never a run of short polls.
 > Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step
 > finishes, not while it runs.
+>
+> Read **one document per command**, and never ask for less output than the default. A list of sources in a stage is
+> read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the
+> missing lines by range (`sed -n '<from>,<to>p' <file>`) before acting on the document.
 
 > **Codex setup.** This stage spawns plugin subagents. Before anything else, read
 > `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
-> is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> is not `0.8.0`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
 **Argument** (the text after the skill name): "<the decision, in your words>"
@@ -32,7 +36,7 @@ Preflight: a decision was given; if not, ask for it in one sentence. If `docs/ad
 
 After the agent returns, show the triage:
 - **already decided**: the ADR that says it, with its title, and stop;
-- **not ADR-worthy**: the test of the ADR bar it failed, and stop;
+- **not ADR-worthy**: the test of the ADR bar it failed, where the decision goes instead and the command that writes it there, as the next command, and stop;
 - otherwise the relationship (`new`, `amends` or `supersedes`, each ADR by number and title), the scope, the requirements and features it binds, whether it is retroactive, and every `> Needs Input:`, as one structured question when the relationship has two readings.
 
 Postflight: the path to the Potential ADR, and the next command, which the owner runs:

@@ -15,6 +15,8 @@ Three by default, five at most; beyond that they stop being different and become
 ## 2. Make them structurally different
 Each variant uses the page's real data and the project's component library, and exports a clear name (`VariantA`, or a descriptive one). They differ in **layout, information hierarchy and primary action**, not in color or copy. If two come out alike, redo one with an explicit constraint ("no card grid"). Variants share small pieces (a header) but never the layout.
 
+**Each variant at three volumes:** empty, one item, and more than a page, switched by a second parameter (`?volume=empty|one|many`). A layout that holds twelve rows often breaks at none and at two hundred, and the owner should choose having seen both.
+
 ## 3. The switcher
 One switcher on the route renders the variant the parameter names:
 

@@ -32,8 +32,12 @@ Once the problem and the users are drafted, elicit **one to three guiding scenar
 ## Aim every question
 Each question names **which required section of the brief is weakest right now** and why the question is aimed at it: *"Targeting: Success metrics; there is a goal but no target to confirm it by."* A question that serves no weak section is a question the interview can skip. This keeps every round pointed at the gate instead of at whatever was said last.
 
+**A sensitive surface gets one security question.** When the feature touches sign-in or permissions, money, personal data or an upload, ask one directed question in the round where it comes up: who may do this and who must never, what happens to the data, what an abuse of it would look like. The answer goes in the brief's **Constraints**, where the PRD and the tickets inherit it. A risk first heard at `$thasmorato-skills:tm-review` is already built.
+
 ## Convergence is counted in the glossary
-The interview converges when the **words stop moving**. After each round, look at what its answers did to `CONTEXT.md` (the `domain-model` skill is updating it as you go): how many terms were **created**, and how many **renamed or redefined**. While terms still change, the domain has not settled and a PRD written now would encode a vocabulary that will shift. Report the count as you go (*"glossary: 2 new, 1 renamed"*). Two rounds in a row with no load-bearing term created or changed, together with the gate below, is the signal that the understanding is shared.
+The interview converges when the **words stop moving**. After each round, look at what its answers did to `CONTEXT.md` (the `domain-model` skill is updating it as you go): how many terms were **created**, and how many **renamed or redefined**. While terms still change, the domain has not settled and a PRD written now would encode a vocabulary that will shift. Report the terms as you go, each with its definition and not only the count (*"glossary: new **Refund window**, the days after a charge in which a refund is automatic; **Client** renamed **Buyer**"*): the owner refuses or corrects a term in the next answer, and a refused term leaves `CONTEXT.md`. Two rounds in a row with no load-bearing term created or changed, together with the gate below, is the signal that the understanding is shared.
+
+**Acceptance is a signal too.** Two rounds in a row with every recommendation accepted say the questions stopped paying, even while terms still move. Ask once, *"is something important missing?"*, and go on: the gate below is still what closes the brief.
 
 ## Two challenges, once each
 - **Contrarian**, once the problem and the goals are drafted: *what if the opposite were true, or if we built nothing?* It is how an unexamined premise surfaces while it is still one sentence. Ask too *what does the persona use today?*: the product's value is what it adds **over that replacement**, and a useful product can add nothing. The answers are the brief's **Antithesis**.
@@ -45,5 +49,9 @@ Record each challenge and its answer in the brief's **Assumptions challenged** t
 
 ## The ambiguity gate
 The gate is countable, not a judgement call: **every `(required)` section of the requirements-brief template is filled**, and everything still unsettled is written into `Open questions`. Nothing generates until that holds and the user confirms the shared understanding has been reached.
+
+**In brownfield, the interview ends by listing the drift.** `node "<plugin root>/agent-references/scripts/glossary-terms.mjs" drift <glossary>` prints where the code still says a word the glossary now lists under `Avoid`. Show the list and rename nothing: `$thasmorato-skills:tm-tidy` is where it is worked.
+
+**Graduate to the map.** When the fog grows (open questions pile up faster than the rounds close them, each answer changes the next question) or the session gets heavy, offer to leave with `Status: early-exit` and open `$thasmorato-skills:tm-decision-map <effort>`: the map reads the brief's Open questions by itself. **A question at the wrong fidelity is never forced to an answer here:** one about how something looks or behaves, or about a fact from outside, becomes an Open question typed `prototype` or `research`.
 
 **Early exit.** The user may stop before the gate. Then write the brief anyway with `Status: early-exit`, every unfilled required section named under `Open questions`, and say what the PRD will be missing. `$thasmorato-skills:tm-prd` sees the status and carries those gaps forward as `> Needs Input:` instead of filling them.

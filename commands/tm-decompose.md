@@ -1,4 +1,5 @@
 ---
+name: tm-decompose
 description: Cut the product into epics and features, ordered by risk, with cross-feature dependencies and requirement coverage.
 argument-hint: "(optional) the effort slug; runs once per effort, re-run when its scope changes"
 disable-model-invocation: true
@@ -7,6 +8,8 @@ disable-model-invocation: true
 Call the Agent tool with `decomposer` to amend the feature index (`docs/features/README.md`) and write this effort's cut (`.scratch/<effort>/decomposition.md`) from the effort's brief and scope (`.scratch/<effort>/scope.md`), `docs/product/prd.md`, `docs/architecture/hld.md` and `docs/architecture/components.md`. The effort is the slug `/tm-interview` gave this work, the folder under `.scratch/`: take it from the argument, or use the only `.scratch/*/brief.md` there is; with more than one and no argument, ask which.
 
 > Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
+
+Before writing, read `${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/reentry.md`: a verdict may be waiting.
 
 Nothing else in the flow produces this list. `/tm-fdd` asks *which feature to spec* and takes the answer from whoever is at the keyboard, so the set of features exists only in someone's head, sizes drift, and coverage cannot be checked because there is no denominator.
 

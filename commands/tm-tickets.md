@@ -1,4 +1,5 @@
 ---
+name: tm-tickets
 description: Break an FDD into tracer-bullet tickets with blocking edges, then publish them (local files or a real tracker).
 argument-hint: "<feature name or slug> (or a path/issue reference)"
 disable-model-invocation: true
@@ -7,6 +8,8 @@ disable-model-invocation: true
 Break the feature's design into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it. This is interactive: quiz the user before publishing anything.
 
 > Call the Skill tool with `thasmorato-skills:asking` before you report or ask.
+
+Before writing, read `${CLAUDE_PLUGIN_ROOT}/skills/doc-validate/reentry.md`: a verdict may be waiting.
 
 A ticket may be executed by an agent **or picked up by the owner**, so it carries the why and the constraints, not only the instruction. `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md` is the contract.
 
@@ -77,4 +80,4 @@ The frontmatter's `gear` is the gear `/tm-flow` confirmed for this feature (`ful
 
 `Status` starts `ready` for unblocked tickets and `blocked` for the rest. It records **readiness, not who executes**: the old `ready-for-agent` presumed the executor, and the owner picking the ticket up made the field a lie.
 
-Work the **frontier**: any ticket whose blockers are all done: `/tm-design` → `/tm-plan` → `/tm-plan-validate` → `/tm-implement` → `/tm-review`.
+Close on the **frontier**, each ticket with its next command, per the hand-off.

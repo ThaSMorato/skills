@@ -4,6 +4,10 @@ Read by /tm-tidy, /tm-trim and /tm-review before they propose; appended to when 
 for a reason that will still hold next time. APPEND-ONLY: never edit or delete an entry; when a reason
 stops holding, add an entry that says so (`Status: reopened`, with the date and why).
 
+BEFORE PROPOSING: a proposal that matches a `declined` entry (the same kind of move, over a scope the
+entry covers) is not proposed again unless its Revisit when has happened. The stage says which entries
+suppressed what ("skipped 2, per D-004 and D-011"), so a suppression is never silent.
+
 WHAT GOES IN: a decline whose reason a future proposer would need in order not to propose the same
 thing again. "We keep the two handlers separate: they will diverge when the B2B rules land (ticket 14)."
 WHAT STAYS OUT: passing reasons ("not now", "out of scope for this ticket") and self-evident ones. Those

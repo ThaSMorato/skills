@@ -13,15 +13,17 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { readFrontmatter } from './artifact-frontmatter.mjs'
-import { flowState, isFinished } from './flow-state.mjs'
+import { flowState } from './flow-state.mjs'
 import { checkInstructions, readSentinels } from './instructions-sentinel.mjs'
+import { isFinished } from './progress-status.mjs'
+import { isInScope, ticketIdOf } from './retro-scope.mjs'
 
 export const MEASURED_FIELDS = {
   ticket: ['type', 'gear', 'acs'],
   plan: ['sis_planned', 'revision'],
   progress: ['sis_done', 'sis_total', 'escalations', 'unverified', 'failed_deliverables'],
   validation: ['run', 'fired'],
-  review: ['findings', 'by_severity', 'by_lens', 'verdicts', 'refuted_by_lens'],
+  review: ['run', 'late', 'findings', 'by_severity', 'by_lens', 'verdicts', 'refuted_by_lens', 'rules_wanted'],
   second_opinion: ['not_in_first'],
   trim: ['before', 'after', 'proposed', 'applied', 'reverted', 'unrequested'],
   tidy: ['proposed', 'applied', 'reverted', 'review_findings'],
@@ -54,7 +56,7 @@ const TICKET_COLUMNS = [
   ['Escalations', 'escalations', 'progress', 'escalations'],
   ['Unverified', 'unverified', 'progress', 'unverified'],
   ['Failed deliverables', 'failed_deliverables', 'progress', 'failed_deliverables'],
-  ['Review findings', 'review_findings', 'review', 'findings'],
+  ['First-round findings', 'review_findings', 'first_review', 'findings'],
   ['Minutes', 'minutes'],
   ['Tool calls', 'tool_calls'],
   ['CI red after open', 'ci_red_after_open', 'pr_record', 'ci_red_after_open'],
@@ -74,8 +76,8 @@ const GROUP_COLUMNS = [
   ['Escalations', 'escalations'],
   ['Unverified', 'unverified'],
   ['Failed deliverables', 'failed_deliverables'],
-  ['Review findings', 'review_findings'],
-  ['Median review findings', 'median_review_findings'],
+  ['First-round findings', 'review_findings'],
+  ['Median first-round findings', 'median_review_findings'],
   ['Minutes', 'minutes'],
   ['Tool calls', 'tool_calls'],
 ]
@@ -83,8 +85,8 @@ const GROUP_COLUMNS = [
 export function measure({ cwd, scope = [], run }) {
   const state = flowState({ cwd, run })
   const features = featuresInScope(state.features, scope)
-  const inScope = features.flatMap((feature) => feature.tickets.filter((ticket) => selects(scope, ticket)))
-  const measured = inScope.filter(isFinished)
+  const inScope = features.flatMap((feature) => feature.tickets.filter((ticket) => isInScope(scope, ticket)))
+  const measured = inScope.filter(isFinished).map(withFirstRound)
   const costs = costByTicket(state.root, measured)
   const tickets = measured.map((ticket) => ticketRow(ticket, costs))
   const measuredFeatures = features.filter((feature) => measured.some((ticket) => ticket.feature === feature.feature))
@@ -94,7 +96,7 @@ export function measure({ cwd, scope = [], run }) {
       features: measuredFeatures.map((feature) => feature.feature),
       tickets: tickets.map((row) => row.ticket),
     },
-    left_out: inScope.filter((ticket) => !isFinished(ticket)).map((ticket) => ({ ticket: idOf(ticket), status: ticket.progress?.status ?? 'not started' })),
+    left_out: inScope.filter((ticket) => !isFinished(ticket)).map((ticket) => ({ ticket: ticketIdOf(ticket), status: ticket.progress?.status ?? 'not started' })),
     previous: latestRetro(state.root),
     tickets,
     by_plugin_version: groupTickets(tickets, ['plugin_version']),
@@ -105,27 +107,35 @@ export function measure({ cwd, scope = [], run }) {
     sums: sumsByArtifact(measured, measuredFeatures),
     ticket_sets: measuredFeatures.filter((feature) => feature.tickets_validation).map((feature) => ({ feature: feature.feature, ...pick(feature.tickets_validation, MEASURED_FIELDS.tickets_validation) })),
     instructions: instructionsByHarness(state.root, measured, measuredFeatures),
-    not_measured: measured.flatMap(fieldsNotMeasured),
+    not_measured: [...measured.flatMap(fieldsNotMeasured), ...measured.filter(lacksFirstRound).map((ticket) => ({ ticket: ticketIdOf(ticket), artifact: 'review', fields: ['a kept first round'] }))],
   }
 }
 
 function featuresInScope(features, scope) {
-  const unknown = scope.filter((selector) => !features.some((feature) => feature.tickets.some((ticket) => selects([selector], ticket))))
+  const unknown = scope.filter((selector) => !features.some((feature) => feature.tickets.some((ticket) => isInScope([selector], ticket))))
   if (unknown.length) throw new Error(`${unknown.join(', ')}: no feature or ticket by that name under .scratch/ (features: ${features.map((feature) => feature.feature).join(', ') || 'none'})`)
   return features
 }
 
-function selects(scope, ticket) {
-  return scope.length === 0 || scope.includes(ticket.feature) || scope.includes(idOf(ticket))
-}
+// What a ticket's findings are read from when a re-run wrote over its first round before rounds were
+// kept: a record with no field, so every count of it reads as not measured.
+const ROUND_NOT_KEPT = Object.freeze({})
 
-function idOf(ticket) {
-  return `${ticket.feature}/${ticket.slug}`
+// A record without `run` predates the field, and was the only round its ticket had.
+const isFirstRound = (review) => Number(review.run ?? 1) === 1
+
+const roundsOf = (ticket) => [...ticket.review_rounds, ticket.review].filter(Boolean)
+
+const lacksFirstRound = (ticket) => ticket.first_review === ROUND_NOT_KEPT
+
+function withFirstRound(ticket) {
+  const rounds = roundsOf(ticket)
+  return rounds.length ? { ...ticket, first_review: rounds.find(isFirstRound) ?? ROUND_NOT_KEPT } : ticket
 }
 
 function ticketRow(ticket, costs) {
   const cells = TICKET_COLUMNS.filter(([, , artifact]) => artifact).map(([, key, artifact, field, read = asWritten]) => [key, read(cellOf(ticket[artifact], field))])
-  const row = { ticket: idOf(ticket), ...Object.fromEntries(cells), ...(costs.get(idOf(ticket)) ?? { minutes: NOT_MEASURED, tool_calls: NOT_MEASURED }) }
+  const row = { ticket: ticketIdOf(ticket), ...Object.fromEntries(cells), ...(costs.get(ticketIdOf(ticket)) ?? { minutes: NOT_MEASURED, tool_calls: NOT_MEASURED }) }
   return { ...row, ...Object.fromEntries(AUTHORSHIP.filter((key) => !isMeasured(row[key])).map((key) => [key, UNKNOWN])) }
 }
 
@@ -147,7 +157,7 @@ function isMeasured(cell) {
 
 function fieldsNotMeasured(ticket) {
   return TICKET_KINDS.filter((kind) => ticket[kind])
-    .map((kind) => ({ ticket: idOf(ticket), artifact: kind, fields: MEASURED_FIELDS[kind].filter((field) => ticket[kind][field] === undefined) }))
+    .map((kind) => ({ ticket: ticketIdOf(ticket), artifact: kind, fields: MEASURED_FIELDS[kind].filter((field) => ticket[kind][field] === undefined) }))
     .filter((entry) => entry.fields.length)
 }
 
@@ -179,10 +189,12 @@ function groupTotals(rows) {
   }
 }
 
-// A review is read against the pair it closes: who implemented the ticket, and who reviewed it.
+// A review is read against the pair it closes: who implemented the ticket, and who reviewed it. Each
+// round is a review of its own: the first read all the code, a later one the delta, and the second
+// opinion is the other harness on the same change.
 function reviewPairs(tickets) {
   const reviews = tickets.flatMap((ticket) =>
-    [['first', ticket.review], ['second', ticket.second_opinion]]
+    [...roundsOf(ticket).map((review) => [isFirstRound(review) ? 'first' : 'later', review]), ['second', ticket.second_opinion]]
       .filter(([, review]) => review)
       .map(([opinion, review]) => ({ author: authorOf(ticket.progress), reviewer: authorOf(review), opinion, review })),
   )
@@ -195,6 +207,7 @@ function reviewPairs(tickets) {
       findings: countOf(pair.map(({ review }) => review.findings)),
       refuted: countOf(pair.flatMap(({ review }) => Object.values(mapOf(review.refuted_by_lens)))),
       not_in_first: countOf(pair.map(({ review }) => review.not_in_first)),
+      late: countOf(pair.map(({ review }) => review.late)),
     }))
     .sort((a, b) => [a.opinion, a.author, a.reviewer].join(' ').localeCompare([b.opinion, b.author, b.reviewer].join(' ')))
 }
@@ -204,7 +217,7 @@ function authorOf(artifact) {
 }
 
 function lensPrecision(tickets) {
-  const reviews = tickets.map((ticket) => ticket.review).filter(Boolean)
+  const reviews = tickets.flatMap(roundsOf)
   return [...groupBy(reviews, versionOf)]
     .flatMap(([plugin_version, group]) => {
       const raised = sumMaps(group.map((review) => mapOf(review.by_lens)))
@@ -261,8 +274,8 @@ function costByTicket(root, tickets) {
   for (const row of rows) {
     const ticket = ticketNamedIn(row.Stage ?? '', tickets)
     if (!ticket) continue
-    const sofar = costs.get(idOf(ticket)) ?? { minutes: 0, tool_calls: 0 }
-    costs.set(idOf(ticket), { minutes: sofar.minutes + numberIn(row.Minutes), tool_calls: sofar.tool_calls + numberIn(row['Tool calls']) })
+    const sofar = costs.get(ticketIdOf(ticket)) ?? { minutes: 0, tool_calls: 0 }
+    costs.set(ticketIdOf(ticket), { minutes: sofar.minutes + numberIn(row.Minutes), tool_calls: sofar.tool_calls + numberIn(row['Tool calls']) })
   }
   return costs
 }
@@ -280,7 +293,7 @@ function cellsOf(line) {
 function ticketNamedIn(stage, tickets) {
   const bySlug = tickets.filter((ticket) => new RegExp(`(^|[^\\w-])${ticket.slug}($|[^\\w-])`).test(stage))
   if (bySlug.length <= 1) return bySlug[0]
-  const byFeature = bySlug.filter((ticket) => stage.includes(idOf(ticket)))
+  const byFeature = bySlug.filter((ticket) => stage.includes(ticketIdOf(ticket)))
   return byFeature.length === 1 ? byFeature[0] : undefined
 }
 
@@ -305,7 +318,7 @@ export function renderMeasurements(measured) {
     section('Totals by gear', groupTable(['Gear'], ['gear'], measured.by_gear)),
     section(
       'Reviews by author and reviewer',
-      table(['Author', 'Reviewer', 'Opinion', 'Reviews', 'Findings', 'Refuted', 'Not in first'], measured.reviews.map((pair) => [pair.author, pair.reviewer, pair.opinion, pair.reviews, pair.findings, pair.refuted, pair.not_in_first])),
+      table(['Author', 'Reviewer', 'Opinion', 'Reviews', 'Findings', 'Refuted', 'Not in first', 'Late'], measured.reviews.map((pair) => [pair.author, pair.reviewer, pair.opinion, pair.reviews, pair.findings, pair.refuted, pair.not_in_first, pair.late])),
     ),
     section('Review lenses', table(['Plugin version', 'Lens', 'Raised', 'Refuted', 'Precision'], measured.lenses.map((lens) => [lens.plugin_version, lens.lens, lens.raised, lens.refuted, lens.precision]))),
     section('Sums by artifact, per plugin version', table(['Plugin version', 'Artifact', 'Files', 'Sums'], measured.sums.map((entry) => [entry.plugin_version, entry.kind, entry.files, sumsText(entry.sums)]))),

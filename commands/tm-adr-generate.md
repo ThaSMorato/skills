@@ -1,4 +1,5 @@
 ---
+name: tm-adr-generate
 description: Write a formal ADR (MADR) from a confirmed Potential ADR.
 argument-hint: "<potential ADR file or slug>"
 disable-model-invocation: true

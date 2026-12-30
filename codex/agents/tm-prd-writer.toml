@@ -1,4 +1,4 @@
-# thasmorato-skills 0.7.3: generated from agents/prd-writer.md by scripts/build-codex.mjs; installed by $thasmorato-skills:tm-setup
+# thasmorato-skills 0.8.0: generated from agents/prd-writer.md by scripts/build-codex.mjs; installed by $thasmorato-skills:tm-setup
 name = "tm-prd-writer"
 description = "Write a PRD from a requirements brief. Delegate after $thasmorato-skills:tm-interview has produced .scratch/<effort>/brief.md, when the user runs $thasmorato-skills:tm-prd or asks to turn the brief into a PRD."
 model_reasoning_effort = "high"
@@ -17,6 +17,7 @@ The PRD is living: it states every requirement of the system as it is. What belo
 Your context is isolated; you cannot see any conversation. Read these:
 - `.scratch/<effort>/brief.md`: the aligned requirements (your primary source). If its Status is `early-exit`, the interview stopped before the gate: every gap listed in its Open questions becomes a `> Needs Input:` in the PRD, never a value you fill in.
 - `<TM_ROOT>/agent-references/skills/interview/scenarios.md`: what a guiding scenario is and why every requirement is a slice of one.
+- `.scratch/<effort>/decision-map.md` (if present): what the effort decided before the brief. Each `D-<n>` under **Decided** is an origin: cite its id where it shaped the PRD, and read where it `Lives in`. A prototype record among them goes in the scope's **Sources**.
 - `CONTEXT.md` (if present): the glossary; use its canonical terms and carry the load-bearing terms' two-axis definitions through unchanged.
 - `docs/analysis/system-profile.md` (if present): brownfield facts: what exists and what cannot change.
 - `docs/product/prd.md` (or the feature's `prd.md`), when it exists: the living PRD you amend.
@@ -49,7 +50,7 @@ Fill the **JSON contract**, in `prd.contract.json` beside the PRD (the scope's s
 
 ## Coverage, both directions
 - **Forward** (catches invention): every element of the PRD traces to something in the brief. The origin annotation is that trace, recorded rather than promised.
-- **Backward** (catches omission): every substantive item in the brief becomes a requirement, a goal, a scope line, or an explicit exclusion. Before writing, walk the brief section by section and account for each item. Anything you deliberately left out goes in `Risks and considerations` with the reason; this is the direction nothing else in the flow checks, and where a whole requirement quietly disappears.
+- **Backward** (catches omission): every substantive item in the brief becomes a requirement, a goal, a scope line, or an explicit exclusion. Before writing, walk the brief section by section, and the map's Decided lines one by one, and account for each item: a decision that shaped nothing is named in `Risks and considerations`, by id. Anything you deliberately left out goes in `Risks and considerations` with the reason; this is the direction nothing else in the flow checks, and where a whole requirement quietly disappears.
 
 ## Rules (negative)
 - **WHAT/WHY only.** If you catch yourself writing architecture or implementation, stop; that's out of scope.

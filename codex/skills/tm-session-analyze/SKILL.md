@@ -13,20 +13,24 @@ description: "Read a whole working session (every compaction segment) and report
 > a second long wait, never a run of short polls.
 > Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step
 > finishes, not while it runs.
+>
+> Read **one document per command**, and never ask for less output than the default. A list of sources in a stage is
+> read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the
+> missing lines by range (`sed -n '<from>,<to>p' <file>`) before acting on the document.
 
 > **Codex setup.** This stage spawns plugin subagents. Before anything else, read
 > `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
-> is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> is not `0.8.0`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
-**Argument** (the text after the skill name): (optional) session id, default: the most recent session of this directory
+**Argument** (the text after the skill name): (optional) session id or ticket (NN-slug), default: the most recent session here
 
 
 Analyze the working session: the text after the skill name
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
 
-`$thasmorato-skills:tm-retro` reads what the work left on disk. This reads what only the conversation holds: the owner correcting a proposal, rejecting a question, asking for the same thing twice. `/compact` shrinks the context window but deletes nothing from the transcript, so the whole session, every segment, is still there to read. `/new` is different: it starts a new session with a transcript of its own, so a flow whose stages each ended on `/new` is one session per stage, and each run of this command reads one of them.
+`$thasmorato-skills:tm-retro` reads what the work left on disk. This reads what only the conversation holds: the owner correcting a proposal, rejecting a question, asking for the same thing twice. `/compact` shrinks the context window but deletes nothing from the transcript, so the whole session, every segment, is still there to read. `/new` is different: it starts a new session with a transcript of its own, so a flow whose stages each ended on `/new` is one session per stage. **Given a ticket**, follow `references/skills/retro/ticket-sessions.md`: every session of it, as one set.
 
 ## 1. Extract
 Check that Node is available (`node --version`). If it is not, say so and stop: the extractor needs it, and a 200 MB transcript cannot be filtered by reading it.
@@ -56,7 +60,6 @@ A session shows what no artifact records, so this is where the environment lens 
 - **From the segment analysts' environment signals** (tool calls with their outcome, the one exception to the owner-turn rule): navigation (a run of searches before the file was found), automated checks (an error, then retry: a failed call the agent repaired itself, which no owner turn records; propose the check that would have caught it before the run), tool economy (a large result where a narrower call would do, or a costly call repeated), information access (something the agent could not see).
 - **From owner turns**: a correction the owner had to make twice about the same convention is a standard; classify it **mechanical** (propose the lint rule, hook or CI job that would catch it) or **judgement** (a line in the stack guide or the review standard). A `CLAUDE.md` instruction the owner had to repeat is not working where it is: say what should replace it (a check, a pointer, a skill).
 - Give each environment finding its level like every other finding: a gap in the plugin's own stages is `flow`.
-- Order the environment findings most severe first, as the lens says.
 
 `$thasmorato-skills:tm-retro` reads these sections for the session side of its environment, so write them even when they are short.
 

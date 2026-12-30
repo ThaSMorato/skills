@@ -11,21 +11,32 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 
 const BLOCKED_BY = /^## Blocked by[^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m
-const TICKET_NUMBER = /\b\d{2}\b/g
+// Two digits standing alone: a pull request number (`#42`) is not one, nor the end of another id
+// (`AC-03`, `F2-12`), nor the parts of a date.
+const TICKET_NUMBER = /(?<!#|[A-Za-z]\d?-)\b\d{2}\b/g
+const DATE = /\b\d{4}-\d{2}-\d{2}\b/g
+// A link written beside a blocker ends on its pull request's number (`.../pull/15`).
+const LINK = /https?:\/\/\S+/g
 const STATUS_LINE = /^- \*\*Status:\*\*\s*([^\n|]+?)\s*$/m
 const FRONTMATTER_STATUS = /^---\n[\s\S]*?^status:\s*(\S+)[\s\S]*?^---$/m
 const TITLE = /^# \d{2}: (.+)$/m
+// The owner writes where it landed after the word: `done (PR on #123)`.
+const MARKED_DONE = /^done(?![\w-])/
+
+export function readTicketStatus(ticketText) {
+  return ticketText.match(STATUS_LINE)?.[1]
+}
 
 export function parseBlockers(ticketText) {
   const section = ticketText.match(BLOCKED_BY)?.[1] ?? ''
   const lines = section.split('\n').filter((line) => !line.startsWith('>'))
-  return [...new Set(lines.flatMap((line) => line.match(TICKET_NUMBER) ?? []))]
+  return [...new Set(lines.flatMap((line) => line.replace(LINK, '').replace(DATE, '').match(TICKET_NUMBER) ?? []))]
 }
 
 export function classifyBlocker({ ticketStatus, progressStatus, pr } = {}) {
   if (pr?.state === 'MERGED') return { state: 'merged', resolved: true }
   if (pr?.state === 'OPEN') return { state: 'in review', resolved: false }
-  if (ticketStatus === 'done') return { state: 'done', resolved: true }
+  if (MARKED_DONE.test(ticketStatus ?? '')) return { state: 'done', resolved: true }
   if (progressStatus === 'completed') return { state: 'implemented, no PR', resolved: false }
   if (progressStatus) return { state: 'in progress', resolved: false }
   return { state: 'not started', resolved: false }
@@ -97,7 +108,7 @@ function readBlocker({ number, issuesDir, pullRequests }) {
   return {
     ticket: slug,
     title: text.match(TITLE)?.[1] ?? null,
-    ...classifyBlocker({ ticketStatus: text.match(STATUS_LINE)?.[1], progressStatus, pr }),
+    ...classifyBlocker({ ticketStatus: readTicketStatus(text), progressStatus, pr }),
     progress: progressStatus ?? null,
     pr,
   }

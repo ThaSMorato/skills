@@ -13,23 +13,29 @@ description: "Break one ticket into a validated implementation plan, vertical SI
 > a second long wait, never a run of short polls.
 > Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step
 > finishes, not while it runs.
+>
+> Read **one document per command**, and never ask for less output than the default. A list of sources in a stage is
+> read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the
+> missing lines by range (`sed -n '<from>,<to>p' <file>`) before acting on the document.
 
 > **Codex setup.** This stage spawns plugin subagents. Before anything else, read
 > `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
-> is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> is not `0.8.0`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
-**Argument** (the text after the skill name): <ticket file/number, or the work to plan> [amend "<the change>"]
+**Argument** (the text after the skill name): <ticket file/number, or the work to plan> [amend "<the change>"] [unattended]
 
 
 Read `references/skills/ticket-plan/index.md` and follow it to turn this into an implementation plan: the text after the skill name
 
-Read the ticket (or the work the user points to) plus the node map, the FDD, the boundary contract, ADRs, guidelines, and `CONTEXT.md`.
+With `unattended`, read `references/skills/asking/unattended.md` before any gate.
 
-**Re-entry:** when the plan exists, read its `validation.md` first: a `dirty` one is revised against its findings without asking. With `amend "<the change>"`, or when `progress.md` shows SIs done, the plan is amended in place: done SIs are frozen, a new SI takes the next id, `revision` goes up.
+> Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
 
-**Preflight:** the node map must exist at `.scratch/<feature-slug>/design/<NN>-<slug>.md`. If it doesn't, stop and tell the user to run `$thasmorato-skills:tm-design <ticket>` first; designing inside this command collapses two gates into one and leaves the design contract unwritten. Then run `node "references/scripts/blocker-state.mjs" <ticket file>`: a blocker that is not `merged` or `done` is said before slicing, with its state.
+**Re-entry:** `amend "<the change>"` amends the plan in place, as the skill does for a plan in execution.
 
-Slice the work into vertical Step Implementations, coarse by default (1 to 3 at small gear), each acceptance criterion owned by id, confirm the granularity and seams with the user (record their choice in `## Slicing`), and write the plan to `.scratch/<feature-slug>/plans/<NN>-<slug>/plan.md`.
+**Preflight:** run `node "references/scripts/blocker-state.mjs" <ticket file>`: a blocker that is not `merged` or `done` is said before slicing, with its state.
 
-Then tell the user to run `$thasmorato-skills:tm-plan-validate <slug>` before implementing. The report names one next command: a plan of one SI has one start, not one for the plan and another for its SI.
+**Standing answers:** before a gate, read `references/skills/asking/standing-answers.md`: what `docs/standing-answers.md` answers is applied and said, not asked.
+
+**Postflight:** the report names one next command: a plan of one SI has one start, not one for the plan and another for its SI.

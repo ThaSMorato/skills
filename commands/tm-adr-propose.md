@@ -1,4 +1,5 @@
 ---
+name: tm-adr-propose
 description: Triage one decision the owner wants to make ("adopt X", "stop doing Y") before anything is planned on it (new, amends an ADR, supersedes one, or already decided) and record it as a Potential ADR.
 argument-hint: "\"<the decision, in your words>\""
 disable-model-invocation: true
@@ -14,7 +15,7 @@ Preflight: a decision was given; if not, ask for it in one sentence. If `docs/ad
 
 After the agent returns, show the triage:
 - **already decided**: the ADR that says it, with its title, and stop;
-- **not ADR-worthy**: the test of the ADR bar it failed, and stop;
+- **not ADR-worthy**: the test of the ADR bar it failed, where the decision goes instead and the command that writes it there, as the next command, and stop;
 - otherwise the relationship (`new`, `amends` or `supersedes`, each ADR by number and title), the scope, the requirements and features it binds, whether it is retroactive, and every `> Needs Input:`, as one structured question when the relationship has two readings.
 
 Postflight: the path to the Potential ADR, and the next command, which the owner runs:

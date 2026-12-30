@@ -13,14 +13,21 @@ description: "Validate an implementation plan before coding (gaps, ambiguity, de
 > a second long wait, never a run of short polls.
 > Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step
 > finishes, not while it runs.
+>
+> Read **one document per command**, and never ask for less output than the default. A list of sources in a stage is
+> read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the
+> missing lines by range (`sed -n '<from>,<to>p' <file>`) before acting on the document.
 
-**Argument** (the text after the skill name): <plan slug, e.g. 03-checkout>
+> **Codex setup.** This stage spawns plugin subagents. Before anything else, read
+> `~/.codex/thasmorato-skills.json` (or `$CODEX_HOME/thasmorato-skills.json`). If it is missing or its `version`
+> is not `0.8.0`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
+> Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
+
+**Argument** (the text after the skill name): <plan slug, e.g. 03-checkout> [unattended]
 
 
 Read `references/skills/plan-validate/index.md` and follow it to validate the plan for: the text after the skill name
 
+With `unattended`, read `references/skills/asking/unattended.md` before any gate.
+
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
-
-Read the plan and everything it answers to (the ticket, the node map it points at, the FDD, the ADRs, the boundary contract) and the repository behind it (the scripts and CI the Deliverables name, the installed source of the libraries the tests rely on), and scan for issues: inconsistencies, ambiguities, dependency gaps and cycles, untestable acceptance criteria, coverage gaps, SIs too big or too small, SIs that own no criterion, dispersion, divergence from the node map, deliverable commands the repo does not have, consequences of a requirement no SI handles, and criteria nobody can check with this ticket and its blockers. Write `validation.md` with a `status: clean | dirty` verdict and the `plan_sha256` of the plan it judged.
-
-If dirty, report exactly what to fix. If clean, show what changed since the owner approved the slicing (when the plan was revised), then tell the user to run `$thasmorato-skills:tm-implement <slug>`, and stop. A slicing the owner decided (`## Slicing`) is not re-opened by the size and balance checks.
