@@ -2,6 +2,16 @@
 
 ## 0.8.0 (in progress)
 
+### The final run
+
+What running the release on a real project found, fixed. Each bug is pinned by a skipped test
+before its fix, for the owner to delete after reading it.
+
+- **A link to a blocker's pull request is not a ticket.** `parseBlockers` read the number that ends
+  `https://github.com/<owner>/<repo>/pull/15` as ticket `15`, so a ticket whose blockers were all
+  merged, each written with its link, waited in `flow-state.mjs next` on six tickets that do not
+  exist. A URL is dropped from the line before the ticket numbers are read.
+
 ### Wave 29: the review of the stack
 
 What the review of waves 00 to 28 found, fixed. Each bug was pinned by a test before its fix, and the
