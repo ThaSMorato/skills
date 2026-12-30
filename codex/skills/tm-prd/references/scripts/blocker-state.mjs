@@ -15,6 +15,8 @@ const BLOCKED_BY = /^## Blocked by[^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m
 // (`AC-03`, `F2-12`), nor the parts of a date.
 const TICKET_NUMBER = /(?<!#|[A-Za-z]\d?-)\b\d{2}\b/g
 const DATE = /\b\d{4}-\d{2}-\d{2}\b/g
+// A link written beside a blocker ends on its pull request's number (`.../pull/15`).
+const LINK = /https?:\/\/\S+/g
 const STATUS_LINE = /^- \*\*Status:\*\*\s*([^\n|]+?)\s*$/m
 const FRONTMATTER_STATUS = /^---\n[\s\S]*?^status:\s*(\S+)[\s\S]*?^---$/m
 const TITLE = /^# \d{2}: (.+)$/m
@@ -28,7 +30,7 @@ export function readTicketStatus(ticketText) {
 export function parseBlockers(ticketText) {
   const section = ticketText.match(BLOCKED_BY)?.[1] ?? ''
   const lines = section.split('\n').filter((line) => !line.startsWith('>'))
-  return [...new Set(lines.flatMap((line) => line.replace(DATE, '').match(TICKET_NUMBER) ?? []))]
+  return [...new Set(lines.flatMap((line) => line.replace(LINK, '').replace(DATE, '').match(TICKET_NUMBER) ?? []))]
 }
 
 export function classifyBlocker({ ticketStatus, progressStatus, pr } = {}) {

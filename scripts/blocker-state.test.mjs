@@ -46,6 +46,20 @@ describe('parseBlockers', () => {
 
     assert.deepEqual(parseBlockers(sut), ['01'])
   })
+
+  // PINNED BUG (2026-12-30): green before the fix and red after it, so it is skipped. It is the record
+  // of what was wrong, and the owner deletes it after reading the fix.
+  test('BUG: the pull request number at the end of a link to it reads as a ticket', { skip: 'pinned the bug the next test flips' }, () => {
+    const sut = ticketText({ blockedBy: '- 01: Bestiary: [PR #15](https://github.com/owner/repo/pull/15).' })
+
+    assert.deepEqual(parseBlockers(sut), ['01', '15'])
+  })
+
+  test('a link to the blocker\'s pull request is not a ticket', () => {
+    const sut = ticketText({ blockedBy: '- 01: Bestiary: [PR #15](https://github.com/owner/repo/pull/15).' })
+
+    assert.deepEqual(parseBlockers(sut), ['01'])
+  })
 })
 
 describe('classifyBlocker', () => {
