@@ -62,6 +62,16 @@ status: draft            # draft | in review | approved | changes-requested; onl
 > Where variation is deliberately deferred: the extension point, who may register into it, and what
 > the host is forbidden to know about the plugin.
 
+## Public entries (optional)
+> The files of a component that code outside it may import. Everything else under its paths is
+> internal: an import from outside that reaches past the entry breaks the contract, even on an allowed
+> edge. A component with no row is open. A store or a client only one component may touch (the database
+> handle, a payment client) is protected the same way: it is internal to the component that owns it.
+
+| Component | Public entry | Its own tests reach inside |
+|---|---|---|
+| <component> | <the files code outside may import> | yes |
+
 ## Manifest (required)
 > The same contract as a graph, for mechanical checking. Component names must match
 > `docs/architecture/components.md` exactly. `allow` is exhaustive: an edge absent from it is a violation.
@@ -72,6 +82,7 @@ components:
     level: <0-3>
     kind: policy | detail
     paths: ["<glob the component owns>"]
+    entry: ["<the files code outside may import; leave the key out when the component is open>"]
 allow:
   - from: <component>
     to: <component>

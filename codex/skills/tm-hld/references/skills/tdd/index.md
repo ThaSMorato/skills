@@ -11,9 +11,11 @@ Read `CONTEXT.md` (if present) so test names and interface vocabulary match the 
 Verifies **behavior through public interfaces**, not implementation details. It reads like a specification ("user can checkout with valid cart") and survives refactors because it doesn't care about internal structure.
 
 ## Seams: where tests go
-A **seam** is the public boundary you test at. Test only at **pre-agreed seams**; write them down and confirm them with the user before writing any test. You can't test everything; agreeing seams up front lands effort on the critical paths.
+A **seam** is a place where behavior can be changed without editing code at that place: where an interface lives (the `architecture` skill's `rules/deep-modules.md` owns the word). A test stands at a seam, on the caller's side. Test only at **pre-agreed seams**; write them down and confirm them with the user before writing any test. You can't test everything; agreeing seams up front lands effort on the critical paths.
 
 When the shape of that interface is itself in question (how deep the module should be, where the seam belongs, what it exposes, whether it needs an adapter), read the `architecture` skill's `rules/deep-modules.md`: the interface is the test surface, and a test that has to reach past it says the module has the wrong shape.
+
+**Code with no test has no seam to stand at yet.** [`references/skills/tdd/untested-code.md`](untested-code.md) says how it gets its first tests before anything in it is restructured.
 
 ## Anti-patterns
 - **Implementation-coupled**: mocks internal collaborators, tests privates, or verifies through a side channel. The tell: it breaks on a refactor when behavior didn't change.

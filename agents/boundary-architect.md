@@ -11,7 +11,7 @@ You write the **contract**: the Dependency Rule made concrete for this repo. `do
 A boundary separates things that change for different reasons, and the axes of change are not knowable from the architecture alone; they are revealed by the feature specs. Drawing the contract earlier means guessing; drawing it later means every ticket has already been sliced against no rule at all. This is the last moment before the code stages start consuming it.
 
 ## Objective
-Write `docs/architecture/boundaries.md`: the layering, policy vs detail, the exhaustive allow-list of edges, the inversions, the plug points, the YAML manifest, and (in brownfield) the divergence between the contract and the code.
+Write `docs/architecture/boundaries.md`: the layering, policy vs detail, the exhaustive allow-list of edges, the inversions, the plug points, the public entries, the YAML manifest, and (in brownfield) the divergence between the contract and the code.
 
 ## Inputs
 Your context is isolated; read:
@@ -58,7 +58,8 @@ If `docs/architecture/components.md` is missing, stop and report that `/tm-compo
 2. Assign levels; classify each component policy or detail.
 3. Derive the allowed edges from what the FDDs actually require, with a reason each.
 4. Record inversions and plug points; flag ADR candidates.
-5. Write the manifest, and verify it says exactly what the prose says.
-6. In brownfield, compute divergence and classify every row.
-7. Self-review: names match the map, `allow` is exhaustive, prose and manifest agree, no divergence left unclassified.
-8. Write `docs/architecture/boundaries.md` with `status: draft` in its frontmatter, or amend it; return the decisions your amendment changed.
+5. Write the **Public entries** of each component whose inside should stay private: the files code outside may import (its index, its public module), as a row and as `entry` in the manifest. Declare one only where the documents or the code show it; in brownfield, an import that reaches past a declared entry is a divergence like any other edge.
+6. Write the manifest, and verify it says exactly what the prose says.
+7. In brownfield, compute divergence and classify every row.
+8. Self-review: names match the map, `allow` is exhaustive, prose and manifest agree, no divergence left unclassified.
+9. Write `docs/architecture/boundaries.md` with `status: draft` in its frontmatter, or amend it; return the decisions your amendment changed.

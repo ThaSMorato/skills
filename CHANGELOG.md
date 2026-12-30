@@ -2,6 +2,28 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 26: the design of the codebase
+
+- **One definition of seam.** `skills/tdd/SKILL.md` now uses the one of
+  `architecture/rules/deep-modules.md`: a place where behavior can be changed without editing
+  code at that place. A test stands at a seam, and the rule of testing at agreed seams stays.
+- **A path for code with no test** (`skills/tdd/untested-code.md`): the change points, the
+  outermost seam that already exists, characterization tests there (each shown red by one
+  mutation), the extraction that creates the seam, then tests at the new interface and the
+  characterization replaced. `/tm-tidy <path>` offers it where it used to say "cover it first".
+- **A component declares its public entry.** `templates/boundaries.md` gains Public entries and
+  the manifest key `entry`; `boundary-architect` writes them, and `/tm-guardrails` turns each
+  into a dependency-linter rule: code outside imports only the entry. The rule's shape was run
+  on a small project with `dependency-cruiser`: the import past the entry failed, the import
+  through it and the component's own test passed.
+- **Design it twice** (`skills/ticket-design/design-twice.md`): a node three or more callers
+  will use gets two or three designs from different briefs, compared by depth, locality and
+  leverage, and the choice is a `> Decided:` in the map.
+- **The rules of `docs/declined.md` live in its template.** `/tm-tidy` and `/tm-trim` point at
+  them, and two lines leave the list of lines copied on purpose.
+- On the ceiling list: `skills/ticket-design/SKILL.md` rose from 12,845 to 13,021, and
+  `skills/tidy/SKILL.md` left the list at 9,798 bytes.
+
 ### Wave 25: guardrails and checks
 
 - **The git guard stops a commit that goes around the hooks** (rule `skip-hooks`): `--no-verify`,

@@ -30,7 +30,7 @@ Each criterion shrinks what the next one has to look at, so walk them in this or
 4. **Locality: one behavior spread over more files than it needs.** The *Shotgun Surgery* smell (`code-smells` skill), measured on this diff: which files each behavior touches now, and the smaller set that would hold it.
 
 ## 1. Propose
-**Read `docs/declined.md` first**, when it exists (`references/templates/declined.md` has its format). A proposal that matches a `declined` entry (the same kind of move, over a scope the entry covers) is not proposed again unless its **Revisit when** has happened; say which entries suppressed what (*"skipped 2, per D-004 and D-011"*), so a suppression is never silent.
+**Read `docs/declined.md` first**, by the rules at the top of `references/templates/declined.md`.
 
 **Before proposing**, run the checks the `tidy` skill's Propose step lists (the complexity gate, the owner's written rules, the schema's nulls, the helper in its proposed form, no visible output change, no function only the tests call). Reuse has one more: when the primitive lives where the new code cannot import it (inside another module, below a boundary), consider **moving the value down so both import it** before dropping the reuse; it is a cut only when the diff ends smaller.
 
@@ -45,7 +45,7 @@ A proposal without evidence, one that changes behavior, or one that grows the di
 
 Present the proposals grouped by criterion, in order, as a structured choice. **The user picks which to apply.** None is applied by default.
 
-**When the owner declines a proposal with a reason that will still hold next time**, offer to record it in `docs/declined.md`, so no later run proposes it again. A passing reason ("not now") or a self-evident one is not recorded; a reason that is really an architectural decision is an ADR instead (`$thasmorato-skills:tm-adr-generate`).
+**A proposal the owner declines** is offered for `docs/declined.md` by the same rules.
 
 ## 2. Apply, one at a time
 For each chosen cut, in criterion order:
