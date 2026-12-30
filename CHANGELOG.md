@@ -2,6 +2,29 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 25: guardrails and checks
+
+- **The git guard stops a commit that goes around the hooks** (rule `skip-hooks`): `--no-verify`,
+  `commit -n` alone or in a cluster, `HUSKY=0` and `SKIP=` before git, and a changed
+  `core.hooksPath`. Its message tells the agent to fix what the hook reports.
+- **Fixed: two ways any blocked command got through the guard.** It only looked at what followed
+  `git` at the start of a command, so `GIT_TRACE=1 git reset --hard` and `git -c x=y push` ran.
+  Variables before git and options between git and the subcommand are now read through. The two
+  tests that pinned the bug are skipped, for the owner to delete.
+- **Each check has a time, a count and a ratchet** (`skills/guardrails/checks.md`): the inventory
+  times each command and records how much it examined; the pre-commit hook fits a budget the
+  owner picks; a check that fails today can block on the staged files only; a lint tool is split
+  rule by rule into blocking and reporting, with the count of each reporting rule. `/tm-retro`
+  compares the record with a new run and asks whether a rule that reached zero graduates.
+- **A file size check**, optional (`skills/guardrails/file-size.sh`): fails a staged file over a
+  ceiling of tokens that the commit made longer, skips generated and binary files, and prints
+  how a file of that kind is split, from the stack guide's new "Where code goes when a file grows".
+- **An exception list is a suppression too.** `/tm-implement` does not add a path to a check's
+  exception list to get green, and `review-standards` reports a diff that does.
+- **`/tm-diagnose` hands over the rule that keeps the bug from coming back**, proven red on the
+  bug and green on the fix, when the pattern fits a tool the repository already runs.
+  `skills/diagnose/SKILL.md` rose from 10,666 to 10,869 on the ceiling list.
+
 ### Wave 23: the interview
 
 - **A sensitive surface gets one security question.** When a feature touches sign-in or
