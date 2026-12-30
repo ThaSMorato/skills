@@ -2,6 +2,21 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 20: the owner's steps
+
+- **`/tm-owner-steps`**, a new stage (`skills/owner-steps/SKILL.md`), for the steps only a person
+  can do: a login on a third party's dashboard, a key shown once, a CI secret. It first rules out
+  what an API or a CLI does, then writes a **walk**: each step with the provider's page as its
+  source, what that page omits, and how the step is known done.
+- **The secret never reaches the agent.** The walk is data; one script, `scripts/owner-walk.mjs`,
+  runs it. `run` is typed by the owner in a terminal of their own (it refuses any other shell),
+  asks a secret hidden, refuses a value of the wrong shape and an env file git would commit, and
+  writes the env file. `check` is what the agent runs: per step, whether each variable is there
+  with the right shape and whether a real call accepts it, with every value hidden in what a
+  failed call printed.
+- An SI marked `Done by: owner` and an owner task of the decision map point at the stage; it
+  records the SI in `progress.md` with the check as its evidence, once the owner says so.
+
 ### Wave 28: shallow modules
 
 - **`/tm-analyze shallow [<path>]`** hunts, in code that already exists, the modules worth

@@ -28,7 +28,7 @@ Some efforts are too big for a session and too unclear for an interview: the que
 | prototype | `/tm-prototype`; the owner chooses the variant, never the agent |
 | research | `/tm-research`; it can run in parallel with the other open decisions |
 | someone outside | `/tm-questionnaire`, for the person who has the answer |
-| owner task | something the owner does (evaluate a version, run a flow, ask a person) that unblocks a decision; the map names it and waits |
+| owner task | something the owner does (evaluate a version, run a flow, ask a person) that unblocks a decision; the map names it and waits. A setup with steps (a credential, a dashboard) is walked with `/tm-owner-steps` |
 | as-is | `/tm-analyze`, in brownfield: what is already true here |
 
 ## Rules

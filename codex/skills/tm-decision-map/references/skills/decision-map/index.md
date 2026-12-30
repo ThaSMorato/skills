@@ -26,7 +26,7 @@ Some efforts are too big for a session and too unclear for an interview: the que
 | prototype | `$thasmorato-skills:tm-prototype`; the owner chooses the variant, never the agent |
 | research | `$thasmorato-skills:tm-research`; it can run in parallel with the other open decisions |
 | someone outside | `$thasmorato-skills:tm-questionnaire`, for the person who has the answer |
-| owner task | something the owner does (evaluate a version, run a flow, ask a person) that unblocks a decision; the map names it and waits |
+| owner task | something the owner does (evaluate a version, run a flow, ask a person) that unblocks a decision; the map names it and waits. A setup with steps (a credential, a dashboard) is walked with `$thasmorato-skills:tm-owner-steps` |
 | as-is | `$thasmorato-skills:tm-analyze`, in brownfield: what is already true here |
 
 ## Rules
