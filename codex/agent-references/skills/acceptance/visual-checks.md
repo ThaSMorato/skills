@@ -36,12 +36,20 @@ A screenshot is read by a model, and a model reading a picture sees what it expe
     if (painted !== TRANSPARENT) { surface = painted; break }
   }
   const style = getComputedStyle(el)
-  const isRing = (layer) => layer.includes(surface) && (layer.replace(surface, '').match(/-?[\d.]+px/g) ?? []).some((length) => parseFloat(length) !== 0)
+  // A paint is unseen when every part of it is in the surface's color. A ring is the layers centered
+  // on the element: it keeps one in that color under the visible one (its offset), and the shadow the
+  // element drops to one side is another paint. A border may sit on one side only.
+  const lengthsOf = (layer) => (layer.replace(/rgba?\([^)]*\)/g, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat)
+  const hasSize = (layer) => lengthsOf(layer).some((length) => length !== 0)
+  const centered = (layer) => lengthsOf(layer).slice(0, 2).every((length) => length === 0)
+  const shadows = style.boxShadow.split(/,(?![^(]*\))/).filter(hasSize)
+  const layers = shadows.some(centered) ? shadows.filter(centered) : shadows
+  const sides = ['Top', 'Right', 'Bottom', 'Left'].filter((side) => parseFloat(style[`border${side}Width`]) > 0)
   const paints = {
     fill: style.backgroundColor === surface,
-    border: parseFloat(style.borderTopWidth) > 0 && style.borderTopColor === surface,
+    border: sides.length > 0 && sides.every((side) => style[`border${side}Color`] === surface),
     outline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 && style.outlineColor === surface,
-    ring: style.boxShadow.split(/,(?![^(]*\))/).some(isRing),
+    ring: layers.length > 0 && layers.every((layer) => layer.includes(surface)),
   }
   const sameAsSurface = Object.keys(paints).filter((paint) => paints[paint])
   return { found: true, mediaLoaded: media, inViewport, clippedBy, clickableAtCenter: hit === el || el.contains(hit), sameAsSurface }

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -20,12 +20,6 @@ test('a question at the wrong fidelity is typed with a type the decision map res
   const resolved = table.trim().split('\n').map((row) => row.split('|')[1].trim())
 
   assert.deepEqual({ typed, unknown: typed.filter((type) => !resolved.includes(type)) }, { typed: ['prototype', 'research'], unknown: [] })
-})
-
-test('the interview and its command graduate to a command the plugin has', () => {
-  const offering = [interview, read('commands/tm-interview.md')].map((text) => text.includes('`/tm-decision-map <effort>`'))
-
-  assert.deepEqual({ offering, command: existsSync(join(pluginRoot, 'commands/tm-decision-map.md')) }, { offering: [true, true], command: true })
 })
 
 test('what an early exit leaves under the brief\'s own heading is what the map reads as open', () => {

@@ -43,7 +43,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/domain-model/adr-bar.md`. When the old decisi
 
 ## 3. Find the radius
 1. **The terms.** The words the documents use for the old decision, never a paraphrase: read the section **Was** quotes and the glossaries (`node "${CLAUDE_PLUGIN_ROOT}/scripts/glossary.mjs"`), and take the term, its ids (a requirement, an ADR, a component's name) and the identifier the code gives it. Record them in `terms`.
-2. **The search.** `node "${CLAUDE_PLUGIN_ROOT}/scripts/change-radius.mjs" --term "<term>" --term "<term>"` prints every section that names one: the living documents, the accepted ADRs, the glossaries, and the tickets, node maps and plans, with finished tickets apart under `shipped`.
+2. **The search.** `node "${CLAUDE_PLUGIN_ROOT}/scripts/change-radius.mjs" --term "<term>" --term "<term>"` prints every section that names one: every text file under `docs/` (the living documents and their parts, the features, the accepted ADRs), the glossaries, an open effort's scope, cut and criteria, and the tickets, node maps and plans, with finished tickets apart under `shipped`. What it did not search is under `skipped`, by reason and with the count (pictures, the records of a run, the ADRs that no longer bind, a finished effort): read the reasons, and open by hand a file among them that could hold the decision.
 3. **Read each candidate** and give it one verdict: **false** (it states the old decision), **cites** (it depends on the decision without stating it: checked again after the amendment), or **mentions** (it stays true: out, with the reason in a few words). A term that finds nothing where the decision plainly lives is the wrong term: search again before trusting an empty radius, and compare with `searched`.
 4. **Search what the false sections define.** A false section carries ids of its own (a requirement, a contract, a component). Run the search once more with them: what derives from a false section is in the radius even when it never names the term.
 
@@ -52,7 +52,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/domain-model/adr-bar.md`. When the old decisi
 ## 4. Show the radius and the route
 Before any rewrite, one table per layer (product, architecture, features, ADRs and glossaries, work), a row per section: the document, the section, the words that become false, quoted, and the verdict. Then:
 
-- **the count**: documents and sections in the radius, out of how many were searched;
+- **the count**: documents and sections in the radius, out of how many were searched, and how many files were skipped;
 - **the route**: the `route` the script printed, without the stages whose every section was **mentions**, each command with its arguments, in that order;
 - **the validations**: the pairs with an end in the radius, which `/tm-doc-validate` judges by its delta. The other pairs do not run;
 - **shipped work**: the finished tickets that cite the decision. Their code holds the old decision, and the change needs a ticket for it, which `/tm-tickets <feature>` cuts.

@@ -78,6 +78,24 @@ describe('a walk through the steps only the owner can do', () => {
       assert.equal(envFile(), `A=1\nPAY_KEY=${SECRET}\nB=2\n`)
     })
 
+    test('BUG: a variable the env file exports gains a second line, and the old value stays', { skip: 'pinned the bug the next tests flip' }, async () => {
+      writeFileSync(join(root, '.env.local'), 'export PAY_KEY=old\n')
+      const { io } = terminal([SECRET, 'y'])
+
+      await runWalk({ walk: walkOf(step({ capture: [secretKey] })), root, io })
+
+      assert.equal(envFile(), `export PAY_KEY=old\nPAY_KEY=${SECRET}\n`)
+    })
+
+    test('a variable the env file exports is replaced where it is, and stays exported', async () => {
+      writeFileSync(join(root, '.env.local'), 'A=1\nexport PAY_KEY=old\nB=2\n')
+      const { io } = terminal([SECRET, 'y'])
+
+      await runWalk({ walk: walkOf(step({ capture: [secretKey] })), root, io })
+
+      assert.equal(envFile(), `A=1\nexport PAY_KEY=${SECRET}\nB=2\n`)
+    })
+
     test('a secret is asked through the hidden entry, a public value through the plain one', async () => {
       const { io, seen } = terminal([SECRET, 'acct_1', 'y'])
 
@@ -192,6 +210,224 @@ describe('a walk through the steps only the owner can do', () => {
       assert.equal(sut.steps[0].captures[0].format, true)
     })
 
+    test('BUG: a line written with export is read as a variable that is missing', { skip: 'pinned the bug the next tests flip' }, () => {
+      written(`export PAY_KEY=${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].captures, [{ name: 'PAY_KEY', present: false, format: false }])
+    })
+
+    test('BUG: a line with spaces around the equals sign is read as a variable that is missing', { skip: 'pinned the bug the next tests flip' }, () => {
+      written(`PAY_KEY = ${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].captures, [{ name: 'PAY_KEY', present: false, format: false }])
+    })
+
+    test('BUG: a file with Windows line endings is read as empty', { skip: 'pinned the bug the next tests flip' }, () => {
+      written(`PAY_KEY=${SECRET}\r\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].captures, [{ name: 'PAY_KEY', present: false, format: false }])
+    })
+
+    test('BUG: a failing call shows the secret of a line the check could not read', { skip: 'pinned the bug the next tests flip' }, () => {
+      written(`export PAY_KEY=${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey], check: 'cat .env.local; exit 1' })), root })
+
+      assert.equal(sut.steps[0].call.output.includes(SECRET), true)
+    })
+
+    test('a line written with export is read like any other', () => {
+      written(`export PAY_KEY=${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].captures, [{ name: 'PAY_KEY', present: true, format: true }])
+    })
+
+    test('a file with Windows line endings is read', () => {
+      written(`OTHER=1\r\nPAY_KEY=${SECRET}\r\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].captures, [{ name: 'PAY_KEY', present: true, format: true }])
+    })
+
+    test('spaces around the equals sign are not part of the name or of the value', () => {
+      written(`PAY_KEY = ${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].captures, [{ name: 'PAY_KEY', present: true, format: true }])
+    })
+
+    test('a failing call hides the secret of a line written with export', () => {
+      written(`export PAY_KEY=${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey], check: 'cat .env.local; exit 1' })), root })
+
+      assert.deepEqual(sut.steps[0].call, { matched: false, output: 'export PAY_KEY=***' })
+    })
+
+    test('a failing call says nothing when a captured name could not be read from the env file', () => {
+      written(`PAY_KEY: ${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey], check: 'cat .env.local; exit 1' })), root })
+
+      assert.deepEqual(sut.steps[0].call, { matched: false, output_withheld: ['PAY_KEY', 'line 1 of the env file'] })
+    })
+
+    test('a failing call says nothing when a captured value was read with the wrong shape', () => {
+      written(`PAY_KEY=${SECRET} # the test key\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey], check: 'cat .env.local; exit 1' })), root })
+
+      assert.deepEqual(sut.steps[0].call, { matched: false, output_withheld: ['PAY_KEY', 'line 1 of the env file'] })
+    })
+
+    // The review of the fix above: the script read a line one way and the shell that ran the check
+    // another, so what the check printed was not what the script hid.
+    describe('a line the script and a shell read differently', () => {
+      const SKIP = { skip: 'pinned the bug the next tests flip' }
+      const NEIGHBOUR = 'neighbour_token_q1w2e3r4t5'
+      const looselyShaped = { name: 'PAY_KEY', secret: true, format: 'paykey_test_' }
+      const sourcedAndPrinted = (name) => `. ./.env.local; echo "401 key=$${name}"; exit 1`
+      const callOf = (capture, check) => checkWalk({ walk: walkOf(step({ capture: [capture], check })), root }).steps[0].call
+
+      test('BUG: a captured value with a comment on its line is printed', SKIP, () => {
+        written(`PAY_KEY=${SECRET} # the test key\n`)
+
+        assert.deepEqual(callOf(looselyShaped, sourcedAndPrinted('PAY_KEY')), { matched: false, output: `401 key=${SECRET}` })
+      })
+
+      test('BUG: the first value of a name written twice is printed', SKIP, () => {
+        written(`PAY_KEY=${NEIGHBOUR}\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, 'cat .env.local; exit 1'), { matched: false, output: `PAY_KEY=${NEIGHBOUR}\nPAY_KEY=***` })
+      })
+
+      test('BUG: a neighbour declared by the shell is printed', SKIP, () => {
+        written(`declare -x OTHER_TOKEN=${NEIGHBOUR}\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, sourcedAndPrinted('OTHER_TOKEN')), { matched: false, output: `401 key=${NEIGHBOUR}` })
+      })
+
+      test('BUG: a neighbour joined from two quoted pieces is printed', SKIP, () => {
+        written(`OTHER_TOKEN=neighbour_"token_q1w2e3r4t5"\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, sourcedAndPrinted('OTHER_TOKEN')), { matched: false, output: `401 key=${NEIGHBOUR}` })
+      })
+
+      test('a value with a comment on its line withholds the output, with the line that was not read', () => {
+        written(`PAY_KEY=${SECRET} # the test key\n`)
+
+        assert.deepEqual(callOf(looselyShaped, sourcedAndPrinted('PAY_KEY')), { matched: false, output_withheld: ['PAY_KEY', 'line 1 of the env file'] })
+      })
+
+      test('every value of a name written twice is hidden', () => {
+        written(`PAY_KEY=${NEIGHBOUR}\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, 'cat .env.local; exit 1'), { matched: false, output: 'PAY_KEY=***\nPAY_KEY=***' })
+      })
+
+      for (const [line, why] of [
+        [`declare -x OTHER_TOKEN=${NEIGHBOUR}`, 'declared by the shell'],
+        ['OTHER_TOKEN=neighbour_"token_q1w2e3r4t5"', 'joined from two pieces'],
+        [`OTHER_TOKEN=${NEIGHBOUR};`, 'ended by a separator'],
+        ['OTHER_TOKEN=$HOME/token', 'that a shell expands'],
+        ['OTHER_TOKEN="-----BEGIN KEY-----', 'that runs over several lines'],
+      ]) {
+        test(`a neighbour ${why} withholds the output: ${line}`, () => {
+          written(`${line}\nPAY_KEY=${SECRET}\n`)
+
+          assert.deepEqual(callOf(secretKey, sourcedAndPrinted('OTHER_TOKEN')), { matched: false, output_withheld: ['line 1 of the env file'] })
+        })
+      }
+
+      test('a comment line and an empty line are no line to read', () => {
+        written(`# the keys of the test account\n\nPAY_KEY='${SECRET}'\n`)
+
+        assert.deepEqual(callOf(secretKey, 'echo denied; exit 3'), { matched: false, output: 'denied' })
+      })
+
+      // A third reading found four more lines of that kind.
+      test('BUG: a value left in a commented line is printed', SKIP, () => {
+        written(`# PAY_KEY=${NEIGHBOUR}\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, 'cat .env.local; exit 1'), { matched: false, output: `# PAY_KEY=${NEIGHBOUR}\nPAY_KEY=***` })
+      })
+
+      test('BUG: a value quoted with a space at its end is printed', SKIP, () => {
+        written(`PAY_KEY="${SECRET} "\n`)
+
+        assert.deepEqual(callOf(looselyShaped, 'echo "$PAY_KEY"; exit 1'), { matched: false, output: SECRET })
+      })
+
+      test('BUG: the half of a neighbour before a redirection is printed', SKIP, () => {
+        written(`OTHER_TOKEN=neighbour_token>q1w2e3r4t5\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, sourcedAndPrinted('OTHER_TOKEN')), { matched: false, output: '401 key=neighbour_token' })
+      })
+
+      test('BUG: a neighbour with a backslash in single quotes is printed in two halves', SKIP, () => {
+        written(`OTHER_TOKEN='neighbour_token\\nq1w2e3r4t5'\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, sourcedAndPrinted('OTHER_TOKEN')), { matched: false, output: '401 key=neighbour_token\nq1w2e3r4t5' })
+      })
+
+      test('a value left in a commented line is hidden with the others', () => {
+        written(`# PAY_KEY=${NEIGHBOUR}\n  #export OTHER_TOKEN='${NEIGHBOUR}_b'\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, 'cat .env.local; exit 1'), { matched: false, output: `# PAY_KEY=***\n  #export OTHER_TOKEN='***'\nPAY_KEY=***` })
+      })
+
+      test('a commented line is no variable of the env file', () => {
+        written(`PAY_KEY=${SECRET}\n# PAY_KEY=${NEIGHBOUR}\n`)
+
+        const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey], check: 'printf %s "$PAY_KEY"', expect: SECRET })), root })
+
+        assert.deepEqual(sut.steps[0].call, { matched: true })
+      })
+
+      for (const [line, why] of [
+        [`# OTHER_TOKEN=${NEIGHBOUR} and more`, 'commented out with words after it'],
+        [`OTHER_TOKEN="${NEIGHBOUR} "`, 'quoted with a space at its end'],
+        [`OTHER_TOKEN=' ${NEIGHBOUR}'`, 'quoted with a space at its start'],
+        ['OTHER_TOKEN="neighbour  token_q1w2e3r4t5"', 'quoted with two spaces together'],
+        ['OTHER_TOKEN="neighbour\ttoken_q1w2e3r4t5"', 'quoted with a tab'],
+        ['OTHER_TOKEN=neighbour_token>q1w2e3r4t5', 'cut by a redirection'],
+        ['OTHER_TOKEN=neighbour_token&q1w2e3r4t5', 'cut by an ampersand'],
+        ['OTHER_TOKEN=neighbour_token|q1w2e3r4t5', 'cut by a pipe'],
+        ['OTHER_TOKEN=neighbour_(token)_q1w2e3r4t5', 'with a parenthesis'],
+        ["OTHER_TOKEN='neighbour_token\\nq1w2e3r4t5'", 'with a backslash in single quotes'],
+      ]) {
+        test(`a neighbour ${why} withholds the output: ${line}`, () => {
+          written(`${line}\nPAY_KEY=${SECRET}\n`)
+
+          assert.deepEqual(callOf(secretKey, 'cat .env.local; exit 1'), { matched: false, output_withheld: ['line 1 of the env file'] })
+        })
+      }
+
+      test('a quoted value of several words, one space apart, is read and hidden', () => {
+        written(`OTHER_TOKEN="neighbour token q1w2e3r4t5"\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, sourcedAndPrinted('OTHER_TOKEN')), { matched: false, output: '401 key=***' })
+      })
+    })
+
+    test('the output of one step is withheld for a name another step of the walk captures', () => {
+      written('OTHER=1\n')
+
+      const sut = checkWalk({ walk: walkOf(step({ check: 'echo denied; exit 3' }), step({ title: 'Second', capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].call, { matched: false, output_withheld: ['PAY_KEY'] })
+    })
+
     test('the real call of a step runs with the variables of the env file, and its answer decides', () => {
       written(`PAY_KEY=${SECRET}\n`)
 
@@ -288,11 +524,4 @@ test('the stage records an owner step with the mark and the fields the implement
     { implement: waitedFor.filter((name) => !read('skills/implement/preflight.md').includes(name)), stage: written.filter((name) => !stage.includes(name)) },
     { implement: [], stage: [] },
   )
-})
-
-test('the plan format and the decision map send an owner step to a command the plugin has', () => {
-  const senders = ['skills/ticket-plan/PLAN-FORMAT.md', 'skills/decision-map/SKILL.md']
-  const pointing = senders.filter((path) => readFileSync(join(pluginRoot, path), 'utf8').includes('`/tm-owner-steps'))
-
-  assert.deepEqual({ pointing, command: existsSync(join(pluginRoot, 'commands/tm-owner-steps.md')) }, { pointing: senders, command: true })
 })

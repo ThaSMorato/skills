@@ -19,7 +19,7 @@ user-invocable: false
 **Second opinion.** With `--second-opinion`, read `${CLAUDE_PLUGIN_ROOT}/skills/change-review/second-opinion.md` before the diff: it says what this run is and what it must not read.
 
 ## 2. Compute the diff once
-Write `git diff <fixed-point>...HEAD` (three-dot, vs the merge-base) to a scratch file, and collect the commit list; in worktree mode, write the manifest's diff from the preflight instead, and say there are no commits yet. Every reviewer receives **the path to that file**, not the instruction to compute it: nine agents each running the same diff is nine times the cost for one result, and the same work redone by every lens.
+Write `git diff <fixed-point>...HEAD` (three-dot, vs the merge-base) to a scratch file, and collect the commit list; in worktree mode, write the manifest's diff from the preflight instead, to `.scratch/<feature-slug>/reviews/<NN>-<slug>.run-<n>.diff` (`<n>`: this round's `run`), and say there are no commits yet: the next round compares with that file. Every reviewer receives **the path to that file**, not the instruction to compute it: nine agents each running the same diff is nine times the cost for one result, and the same work redone by every lens.
 
 Beside it, write the list of changed files (`git diff --name-only <fixed-point>...HEAD`; in worktree mode, the manifest) and resolve the standard once: read the routing table of `docs/guidelines.md` and keep the stack guides whose file patterns match a changed file. Every lens receives the file list; `review-standards` receives the guides by path, and reads the router's Non-negotiables itself, which no guide carries. A lens that resolves them itself reads the router and every guide again on each review.
 
@@ -48,7 +48,7 @@ If `/tm-trim` ran, `.scratch/<feature-slug>/trim/<NN>-<slug>.md` has an **Unrequ
 Narrow agents trade precision for recall, and the two costs land here:
 
 - **Duplicates.** A long function is Long Function to the quality lens and a missed convention to the standards lens. Group findings by `file:line`, merge the ones that are the same finding, and keep the clearest naming.
-- **Primed findings.** Each agent is looking for its own subject and will produce plausible material on demand. **Drop any finding without a named rule and a concrete failure scenario**: that is the filter, and applying it is most of what this step does.
+- **Primed findings.** Each agent is looking for its own subject and will produce plausible material on demand. **Drop any finding without a named rule and a concrete failure scenario**: that is the filter, and applying it is most of what this step does. A finding that carries `No written standard` has no rule to name and stands on its failure scenario alone: it stays.
 - **Severity drift.** Each lens believes its own subject matters most. Re-rank across all of them on the shared scale, judging by consequence rather than by which agent reported it. **Lowering a lens's severity needs a reason in the finding:** a `- **Mitigated by:**` line naming what contains it (`file:line` of the guard, the constraint, the caller that never passes that value). With nothing to cite, the lens's severity stands. Findings about **data loss, security or money are never lowered** in synthesis; only the verifier's code check can refute them.
 
 ## 5. Persist

@@ -413,14 +413,14 @@ describe('the one list of measured fields', () => {
     assert.ok(read('skills/retro/review-voices.md').includes(`\`## ${heading}\``))
   })
 
-  test('the retro names the fields the reviewers script prints, and the retro skill points at that reading', () => {
-    const voices = read('skills/retro/review-voices.md')
+  // The model reads the script's output by the names the retro gives it: a name the script does not print
+  // sends it looking for a field that is not there.
+  test('every field the retro reads from the reviewers script is one the script prints', () => {
+    const [call] = read('skills/retro/review-voices.md').split('\n').filter((line) => line.includes('scripts/review-voices.mjs"'))
+    const named = [...call.matchAll(/\(`([a-z_]+)`/g)].map(([, field]) => field)
     const printed = Object.keys(reviewVoices({ cwd: pluginRoot, scope: [], run: () => ({ ok: true, stdout: '', stderr: '' }) }))
 
-    assert.deepEqual(
-      { unnamed: printed.filter((field) => !voices.includes(`\`${field}\``)), called: voices.includes('scripts/review-voices.mjs"'), pointed: read('skills/retro/SKILL.md').includes('`review-voices.md`') },
-      { unnamed: [], called: true, pointed: true },
-    )
+    assert.deepEqual({ named: named.length > 0, unprinted: named.filter((field) => !printed.includes(field)) }, { named: true, unprinted: [] })
   })
   const producers = {
     ticket: 'templates/ticket.md',

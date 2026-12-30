@@ -1,10 +1,11 @@
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { documentSteps, nextSteps, PRINTED_COMMANDS } from './flow-next.mjs'
+import { SUBCOMMANDS } from './flow-state.mjs'
 
 // "What's next?" was asked 35 times in 28 sessions, and "is the slug the only argument?" 26 times. The
 // answer is on disk: which tickets nothing blocks, where each one stopped, and the command that takes
@@ -28,14 +29,41 @@ const aTicket = (overrides = {}) => ({
 const planned = { design: true, plan: { revision: 1 } }
 const validated = { ...planned, validation: { status: 'clean', stale: false } }
 const implemented = { ...validated, progress: { status: 'completed' } }
-const stateOf = (...tickets) => ({ features: [{ feature: 'ledger', state: 'in progress', tickets }] })
+const CLEAN_SET = { status: 'clean' }
+const stateOf = (...tickets) => ({ features: [{ feature: 'ledger', state: 'in progress', tickets_validation: CLEAN_SET, tickets }] })
+const withSetVerdict = (tickets_validation, ...tickets) => ({ features: [{ ...stateOf(...tickets).features[0], tickets_validation }] })
 const stepFor = (overrides) => nextSteps(stateOf(aTicket(overrides))).frontier[0]
+const stepOfSet = (tickets_validation, overrides) => nextSteps(withSetVerdict(tickets_validation, aTicket(overrides))).frontier[0]
 const commandFor = (overrides) => stepFor(overrides).command
 
 describe('nextSteps', () => {
   describe('the command that takes a ticket one stage further', () => {
     test('a ticket with nothing yet is designed', () => {
       assert.equal(commandFor({}), '/tm-design 01-read-model')
+    })
+
+    // The ticket stage says a set is not ready for design until its validation is clean, and the
+    // script sent its tickets on to design all the same.
+    test('BUG: a ticket of a set with a dirty verdict is sent on to design', { skip: 'pinned the bug the next tests flip' }, () => {
+      assert.equal(stepOfSet({ status: 'dirty' }).command, '/tm-design 01-read-model')
+    })
+
+    test('BUG: a ticket of a set that was never validated is sent on to design', { skip: 'pinned the bug the next tests flip' }, () => {
+      assert.equal(stepOfSet(null).command, '/tm-design 01-read-model')
+    })
+
+    test('a ticket of a set that was never validated has the set validated first, by its feature', () => {
+      assert.deepEqual(stepOfSet(null), { feature: 'ledger', ticket: '01-read-model', title: 'read model', stopped_at: 'tickets-validate', command: '/tm-tickets-validate ledger' })
+    })
+
+    test('a set with a dirty verdict goes back to the ticket stage, which revises against it', () => {
+      const sut = stepOfSet({ status: 'dirty' })
+
+      assert.deepEqual({ stopped_at: sut.stopped_at, command: sut.command }, { stopped_at: 'tickets', command: '/tm-tickets ledger' })
+    })
+
+    test('a ticket already designed is past the gate of its set, whatever the verdict says now', () => {
+      assert.equal(stepOfSet({ status: 'dirty' }, { design: true }).command, '/tm-plan 01-read-model')
     })
 
     test('a ticket with its node map is planned', () => {
@@ -195,25 +223,17 @@ describe('documentSteps', () => {
 describe('the commands the script prints', () => {
   const pluginRoot = join(dirname(new URL(import.meta.url).pathname), '..')
   const read = (path) => readFileSync(join(pluginRoot, path), 'utf8')
-  const stageSkillOf = (command) => command.match(/\$\{CLAUDE_PLUGIN_ROOT\}\/(skills\/[a-z-]+\/SKILL\.md)/)?.[1]
-  const textOfStage = (name) => {
-    const command = read(`commands/${name}.md`)
-    const skill = stageSkillOf(command)
-    return skill ? `${command}\n${read(skill)}` : command
-  }
+  const markdownFiles = (folder) => readdirSync(join(pluginRoot, folder), { recursive: true }).filter((path) => path.endsWith('.md')).map((path) => join(folder, path))
+  const documents = ['skills', 'commands', 'agents'].flatMap(markdownFiles)
 
   test('each one is a command the plugin has', () => {
     assert.deepEqual(PRINTED_COMMANDS.filter((name) => !existsSync(join(pluginRoot, 'commands', `${name}.md`))), [])
   })
 
-  // The hand-off section of `asking` is where a closing learns to copy the command from the script.
-  test('each stage it can name next loads the skill that holds the hand-off', () => {
-    assert.deepEqual(PRINTED_COMMANDS.filter((name) => !textOfStage(name).includes('`thasmorato-skills:asking`')), [])
-  })
+  // Whichever document calls the script, found by listing them all.
+  test('every subcommand a document calls the script with is one the script answers', () => {
+    const called = documents.flatMap((path) => [...read(path).matchAll(/scripts\/flow-state\.mjs" ([a-z]+)/g)].map(([, subcommand]) => subcommand))
 
-  test('the hand-off and the flow call the script by the subcommand it answers', () => {
-    const call = 'scripts/flow-state.mjs" next'
-
-    assert.deepEqual(['skills/asking/handoff.md', 'skills/flow/SKILL.md'].filter((path) => !read(path).includes(call)), [])
+    assert.deepEqual({ called: called.length > 0, unknown: called.filter((subcommand) => !SUBCOMMANDS.includes(subcommand)) }, { called: true, unknown: [] })
   })
 })

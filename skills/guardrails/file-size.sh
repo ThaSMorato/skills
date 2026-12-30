@@ -40,18 +40,21 @@ advice_for() {
 
 over_the_ceiling=0
 
-while IFS= read -r -d '' path; do
+# A renamed file is measured against the path it had: moving a long file is not growing it.
+while IFS= read -r -d '' status && IFS= read -r -d '' path; do
+  was_at="$path"
+  [[ "$status" == R* ]] && IFS= read -r -d '' path
   [[ "$path" =~ $GENERATED ]] && continue
   is_binary "$path" && continue
   staged="$(tokens_of "$(git cat-file -s ":$path")")"
   (( staged <= MAX_TOKENS )) && continue
-  before="$(tokens_of "$(git cat-file -s "HEAD:$path" 2>/dev/null || echo 0)")"
+  before="$(tokens_of "$(git cat-file -s "HEAD:$was_at" 2>/dev/null || echo 0)")"
   (( before > MAX_TOKENS && staged <= before )) && continue
   was=""
   (( before > 0 )) && was=" (it was ~$before)"
   printf '%s: ~%s tokens, over the ceiling of %s%s. To split it: %s.\n' "$path" "$staged" "$MAX_TOKENS" "$was" "$(advice_for "$path")" >&2
   over_the_ceiling=1
-done < <(git diff --cached --name-only --diff-filter=ACM -z)
+done < <(git diff --cached --name-status --find-renames --diff-filter=ACMR -z)
 
 if (( over_the_ceiling )); then
   printf 'Split what is named above, or commit a change that leaves the file no longer than it was.\n' >&2

@@ -2,6 +2,126 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 29: the review of the stack
+
+What the review of waves 00 to 28 found, fixed. Each bug was pinned by a test before its fix, and the
+pinned tests stay skipped until the owner has read them.
+
+- **The owner's walk hides only what it read as a shell does.** A line of the env file that starts
+  with `export`, pads its equals sign or ends in CRLF used to be read as missing, so a failing check
+  showed the value in clear. `owner-walk.mjs` reads those and keeps `export` when it rewrites a
+  line. A value counts as read when every reader takes it the same way: bare, with nothing a shell
+  would cut, expand or redirect (`#`, `$`, `;`, `&`, `|`, `<`, `>`, a parenthesis), or whole inside
+  one pair of quotes, with no backslash and no space a shell would drop when it prints the value.
+  Any other line is not read, and while one such line or one captured variable is unread, a failed
+  call comes with `output_withheld` and the names and lines, not with its output. Every value of a
+  name written twice is hidden, and so is the value of a variable someone commented out.
+- **The git guard reads a command the way the shell does.** A `git` on the second line of a command,
+  a flag followed by `;` and a flag in quotes all went through, for every rule (`git push;` too).
+  The guard splits the command in one pass: a line break is a separator, a comment is dropped, a
+  quoted text is one word, and what a `$( )` or a pair of backticks runs is a command of its own,
+  so `git -C "$(pwd)" push` is a push and `git commit -m "$(head -n 1 notes)"` skips no hook. The
+  text handed to `sh -c`, to `eval` or to a shell by `<<<` is read as commands, the shell called by
+  its path or behind its options too. The body of a here-document is data unless a shell reads it:
+  a `bash build.sh &&` on the same line no longer turns a commit message into commands. A rule
+  fires wherever the word `git` stands (behind `sudo`, `xargs`, `if`, inside a substitution, by
+  its path) and reads one command at a time; it may name what the command must also hold and what
+  lets it through. So `clean --force`, `branch -d -f`, `restore -- <path>`, `restore --worktree`,
+  a long option cut short and `config --unset core.hooksPath` are blocked, and `clean -nfd`,
+  `config --get core.hooksPath` and `restore --staged` are not. A variable that switches the hooks
+  off counts when it is set for the git call or exported beside one. The price: an unquoted `git`
+  followed by a guarded word is read as a call, whatever runs it. Two earlier versions of this fix
+  rewrote quoted text one character at a time, which bash 3.2 does in the square of the length: a
+  16 KB quoted argument held every call for 29 seconds. A 30 KB command is answered in under a
+  second now, with sed alone too. It runs on the bash 3.2 of macOS.
+- **The file size check sees a rename.** A file renamed and grown past the ceiling used to pass. It
+  is measured against the path it had, so moving a long file without growing it still passes.
+- **The radius of a change is searched in every file, and says what it skipped.** `change-radius.mjs`
+  looked in a fixed list of paths: a PRD split over files, a subfolder of a feature, an ADR whose
+  status has a capital letter, an ADR that names a requirement only in its frontmatter, and an
+  effort's scope, cut and criteria were left out in silence. It walks `docs/` now and gives each
+  file the stage of its folder; text is told by content, so a YAML contract is searched. In an
+  effort it reads the folders the flow writes, a file in a ticket's folder under that ticket's
+  stage, and names every other folder without opening it: the folder of an effort also holds
+  worktrees and installed dependencies, and reading them all took minutes on a real project. Only
+  a plain file is opened: a link, a pipe, a file the user may not open and a folder named like a
+  document are named, and the search goes on where it used to stop or hang. What is not searched
+  comes under `skipped`, grouped by reason with a count. A term is found in the heading of a
+  section, inside an emphasis and with its words on two lines. A status key in capitals and CRLF
+  line ends are read. A root where nothing was searched exits 1, with why. On two real local
+  projects it searches 2,543 and 127 files, in 3 seconds and under 1, where the old list searched
+  1,358 and 83.
+- **A verdict no longer stands for a plan whose type changed.** `validated-state.mjs` left the whole
+  frontmatter out of its record. The fields the rules are chosen by (a plan's `type` and `gear`, a
+  document's `level`, the ids an ADR binds) are a part of their own, `(frontmatter)`, read in the
+  order of their names; the fields that move by themselves (revision, model, plugin version,
+  harness, instructions, status) and the count of SIs, which follows the body, stay out. A record
+  from before has that part `added` once: both validators keep the verdict then.
+- **The plan check judges a command outside Node, and only where the repository settles it.** A
+  finding of this script costs a plan a round, so a command is `missing` when what it needs is
+  plainly not there, and `not judged` wherever being wrong would send a sound plan back. A runner
+  (`bundle exec`, `go`, `cargo`, `mix`, `rake`, `mvn`, `composer`, `poetry`) is judged by its
+  manifest, sought in the folder the command enters and up to three folders below it, unless it is
+  asked for what needs no project (`go version`). A make target is read behind `-C`, `-j4` and a
+  variable, on a rule line with other targets, and is not judged when the makefile includes
+  another or has a pattern rule. npm runs a script behind `run`, `run-script` and `test` alone;
+  a command of the manager itself (`npm pack`, `yarn workspace`, `bun test`) and a script sent to
+  another package (`-w`, `--filter`) are not judged. A file to run that the repository holds is
+  held; one it does not hold may be the file the plan writes, and is not judged. A command nothing
+  here knows is the project's when `docs/guidelines.md` lists it as written. A `package.json` that
+  is not JSON no longer stops the check. **Item 45 stays narrowed:** its fourth check, a departure
+  from a rule with no `> Decided:`, takes judgement and is not in the script; the validator still
+  reads for it.
+- **`next` holds a ticket at the gate of its set.** A ticket with no node map is sent to
+  `/tm-tickets-validate <feature>` while its set has no verdict, and to `/tm-tickets <feature>`
+  while the verdict is dirty. It used to be sent on to `/tm-design`.
+- **The fifth visual check judges the whole paint.** A ring is the layers centered on the element,
+  and is unseen only when each of them is in the surface's color: the usual ring over an offset
+  passes, and a ring in the surface's color is caught whatever shadow the element drops beside it.
+  A border is read on its four sides, so one on the bottom alone is caught. Run in a real browser
+  on the first three cases.
+- **The review's second round works in worktree mode.** Each round's diff is kept from step 2 of
+  the review, where the first round reads it, as `<NN>-<slug>.run-<n>.diff`; a round that finds none
+  runs as a first review and says so.
+- **A finding with no written standard reaches the review file.** Synthesis dropped every finding
+  without a named rule, and the standards lens was told not to raise one, so `rules_wanted` could
+  only be zero. Such a finding stands on its failure scenario.
+- **An unattended run follows its table.** A row of `asking/unattended.md` replaces what the stage
+  says to do at the same gate; the two contradicted each other on a failure that does not
+  reproduce and on the pinned tests, which are the one skip the implement's ban does not cover.
+- **The phrase pins that came back are gone.** Twelve tests born after wave 00 held that one given
+  stage carries a pointer, or ran over a typed list of stages; two more mixed that with a contract
+  and keep only the contract. What they protected is held from the other side, by rules over every
+  document found by listing: every `/tm-` command a document names is a command the plugin has,
+  every subcommand a document calls `flow-state.mjs` with is one it answers (and the script now
+  refuses a word that is none), and no document names `ToolSearch`. That last ban ran over a typed
+  list of five documents, and two others still named the tool: `agents/researcher.md` and
+  `skills/ticket-design/library-docs.md`, fixed.
+- **`tdd` points at the definition of a seam.** A test made it repeat the sentence of
+  `architecture/rules/deep-modules.md`; it says where a test stands and names that rule.
+- **GitHub folds the generated package.** `.gitattributes` marks `codex/**` as generated: it was
+  1,270 of the 1,519 files of the stack's diff.
+- **Item 50 stays narrowed.** The backlog asked for a test that requires the literal command in
+  every stage's closing. That is the wording of a passage only the model reads, a phrase pin by
+  `docs/anatomy/test-anatomy.md`, so it is not written. What is held: each command the script can
+  print exists, and each call of the script uses a subcommand it answers. The closing of
+  `/tm-acceptance` named two commands with no argument and takes its command from the hand-off
+  now.
+- **The lists of exceptions only go down, and a test holds it.** `AGENTS.md` said a number of
+  `doc-ceiling.json` or `copied-lines.json` is raised only where the review sees it; over this
+  stack nine of fifteen ceilings went up with no review between them. `list-ratchet.mjs` compares
+  both lists with the base branch (the one a pull request targets, or `main`): a number higher
+  than there, or an entry the base does not have, fails `npm test` without a reason written for
+  that very number in `scripts/list-raises.json`. The file opens with the reason of every entry
+  the two lists have today, each raise with its wave and its bytes. CI fetches the history for
+  it. Decided by the owner; a total per folder was left out.
+- **These fixes were reviewed twice before they were merged.** A reader with no stake in them, holding
+  the review's comments, ran the scripts on inputs of its own after each version. The first reading
+  found the guard, the walk, the plan check, the recorded state, the ring and the radius each still
+  wrong in a way their tests did not see; the second, with 465 commands for the guard and 280 runs
+  of the walk, found the guard, the walk, the plan check and the radius wrong again. Both are fixed
+  above, and pinned: 119 tests of this wave are skipped, for the owner to delete.
+
 ### Wave 26: the design of the codebase
 
 - **One definition of seam.** `skills/tdd/SKILL.md` now uses the one of
@@ -714,7 +834,8 @@ sentence, and a document that grew is refused.
   (the estimate was about 209), 100 are deleted, 17 are held by a rule over a folder, 2 became a
   contract, 73 keep only their contract and 120 stay as they were; `scripts/content-rules.test.mjs`
   had nothing left and is gone. The three pins of the 0.7.3 bug, skipped under "delete when read",
-  are deleted now that the owner has read them beside the fix: no test of the suite is skipped.
+  are deleted now that the owner has read them beside the fix: no test of the suite was skipped
+  when this wave closed (later waves skip the tests that pin their own bugs).
   `npm test` runs 532 tests, down from 649.
 
 ## 0.7.3

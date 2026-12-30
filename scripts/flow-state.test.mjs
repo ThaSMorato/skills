@@ -65,6 +65,9 @@ describe('flowState and resolveTicket', () => {
     )
   })
 
+  const SET_VERDICT = '.scratch/ledger/tickets-validation.md'
+  const CLEAN = '---\nkind: tickets-validation\nstatus: clean\n---\n'
+
   test('what is next is read from the disk: the ticket nothing blocks, its command, and the one that waits', () => {
     ticket('ledger', '01-read-model')
     put('.scratch/ledger/design/01-read-model.md', '# Node map\n')
@@ -80,6 +83,7 @@ describe('flowState and resolveTicket', () => {
 
   test('the next subcommand prints the answer as JSON, and names a ticket that does not exist on stderr', () => {
     ticket('ledger', '01-read-model')
+    put(SET_VERDICT, CLEAN)
     const script = join(dirname(new URL(import.meta.url).pathname), 'flow-state.mjs')
     const run = (...args) => spawnSync('node', [script, 'next', ...args, '--root', repo], { encoding: 'utf8' })
 
@@ -95,8 +99,30 @@ describe('flowState and resolveTicket', () => {
   test('asked about a ticket by a loose name, what is next answers for that one', () => {
     ticket('ledger', '01-read-model')
     ticket('ledger', '02-export')
+    put(SET_VERDICT, CLEAN)
 
     assert.deepEqual(whatIsNext({ cwd: repo, text: 'export' }).frontier.map(({ command }) => command), ['/tm-design 02-export'])
+  })
+
+  test('a ticket set with no verdict on disk is validated before any of its tickets is designed', () => {
+    ticket('ledger', '01-read-model')
+
+    assert.deepEqual(whatIsNext({ cwd: repo }).frontier.map(({ command }) => command), ['/tm-tickets-validate ledger'])
+  })
+
+  test('a ticket set whose verdict on disk is dirty goes back to the ticket stage', () => {
+    ticket('ledger', '01-read-model')
+    put(SET_VERDICT, '---\nkind: tickets-validation\nstatus: dirty\n---\n')
+
+    assert.deepEqual(whatIsNext({ cwd: repo }).frontier.map(({ command }) => command), ['/tm-tickets ledger'])
+  })
+
+  test('a word that is no subcommand is refused, with the ones the script answers', () => {
+    const script = join(dirname(new URL(import.meta.url).pathname), 'flow-state.mjs')
+
+    const sut = spawnSync('node', [script, 'nxt', '--root', repo], { encoding: 'utf8' })
+
+    assert.deepEqual({ status: sut.status, error: sut.stderr.trim() }, { status: 1, error: '"nxt" is no subcommand of flow-state.mjs: it answers resolve, next, or the whole state with none' })
   })
 
   test('a name that fits two tickets is refused with both', () => {

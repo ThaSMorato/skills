@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A validator's verdict is for one version of what it read. This records that version part by part
-// (each section of the second and third level, hashed), and says which parts changed since a recorded
-// one, so the next run judges the delta and leaves the other parts with the verdict they had.
+// (the frontmatter fields the rules are chosen by, and each section of the second and third level,
+// hashed), and says which parts changed since a recorded one, so the next run judges the delta and leaves the other parts with the verdict they had.
 // Usage: node validated-state.mjs <document>...                          (prints the table to record)
 //        node validated-state.mjs --since <validation file> <document>...  (prints the delta as JSON)
 // No dependencies beyond the Node standard library.
@@ -13,6 +13,13 @@ import { fileURLToPath } from 'node:url'
 
 export const STATE_HEADING = '## Validated state'
 const TOP = '(top)'
+const FRONTMATTER_PART = '(frontmatter)'
+// The parts no heading of the document opens: their name is this script's, not the author's.
+export const PARTS_WITH_NO_HEADING = [TOP, FRONTMATTER_PART]
+// A run rewrites these, the gate sets the status after the verdict, and the count of SIs follows a body
+// that is recorded part by part: none of them is what was judged.
+const MOVES_BY_ITSELF = ['revision', 'plan_revision', 'model', 'plugin_version', 'harness', 'instructions', 'status', 'sis_planned']
+const FIELD = /^([A-Za-z_][\w-]*):/
 const FRONTMATTER = /^---\n[\s\S]*?\n---\n/
 const SECTION_HEADING = /^#{2,3} (.+?)\s*$/
 const FENCE = /^\s*(```|~~~)/
@@ -20,11 +27,33 @@ const STATE_ROW = /^\| (.+) \| ([0-9a-f]{12}) \|$/
 
 const hashOf = (lines) => createHash('sha256').update(lines.join('\n').trim()).digest('hex').slice(0, 12)
 
-// The frontmatter is left out: a revision number or a model id that moved is not what was judged.
+// A field with the lines written under it: a list, a folded text.
+function fieldsOf(lines) {
+  const fields = []
+  for (const line of lines) {
+    const name = line.match(FIELD)?.[1]
+    if (name) fields.push({ name, lines: [line] })
+    else fields.at(-1)?.lines.push(line)
+  }
+  return fields
+}
+
+// The lines of a frontmatter a verdict stands on: a field that moves by itself is left out, and the
+// rest is read in the order of the names, so the same fields written in another order are the same.
+function judgedFields(lines) {
+  const judged = fieldsOf(lines).filter(({ name }) => !MOVES_BY_ITSELF.includes(name))
+  return judged.sort((one, other) => one.name.localeCompare(other.name)).flatMap((field) => field.lines)
+}
+
+// A frontmatter ends on its closing fence and the line break after it.
+const betweenTheFences = (frontmatter) => frontmatter.split('\n').slice(1, -2)
+
 function sectionsOf(text) {
-  const body = text.replace(FRONTMATTER, '')
-  const linesBefore = text.slice(0, text.length - body.length).split('\n').length - 1
-  const sections = [{ heading: TOP, firstLine: linesBefore + 1, lines: [] }]
+  const frontmatter = text.match(FRONTMATTER)?.[0] ?? ''
+  const body = text.slice(frontmatter.length)
+  const linesBefore = frontmatter.split('\n').length - 1
+  const fields = frontmatter ? [{ heading: FRONTMATTER_PART, firstLine: 2, lines: betweenTheFences(frontmatter) }] : []
+  const sections = [...fields, { heading: TOP, firstLine: linesBefore + 1, lines: [] }]
   let fenced = false
   body.split('\n').forEach((line, index) => {
     if (FENCE.test(line)) fenced = !fenced
@@ -49,10 +78,13 @@ export function documentParts(text) {
   return numberRepeated(sectionsOf(text))
 }
 
-/** Every part of the documents, as `<path>#<heading>`, with the hash of its text. */
+const judgedLinesOf = ({ heading, lines }) => (heading === FRONTMATTER_PART ? judgedFields(lines) : lines)
+const holdsSomethingJudged = (part) => part.heading !== FRONTMATTER_PART || judgedLinesOf(part).length > 0
+
+/** Every part of the documents, as `<path>#<heading>`, with the hash of what a verdict stands on in it. */
 export function validatedState({ root, documents }) {
   return documents.flatMap((document) =>
-    documentParts(readFileSync(join(root, document), 'utf8')).map(({ heading, lines }) => ({ part: `${document}#${heading}`, sha256: hashOf(lines) })),
+    documentParts(readFileSync(join(root, document), 'utf8')).filter(holdsSomethingJudged).map((part) => ({ part: `${document}#${part.heading}`, sha256: hashOf(judgedLinesOf(part)) })),
   )
 }
 

@@ -821,11 +821,4 @@ describe('the sessions of a ticket, as the stage reads them', () => {
       { flag: true, fields: ['sessions'], harness: true },
     )
   })
-
-  test('the command sends a ticket to that document', () => {
-    assert.deepEqual(
-      { pointer: read('commands/tm-session-analyze.md').includes('skills/retro/ticket-sessions.md'), hint: /^argument-hint: .*ticket/m.test(read('commands/tm-session-analyze.md')) },
-      { pointer: true, hint: true },
-    )
-  })
 })

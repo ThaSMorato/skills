@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url'
 const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'guardrails', 'file-size.sh')
 const CEILING = { FILE_SIZE_MAX_TOKENS: '100' }
 const tokens = (count) => 'x'.repeat(count * 4)
+// Rows git can match one by one, so a file moved and edited is still seen as the same file. Ten rows are 25 tokens.
+const rows = (count) => Array.from({ length: count }, (_, row) => `row ${String(row).padStart(5, '0')}\n`).join('')
 
 describe('the file size check', () => {
   let repo
@@ -71,6 +73,55 @@ describe('the file size check', () => {
     const sut = check()
 
     assert.deepEqual({ status: sut.status, was: /~320 tokens, over the ceiling of 100 \(it was ~300\)/.test(sut.stderr) }, { status: 1, was: true })
+  })
+
+  test('BUG: a file renamed and grown past the ceiling passes', { skip: 'pinned the bug the next test flips' }, () => {
+    committed('src/orders.ts', rows(30))
+    git('mv', 'src/orders.ts', 'src/order-list.ts')
+    stage('src/order-list.ts', rows(50))
+
+    assert.equal(check().status, 0)
+  })
+
+  test('a file renamed and grown past the ceiling fails, under its new name', () => {
+    committed('src/orders.ts', rows(30))
+    git('mv', 'src/orders.ts', 'src/order-list.ts')
+    stage('src/order-list.ts', rows(50))
+
+    const sut = check()
+
+    assert.deepEqual({ status: sut.status, named: /^src\/order-list\.ts: ~125 tokens, over the ceiling of 100 \(it was ~75\)/.test(sut.stderr) }, { status: 1, named: true })
+  })
+
+  test('a file that was already over the ceiling can be renamed without growing', () => {
+    committed('src/legacy.ts', rows(60))
+    git('mv', 'src/legacy.ts', 'src/legacy-orders.ts')
+
+    assert.equal(check().status, 0)
+  })
+
+  test('a rename is seen whatever the repository sets for showing renames', () => {
+    git('config', 'diff.renames', 'false')
+    committed('src/legacy.ts', rows(60))
+    git('mv', 'src/legacy.ts', 'src/legacy-orders.ts')
+
+    assert.equal(check().status, 0)
+  })
+
+  test('a file staged beside a renamed one is still looked at', () => {
+    committed('src/orders.ts', rows(30))
+    git('mv', 'src/orders.ts', 'src/a-order-list.ts')
+    stage('src/z-new.ts', rows(50))
+
+    assert.match(check().stderr, /^src\/z-new\.ts: ~125 tokens/)
+  })
+
+  test('a renamed path with a space in it is read whole', () => {
+    committed('src/old name.ts', rows(30))
+    git('mv', 'src/old name.ts', 'src/new name.ts')
+    stage('src/new name.ts', rows(50))
+
+    assert.match(check().stderr, /^src\/new name\.ts: ~125 tokens/)
   })
 
   test('a file changed in the working tree and not staged is not looked at', () => {

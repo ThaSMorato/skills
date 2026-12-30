@@ -14,7 +14,7 @@
 
 **Never decided here, whatever the documents seem to say:** a change of scope; a conflict between an ADR, the plan and the ticket that their order does not settle; a product choice; a value no source gives; a consent a tool requires; an act that leaves the machine or cannot be undone (a push, a pull request, the tracker, deleting data). Each is flagged or becomes the run's question, as its row below says.
 
-**The prompt that started the run wins on two subjects:** what this session cannot do (the base of the branch, a browser, a time limit, who commits) and what happens between stages (which one comes next, who starts it). When it says a means is missing, do what the gate's row says without it and flag what went unchecked. **How a stage works inside is this plugin's**: the steps of the stage hold.
+**The prompt that started the run wins on two subjects:** what this session cannot do (the base of the branch, a browser, a time limit, who commits) and what happens between stages (which one comes next, who starts it). When it says a means is missing, do what the gate's row says without it and flag what went unchecked. **How a stage works inside is this plugin's**: the steps of the stage hold, except at a gate of the table below. There the row replaces what the stage says to do at that gate (stop, ask, wait for the owner's OK): the stage wrote it for an owner who is present.
 
 Nothing is recorded as a standing answer in this session: there is no owner to say yes.
 
@@ -31,7 +31,7 @@ Nothing is recorded as a standing answer in this session: there is no owner to s
 | implement | a failure that does not reproduce | Look for the cause first. When it is not found: *not reproduced*, with the runs, the log and the machine's load; flag it and go on. |
 | implement | an SI only the owner does (`Done by: owner`) | Not run. Flag it with the SIs that wait on it, and go on with the rest. |
 | implement | three failed attempts, or a defect of the plan | The run's question, after the SIs that do not depend on it. |
-| tdd | removing the pinned tests | They stay, skipped, under a title that says to delete them once read, and are flagged. Never removed here. |
+| tdd | removing the pinned tests | They stay, skipped, under a title that says to delete them once read, and are flagged: the one skip the implement's ban on skipped tests does not cover. Never removed here. |
 | tdd | the seams | Decide from the plan and record. |
 | diagnose | no feedback loop can be built | The run's question, with what was tried. |
 | acceptance | the server is down | Start it when `## Workspace` allows; otherwise every item that needs it is *not verified*, flagged. |
