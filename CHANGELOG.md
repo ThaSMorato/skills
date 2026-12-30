@@ -2,6 +2,25 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 29: the review of the stack
+
+What the review of waves 00 to 28 found, fixed. Each bug was pinned by a test before its fix, and the
+pinned tests stay skipped until the owner has read them.
+
+- **The owner's walk reads the env file another tool wrote.** A line that starts with `export`, pads
+  its equals sign or ends in CRLF used to be read as missing, so a failing check showed the value in
+  clear. `owner-walk.mjs` reads the three shapes and keeps `export` when it rewrites a line. While a
+  captured variable is missing or has the wrong shape, a failed call comes with `output_withheld`
+  and the names, not with its output: a value the script did not read cannot be hidden.
+- **The git guard reads a command the way the shell does.** A `git` on the second line of a command,
+  behind `env` or `command`, after `then` or `do`, a flag followed by `;` and a flag in quotes all
+  went through, for every rule (`git push;` too). Lines are separate commands now, a quoted word is
+  still that word, and the body of a here-document is data unless it feeds a shell. A variable that
+  switches the hooks off counts when it is set for the git call or exported beside one:
+  `git status && SKIP=flake8 pre-commit run` is no longer blocked.
+- **The file size check sees a rename.** A file renamed and grown past the ceiling used to pass. It
+  is measured against the path it had, so moving a long file without growing it still passes.
+
 ### Wave 26: the design of the codebase
 
 - **One definition of seam.** `skills/tdd/SKILL.md` now uses the one of

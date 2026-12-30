@@ -13,7 +13,8 @@ import { Writable } from 'node:stream'
 export const SUBCOMMANDS = ['run', 'check']
 
 const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
-const ENV_LINE = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/
+// An env file another tool wrote may export its variables, pad the equals sign and end its lines in CRLF.
+const ENV_LINE = /^\s*(export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/
 const REQUIRED_OF_A_STEP = ['source', 'done_when']
 const ANY_SHAPE = ''
 const OUTPUT_SHOWN = 200
@@ -103,24 +104,23 @@ async function answerFor(capture, io) {
 const envTextOf = (envPath) => (existsSync(envPath) ? readFileSync(envPath, 'utf8') : '')
 
 function withVariable(envText, name, value) {
-  const line = `${name}=${value}`
   const lines = envText.split('\n')
-  const at = lines.findIndex((existing) => existing.startsWith(`${name}=`))
-  if (at === -1) return `${envText}${envText === '' || envText.endsWith('\n') ? '' : '\n'}${line}\n`
-  lines[at] = line
+  const at = lines.findIndex((existing) => existing.match(ENV_LINE)?.[2] === name)
+  if (at === -1) return `${envText}${envText === '' || envText.endsWith('\n') ? '' : '\n'}${name}=${value}\n`
+  lines[at] = `${lines[at].match(ENV_LINE)[1] ?? ''}${name}=${value}`
   return lines.join('\n')
 }
 
 export function checkWalk({ walk, root, confirmed = [] }) {
   const variables = walk.env_file ? variablesOf(join(root, walk.env_file)) : {}
-  const secrets = hiddenValuesOf(walk, variables)
-  const steps = walk.steps.map((step) => (step.capture?.length || step.check ? checkedByScript(step, { variables, secrets, root }) : confirmedByOwner(step, confirmed)))
+  const shown = { variables, secrets: hiddenValuesOf(walk, variables), unread: capturesNotRead(walk, variables), root }
+  const steps = walk.steps.map((step) => (step.capture?.length || step.check ? checkedByScript(step, shown) : confirmedByOwner(step, confirmed)))
   return { walk: walk.walk, done: steps.every(({ status }) => status === 'done'), steps }
 }
 
 function variablesOf(envPath) {
   const pairs = envTextOf(envPath).split('\n').map((line) => line.match(ENV_LINE)).filter(Boolean)
-  return Object.fromEntries(pairs.map(([, name, value]) => [name, value.replace(/^(["'])(.*)\1$/, '$2')]))
+  return Object.fromEntries(pairs.map(([, , name, value]) => [name, value.replace(/^(["'])(.*)\1$/, '$2')]))
 }
 
 // What a call prints is shown to the agent when it fails. Every value this walk captured is hidden in
@@ -131,9 +131,13 @@ function hiddenValuesOf(walk, variables) {
   return [...new Set([...captured, ...long])].filter(Boolean).sort((a, b) => b.length - a.length)
 }
 
-function checkedByScript(step, { variables, secrets, root }) {
-  const captures = (step.capture ?? []).map((capture) => shapeOf(capture, variables[capture.name]))
-  const call = step.check ? callOf(step, { variables, secrets, root }) : undefined
+// A value this script did not read with its shape cannot be hidden: it may sit in the file in a form
+// the reading missed. While one capture of the walk is in that state, no call's output is shown.
+const capturesNotRead = (walk, variables) => capturesOf(walk).filter((capture) => !shapeOf(capture, variables[capture.name]).format).map(({ name }) => name)
+
+function checkedByScript(step, shown) {
+  const captures = (step.capture ?? []).map((capture) => shapeOf(capture, shown.variables[capture.name]))
+  const call = step.check ? callOf(step, shown) : undefined
   const passed = captures.every(({ present, format }) => present && format) && (call?.matched ?? true)
   return { title: step.title, done_when: step.done_when, status: passed ? 'done' : 'waiting', by: 'check', ...(captures.length && { captures }), ...(call && { call }) }
 }
@@ -143,11 +147,12 @@ function shapeOf(capture, value) {
   return { name: capture.name, present, format: present && new RegExp(capture.format ?? ANY_SHAPE).test(value) }
 }
 
-function callOf(step, { variables, secrets, root }) {
+function callOf(step, { variables, secrets, unread, root }) {
   const ran = spawnSync('sh', ['-c', step.check], { cwd: root, env: { ...process.env, ...variables }, encoding: 'utf8', timeout: CALL_TIMEOUT_MS })
   const answer = (ran.stdout ?? '').trim()
   const matched = step.expect === undefined ? ran.status === 0 : answer === step.expect
   if (matched) return { matched }
+  if (unread.length) return { matched, output_withheld: unread }
   const said = ran.error ? ran.error.message : answer || (ran.stderr ?? '').trim()
   return { matched, output: secrets.reduce((text, secret) => text.replaceAll(secret, HIDDEN), said).slice(0, OUTPUT_SHOWN) }
 }

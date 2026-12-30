@@ -78,6 +78,24 @@ describe('a walk through the steps only the owner can do', () => {
       assert.equal(envFile(), `A=1\nPAY_KEY=${SECRET}\nB=2\n`)
     })
 
+    test('BUG: a variable the env file exports gains a second line, and the old value stays', { skip: 'pinned the bug the next tests flip' }, async () => {
+      writeFileSync(join(root, '.env.local'), 'export PAY_KEY=old\n')
+      const { io } = terminal([SECRET, 'y'])
+
+      await runWalk({ walk: walkOf(step({ capture: [secretKey] })), root, io })
+
+      assert.equal(envFile(), `export PAY_KEY=old\nPAY_KEY=${SECRET}\n`)
+    })
+
+    test('a variable the env file exports is replaced where it is, and stays exported', async () => {
+      writeFileSync(join(root, '.env.local'), 'A=1\nexport PAY_KEY=old\nB=2\n')
+      const { io } = terminal([SECRET, 'y'])
+
+      await runWalk({ walk: walkOf(step({ capture: [secretKey] })), root, io })
+
+      assert.equal(envFile(), `A=1\nexport PAY_KEY=${SECRET}\nB=2\n`)
+    })
+
     test('a secret is asked through the hidden entry, a public value through the plain one', async () => {
       const { io, seen } = terminal([SECRET, 'acct_1', 'y'])
 
@@ -190,6 +208,86 @@ describe('a walk through the steps only the owner can do', () => {
       const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
 
       assert.equal(sut.steps[0].captures[0].format, true)
+    })
+
+    test('BUG: a line written with export is read as a variable that is missing', { skip: 'pinned the bug the next tests flip' }, () => {
+      written(`export PAY_KEY=${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].captures, [{ name: 'PAY_KEY', present: false, format: false }])
+    })
+
+    test('BUG: a file with Windows line endings is read as empty', { skip: 'pinned the bug the next tests flip' }, () => {
+      written(`PAY_KEY=${SECRET}\r\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].captures, [{ name: 'PAY_KEY', present: false, format: false }])
+    })
+
+    test('BUG: a failing call shows the secret of a line the check could not read', { skip: 'pinned the bug the next tests flip' }, () => {
+      written(`export PAY_KEY=${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey], check: 'cat .env.local; exit 1' })), root })
+
+      assert.equal(sut.steps[0].call.output.includes(SECRET), true)
+    })
+
+    test('a line written with export is read like any other', () => {
+      written(`export PAY_KEY=${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].captures, [{ name: 'PAY_KEY', present: true, format: true }])
+    })
+
+    test('a file with Windows line endings is read', () => {
+      written(`OTHER=1\r\nPAY_KEY=${SECRET}\r\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].captures, [{ name: 'PAY_KEY', present: true, format: true }])
+    })
+
+    test('spaces around the equals sign are not part of the name or of the value', () => {
+      written(`PAY_KEY = ${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].captures, [{ name: 'PAY_KEY', present: true, format: true }])
+    })
+
+    test('a failing call hides the secret of a line written with export', () => {
+      written(`export PAY_KEY=${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey], check: 'cat .env.local; exit 1' })), root })
+
+      assert.deepEqual(sut.steps[0].call, { matched: false, output: 'export PAY_KEY=***' })
+    })
+
+    test('a failing call says nothing when a captured name could not be read from the env file', () => {
+      written(`PAY_KEY: ${SECRET}\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey], check: 'cat .env.local; exit 1' })), root })
+
+      assert.deepEqual(sut.steps[0].call, { matched: false, output_withheld: ['PAY_KEY'] })
+    })
+
+    test('a failing call says nothing when a captured value was read with the wrong shape', () => {
+      written(`PAY_KEY=${SECRET} # the test key\n`)
+
+      const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey], check: 'cat .env.local; exit 1' })), root })
+
+      assert.deepEqual(sut.steps[0].call, { matched: false, output_withheld: ['PAY_KEY'] })
+    })
+
+    test('the output of one step is withheld for a name another step of the walk captures', () => {
+      written('OTHER=1\n')
+
+      const sut = checkWalk({ walk: walkOf(step({ check: 'echo denied; exit 3' }), step({ title: 'Second', capture: [secretKey] })), root })
+
+      assert.deepEqual(sut.steps[0].call, { matched: false, output_withheld: ['PAY_KEY'] })
     })
 
     test('the real call of a step runs with the variables of the env file, and its answer decides', () => {

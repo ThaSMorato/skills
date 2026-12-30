@@ -103,6 +103,55 @@ for (const command of runsTheHooks) {
   })
 }
 
+// The guard read one line and one bare word: a flag that ends at a separator or sits in quotes, a `git`
+// on the second line of a command, and one behind `env` all went through. Every rule was affected.
+const wentThrough = ['git commit --no-verify;', 'git commit "--no-verify" -m x', 'cd repo\ngit commit -n -m x', 'cd repo\ngit push --force', 'env HUSKY=0 git commit -m x', 'git push; echo done']
+
+for (const command of wentThrough) {
+  test(`BUG: runs, though it is blocked when written plainly: ${JSON.stringify(command)}`, { skip: 'pinned the bug the next tests flip' }, () => {
+    assert.equal(runHook(command).status, 0)
+  })
+}
+
+test('BUG: a variable that belongs to another command blocks the git call beside it', { skip: 'pinned the bug the next tests flip' }, () => {
+  assert.equal(runHook('git status && SKIP=flake8 pre-commit run').status, 2)
+})
+
+const blockedHoweverWritten = [
+  ...wentThrough,
+  'git commit \\\n  --no-verify -m x',
+  'if true; then git push; fi',
+  'for b in a b; do git branch -D "$b"; done',
+  '(git stash drop)',
+  'command git push',
+  "git commit '--no-verify' -m x",
+  'cat <<<word\ngit push',
+  'bash <<EOF\ngit push\nEOF',
+  'cat <<-EOF\n\ta note\n\tEOF\ngit push',
+  'export SKIP=eslint; git commit -m fix',
+]
+
+for (const command of blockedHoweverWritten) {
+  test(`blocks, however it is written: ${JSON.stringify(command)}`, () => {
+    assert.equal(runHook(command).status, 2)
+  })
+}
+
+const dataNotCommands = [
+  'git status && SKIP=flake8 pre-commit run',
+  'HUSKY=0 npm ci && git commit -m fix',
+  "echo 'wait; git push now'",
+  'git commit -m "$(cat <<\'EOF\'\nfix: the guard\n\ngit push --force is blocked now\nEOF\n)"',
+  'git commit -m "fix: the guard\ngit push --force is blocked now"',
+  'cat <<-EOF > notes.txt\n\tgit reset --hard\n\tEOF\ngit status',
+]
+
+for (const command of dataNotCommands) {
+  test(`allows, since what it names is data or another command's: ${JSON.stringify(command)}`, () => {
+    assert.equal(runHook(command).status, 0)
+  })
+}
+
 test('a push that skips the hooks stays blocked where pushing was allowed', () => {
   assert.equal(runHook('git push --no-verify origin feature', { GIT_GUARD_ALLOW: 'push' }).status, 2)
 })
@@ -127,13 +176,21 @@ test('a pattern can be allowed back through GIT_GUARD_ALLOW', () => {
   assert.equal(runHook('git push origin feature', { GIT_GUARD_ALLOW: 'push' }).status, 0)
 })
 
-test('without jq, python3 or node it still reads the command, and still skips quoted text', () => {
+function coreToolsOnly() {
   const bin = mkdtempSync(join(tmpdir(), 'git-guard-'))
   for (const tool of ['bash', 'cat', 'sed']) {
     symlinkSync(execFileSync('which', [tool], { encoding: 'utf8' }).trim(), join(bin, tool))
   }
-  const onlyCoreTools = { PATH: bin }
+  return { PATH: bin }
+}
+
+test('without jq, python3 or node it still reads the command, and still skips quoted text', () => {
+  const onlyCoreTools = coreToolsOnly()
 
   assert.equal(runHook('git reset --hard', onlyCoreTools).status, 2)
   assert.equal(runHook('echo "git push"', onlyCoreTools).status, 0)
+})
+
+test('without jq, python3 or node a command on the second line is still read', () => {
+  assert.equal(runHook('cd repo\ngit push --force', coreToolsOnly()).status, 2)
 })
