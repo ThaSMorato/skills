@@ -66,6 +66,8 @@ pinned tests stay skipped until the owner has read them.
   `skills/ticket-design/library-docs.md`, fixed.
 - **`tdd` points at the definition of a seam.** A test made it repeat the sentence of
   `architecture/rules/deep-modules.md`; it says where a test stands and names that rule.
+- **GitHub folds the generated package.** `.gitattributes` marks `codex/**` as generated: it was
+  1,270 of the 1,519 files of the stack's diff.
 - **Item 50 stays narrowed.** The backlog asked for a test that requires the literal command in
   every stage's closing. That is the wording of a passage only the model reads, a phrase pin by
   `docs/anatomy/test-anatomy.md`, so it is not written. What is held: each command the script can
