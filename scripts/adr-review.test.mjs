@@ -20,10 +20,6 @@ describe('the review of the accepted ADRs', () => {
     assert.deepEqual(lacking('--review', COMMAND, ANALYZER, FLOW_CHECKS), [])
   })
 
-  test('the analyzer in that mode follows the review file', () => {
-    assert.deepEqual(lacking('${CLAUDE_PLUGIN_ROOT}/' + REVIEW, ANALYZER), [])
-  })
-
   test('the record is written where the command and the flow look for it', () => {
     assert.deepEqual(lacking('`docs/validation/adr-review.md`', REVIEW, COMMAND, FLOW_CHECKS), [])
   })

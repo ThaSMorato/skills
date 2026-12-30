@@ -12,7 +12,7 @@ Look for `docs/research/libraries/<library>@<version>.md`. If it exists for **th
 
 ## 3. Read the docs of that version
 In order of preference:
-- **A documentation tool that takes a version**, when one is available (Context7 through `ToolSearch`, for instance), asked for the exact version;
+- **A documentation tool that takes a version**, when one is available (Context7, for instance), asked for the exact version;
 - **the package's own files as installed**: its README, its docs folder and its type definitions or source under the dependency directory (`node_modules/<library>/`, the gem's path from `bundle info`, the module cache);
 - **the official docs for that version**, when the site keeps versioned pages.
 

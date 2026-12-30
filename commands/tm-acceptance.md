@@ -13,4 +13,4 @@ With `unattended`, read `${CLAUDE_PLUGIN_ROOT}/skills/asking/unattended.md` befo
 
 Preflight: the ticket's `progress.md` has `status: completed` and a review file exists for it. Run this after the review fixes and `/tm-tidy`, because a later change to production code makes the record stale.
 
-Postflight: one line per AC first, then the path to the acceptance file, the counts by verdict, the `capture only` verdicts, the means provided and whether each was put back, every failure and every item not verified (each quoted), the criteria absorbed into the feature's docs (each with the rule it became and its test) or still waiting on other tickets, and the next step, `/tm-walkthrough` or `/tm-pr`.
+Postflight: one line per AC first, then the path to the acceptance file, the counts by verdict, the `capture only` verdicts, the means provided and whether each was put back, every failure and every item not verified (each quoted), the criteria absorbed into the feature's docs (each with the rule it became and its test) or still waiting on other tickets, and the next step: the command the hand-off prints for this ticket, with its arguments (`/tm-walkthrough` or `/tm-pr`).

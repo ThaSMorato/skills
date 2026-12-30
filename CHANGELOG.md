@@ -27,7 +27,8 @@ pinned tests stay skipped until the owner has read them.
   file the stage of its folder; text is told by content, so a YAML contract is searched. What is not
   searched (pictures, the records of a run, ADRs that no longer bind, a finished effort) comes under
   `skipped`, grouped by reason with a count. A root with nothing to search exits 1. On two real
-  local projects it searched 2,143 and 109 files where the old list reached a fraction of them.
+  local projects, for two broad terms, it searched 2,143 and 109 files where the old list searched
+  1,358 and 83, and found 297 and 16 documents naming them where the old one found 15 and 10.
 - **A verdict no longer stands for a plan whose type changed.** `validated-state.mjs` left the whole
   frontmatter out of its record. The fields the rules are chosen by (a plan's `type` and `gear`, a
   document's `level`, the ids an ADR binds) are a part of their own, `(frontmatter)`; the fields
@@ -55,6 +56,21 @@ pinned tests stay skipped until the owner has read them.
 - **An unattended run follows its table.** A row of `asking/unattended.md` replaces what the stage
   says to do at the same gate; the two contradicted each other on a failure that does not
   reproduce and on the pinned tests.
+- **The phrase pins that came back are gone.** Twelve tests born after wave 00 held that one given
+  stage carries a pointer, or ran over a typed list of stages; two more mixed that with a contract
+  and keep only the contract. What they protected is held from the other side, by rules over every
+  document found by listing: every `/tm-` command a document names is a command the plugin has,
+  every subcommand a document calls `flow-state.mjs` with is one it answers (and the script now
+  refuses a word that is none), and no document names `ToolSearch`. That last ban ran over a typed
+  list of five documents, and two others still named the tool: `agents/researcher.md` and
+  `skills/ticket-design/library-docs.md`, fixed.
+- **`tdd` points at the definition of a seam.** A test made it repeat the sentence of
+  `architecture/rules/deep-modules.md`; it says where a test stands and names that rule.
+- **Item 50 stays narrowed.** The backlog asked for a test that requires the literal command in
+  every stage's closing. That is the wording of a passage only the model reads, a phrase pin by
+  `docs/anatomy/test-anatomy.md`, so it is not written. What is held: each command the script can
+  print exists, and each call of the script uses a subcommand it answers. The closing of
+  `/tm-acceptance` named two commands with no argument and takes them from the hand-off now.
 
 ### Wave 26: the design of the codebase
 
@@ -768,7 +784,8 @@ sentence, and a document that grew is refused.
   (the estimate was about 209), 100 are deleted, 17 are held by a rule over a folder, 2 became a
   contract, 73 keep only their contract and 120 stay as they were; `scripts/content-rules.test.mjs`
   had nothing left and is gone. The three pins of the 0.7.3 bug, skipped under "delete when read",
-  are deleted now that the owner has read them beside the fix: no test of the suite is skipped.
+  are deleted now that the owner has read them beside the fix: no test of the suite was skipped
+  when this wave closed (later waves skip the tests that pin their own bugs).
   `npm test` runs 532 tests, down from 649.
 
 ## 0.7.3

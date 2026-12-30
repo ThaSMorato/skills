@@ -74,6 +74,13 @@ test('every script is cited by a document or named by another script', () => {
   assert.deepEqual(scripts.filter((script) => documentsNaming(`scripts/${script}`).length === 0 && !namedByScript(script)), [])
 })
 
+// A stage that sends the owner to `/tm-something` sends them to a command file the harness loads.
+test('every command a document names is a command the plugin has', () => {
+  const unknown = sources.flatMap((path) => [...new Set([...textOf(path).matchAll(/(?<![\w/.-])\/(tm-[a-z0-9]+(?:-[a-z0-9]+)*)/g)].map(([, name]) => name))].filter((name) => !existsSync(join(root, 'commands', `${name}.md`))).map((name) => `${path}: /${name}`))
+
+  assert.deepEqual(unknown, [])
+})
+
 test('every command is listed in the README', () => {
   const commands = readdirSync(join(root, 'commands')).map((file) => file.replace(/\.md$/, ''))
 

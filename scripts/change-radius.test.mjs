@@ -371,8 +371,4 @@ describe('the amendment pass and the stages it stands in for', () => {
 
     assert.deepEqual(printed.filter((stage) => !writers.some((row) => row.stage === stage)), [])
   })
-
-  test('the stage sends the owner who goes on to the pass', () => {
-    assert.ok(read('skills/change/SKILL.md').includes('${CLAUDE_PLUGIN_ROOT}/skills/change/amend.md'))
-  })
 })

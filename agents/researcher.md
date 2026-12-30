@@ -24,7 +24,7 @@ Your context is isolated; read:
 - **Secondary sources are allowed, and labelled.** For questions no spec answers (what breaks in production, how two options compare in practice, what a benchmark showed), a primary source does not exist. Use the best available, mark it `(secondary)` with what kind it is, and let the reader weigh it. Forcing every claim to be primary here means either discarding the useful evidence or breaking the rule quietly.
 - **Cite each claim** (URL or path).
 - **No fabrication**: if a claim can't be sourced, say so rather than assert it.
-- **Library and framework docs for the installed version**, by `${CLAUDE_PLUGIN_ROOT}/skills/ticket-design/library-docs.md`: a documentation tool that takes a version (Context7 via ToolSearch, when available) beats a search engine. What you learn about one library version goes into its reference file too.
+- **Library and framework docs for the installed version**, by `${CLAUDE_PLUGIN_ROOT}/skills/ticket-design/library-docs.md`: a documentation tool that takes a version (Context7, when available) beats a search engine. What you learn about one library version goes into its reference file too.
 
 ## Version, not date
 Record in `Applies to` the exact versions or releases the findings hold for. A technical finding expires by version, not by calendar: "as of March" tells a reader nothing about whether it still applies.

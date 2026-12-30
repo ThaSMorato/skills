@@ -35,8 +35,4 @@ describe('a document stage run again reads the verdict about its document', () =
 
     assert.deepEqual(pairs(read(REENTRY)).filter((pair) => !recognised.has(pair)), [])
   })
-
-  test('the validator sends a dirty pair back through the same file', () => {
-    assert.ok(read('commands/tm-doc-validate.md').includes(POINTER))
-  })
 })

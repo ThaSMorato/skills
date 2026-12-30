@@ -117,6 +117,14 @@ describe('flowState and resolveTicket', () => {
     assert.deepEqual(whatIsNext({ cwd: repo }).frontier.map(({ command }) => command), ['/tm-tickets ledger'])
   })
 
+  test('a word that is no subcommand is refused, with the ones the script answers', () => {
+    const script = join(dirname(new URL(import.meta.url).pathname), 'flow-state.mjs')
+
+    const sut = spawnSync('node', [script, 'nxt', '--root', repo], { encoding: 'utf8' })
+
+    assert.deepEqual({ status: sut.status, error: sut.stderr.trim() }, { status: 1, error: '"nxt" is no subcommand of flow-state.mjs: it answers resolve, next, or the whole state with none' })
+  })
+
   test('a name that fits two tickets is refused with both', () => {
     ticket('ledger', '01-read-model')
     ticket('ledger', '02-read-export')

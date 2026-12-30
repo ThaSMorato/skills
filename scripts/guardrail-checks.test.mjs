@@ -31,10 +31,6 @@ test('the columns the retro compares are columns of the table the stage records'
   assert.deepEqual({ compared: compared.length >= 2, unknown: compared.filter((column) => !recorded.includes(column)) }, { compared: true, unknown: [] })
 })
 
-test('the stage reaches the file that says how a check is timed, counted and ratcheted', () => {
-  assert.ok(skill.includes('`checks.md`'))
-})
-
 test('the rule that stops a commit around the hooks is named as the script names it', () => {
   const [, rules] = read('skills/guardrails/git-guard.sh').match(/RULES=\(\n([\s\S]*?)\n\)/)
   const names = new Set([...rules.matchAll(/^\s*'([a-z-]+)\|/gm)].map(([, name]) => name))

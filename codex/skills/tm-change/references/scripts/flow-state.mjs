@@ -190,10 +190,14 @@ function markdownFiles(dir) {
   return readdirSync(dir).filter((name) => name.endsWith('.md')).sort()
 }
 
+/** The words the script answers to; with none, it prints the whole state. */
+export const SUBCOMMANDS = ['resolve', 'next']
+
 function parseArgs(argv) {
   const at = argv.indexOf('--root')
   const cwd = at === -1 ? process.cwd() : argv[at + 1]
   const words = argv.filter((arg, index) => !arg.startsWith('--') && (at === -1 || index !== at + 1))
+  if (words[0] && !SUBCOMMANDS.includes(words[0])) throw new Error(`"${words[0]}" is no subcommand of flow-state.mjs: it answers ${SUBCOMMANDS.join(', ')}, or the whole state with none`)
   if (words[0] === 'resolve' && !words[1]) throw new Error('Usage: node flow-state.mjs resolve <text> [--root <dir>]')
   if (words[0] === 'next') return { mode: 'next', text: words[1], cwd }
   return words[0] === 'resolve' ? { mode: 'resolve', text: words[1], cwd } : { mode: 'state', cwd }

@@ -387,10 +387,3 @@ test('the stage records an owner step with the mark and the fields the implement
     { implement: [], stage: [] },
   )
 })
-
-test('the plan format and the decision map send an owner step to a command the plugin has', () => {
-  const senders = ['skills/ticket-plan/PLAN-FORMAT.md', 'skills/decision-map/SKILL.md']
-  const pointing = senders.filter((path) => readFileSync(join(pluginRoot, path), 'utf8').includes('`/tm-owner-steps'))
-
-  assert.deepEqual({ pointing, command: existsSync(join(pluginRoot, 'commands/tm-owner-steps.md')) }, { pointing: senders, command: true })
-})

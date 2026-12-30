@@ -413,14 +413,11 @@ describe('the one list of measured fields', () => {
     assert.ok(read('skills/retro/review-voices.md').includes(`\`## ${heading}\``))
   })
 
-  test('the retro names the fields the reviewers script prints, and the retro skill points at that reading', () => {
+  test('the retro names every field the reviewers script prints', () => {
     const voices = read('skills/retro/review-voices.md')
     const printed = Object.keys(reviewVoices({ cwd: pluginRoot, scope: [], run: () => ({ ok: true, stdout: '', stderr: '' }) }))
 
-    assert.deepEqual(
-      { unnamed: printed.filter((field) => !voices.includes(`\`${field}\``)), called: voices.includes('scripts/review-voices.mjs"'), pointed: read('skills/retro/SKILL.md').includes('`review-voices.md`') },
-      { unnamed: [], called: true, pointed: true },
-    )
+    assert.deepEqual(printed.filter((field) => !voices.includes(`\`${field}\``)), [])
   })
   const producers = {
     ticket: 'templates/ticket.md',
