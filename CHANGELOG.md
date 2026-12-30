@@ -2,6 +2,21 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 23: the interview
+
+- **A sensitive surface gets one security question.** When a feature touches sign-in or
+  permissions, money, personal data or an upload, the interview asks who may do it, what happens
+  to the data and what an abuse would look like, and the answer enters the brief's Constraints.
+- **The round reports the terms, not their count:** each term created or renamed, with its
+  definition, for the owner to refuse in the next answer.
+- **Acceptance is a signal too.** After two rounds with every recommendation accepted, the
+  interview asks once whether something important is missing, and goes on; the gate still
+  closes the brief.
+- **The interview graduates to the map.** When the fog grows or the session gets heavy, it offers
+  to leave with `early-exit` and open `/tm-decision-map <effort>`, which reads the brief's Open
+  questions. A question at the wrong fidelity becomes an Open question typed `prototype` or
+  `research`, never a forced answer.
+
 ### Wave 22: the prototype
 
 - **Fidelity is a ladder, written whole** in `skills/prototype/SKILL.md`: a conversation, a
