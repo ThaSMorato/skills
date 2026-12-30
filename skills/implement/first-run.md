@@ -44,6 +44,7 @@ baseline_failures: <count of failures recorded under Baseline, before the first 
 - **Deviation:** <a small adaptation the plan did not spell out: a name, a path, a compatible type; `none` when there was none>
 - **Mutation:** <per new case: the file, the text broken, `killed`, the log; `none (structural)` for a structural SI>
 - **Notes:** <out-of-scope observations, or "none">
+- **Evidence:** <only on an SI `Done by: owner`, written by the owner: the path of what the step left>
 
 ## Learned
 - SI-N: <one line: a fact about this codebase that the next SI would otherwise rediscover>

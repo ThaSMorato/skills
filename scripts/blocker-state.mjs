@@ -15,6 +15,8 @@ const TICKET_NUMBER = /\b\d{2}\b/g
 const STATUS_LINE = /^- \*\*Status:\*\*\s*([^\n|]+?)\s*$/m
 const FRONTMATTER_STATUS = /^---\n[\s\S]*?^status:\s*(\S+)[\s\S]*?^---$/m
 const TITLE = /^# \d{2}: (.+)$/m
+// The owner writes where it landed after the word: `done (PR on #123)`.
+const MARKED_DONE = /^done(?![\w-])/
 
 export function parseBlockers(ticketText) {
   const section = ticketText.match(BLOCKED_BY)?.[1] ?? ''
@@ -25,7 +27,7 @@ export function parseBlockers(ticketText) {
 export function classifyBlocker({ ticketStatus, progressStatus, pr } = {}) {
   if (pr?.state === 'MERGED') return { state: 'merged', resolved: true }
   if (pr?.state === 'OPEN') return { state: 'in review', resolved: false }
-  if (ticketStatus === 'done') return { state: 'done', resolved: true }
+  if (MARKED_DONE.test(ticketStatus ?? '')) return { state: 'done', resolved: true }
   if (progressStatus === 'completed') return { state: 'implemented, no PR', resolved: false }
   if (progressStatus) return { state: 'in progress', resolved: false }
   return { state: 'not started', resolved: false }

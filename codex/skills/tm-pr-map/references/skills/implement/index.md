@@ -18,7 +18,7 @@ Read `references/skills/implement/preflight.md` and run its checks, on a resumed
 - **Resumed run** (`progress.md` is there): read `sis_done` / `sis_total` from its frontmatter and which SIs are marked done, and tell the user: *"Found progress: X/Y SIs done. Resuming at SI-Z."* Create one task per SI, in Dependency-Map order, and mark the done ones complete. Then read its `## Learned` section: it is what earlier SIs found out about this codebase, and a fresh context after `/compact` has no other way to know it.
 
 ## Load references
-Read each of these skills, at `references/skills/<name>/index.md`: `tdd` (the red → green → refactor doctrine and seam discipline), `testing` (what to test, at which seam, and how to keep tests clean), `code-smells` and `clean-code` (the refactor checklist).
+Read each of these skills, one per command, at `references/skills/<name>/index.md`: `tdd` (the red → green → refactor doctrine and seam discipline), `testing` (what to test, at which seam, and how to keep tests clean), `code-smells` and `clean-code` (the refactor checklist).
 
 Then load the **project's own guides**, resolved deterministically rather than remembered: read `docs/guidelines.md`'s routing table and load every guide whose file patterns match the files this SI touches: the stack guides (`.claude/skills/<tech>-guide/`) and `testing-guide-<project>` if the repo ships one. Those are additive: they specialize the generic skills, they never replace this loop. Load only what the current SI needs.
 

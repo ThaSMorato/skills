@@ -2,6 +2,66 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 15: the plan is read against the guides before the code is written
+
+- **`/tm-plan-validate` dispatches the standards lens over the plan**, once, in a context of its own
+  (`skills/plan-validate/standards-pass.md`). The validator already opened the rules file in 12 of
+  the 13 plan defects the review's standards lens found afterwards, and let the rule pass; a reader
+  holding only the rules goes rule by rule. Each rule it reports is an `IC` finding. On a delta it
+  reads only the SIs judged again. `review-standards` learns to read a plan as the change when no
+  diff exists.
+- This wave stands or falls by its exit: the pass run over the plans of those 13 defects. If it
+  finds half or fewer of the ones that can be repeated, the wave is reverted.
+- `skills/plan-validate/SKILL.md` grew by the pointer, and its number in `scripts/doc-ceiling.json`
+  rose from 17,109 to 17,268.
+
+### Wave 07: in Codex, a document is read whole
+
+- **The preamble of every Codex entry gains a reading rule:** one document per command, never less
+  output than the default, and when a result says `truncated output`, the missing lines are read by
+  range before the document is acted on. Codex returns at most 40,000 bytes for a read and cuts the
+  middle; no document of the package is longer, so the cut came from reading several at once. A test
+  holds the rule in every entry made from a command. The rule adds 323 bytes to each of them: the
+  three commands on the ceiling list (`tm-flow`, `tm-tickets`, `tm-session-analyze`) had their numbers
+  raised by that much in `scripts/doc-ceiling.json`.
+- **Two source lists stop reading as one command.** `/tm-plan` lists the documents that constrain a
+  ticket one per line, and where `/tm-implement` loads its four skills the Codex copy says one per
+  command. The lists of `/tm-plan-validate`, `/tm-pr` and `/tm-acceptance` were already one source
+  per line and are left as they are: the preamble is what reaches them.
+
+### Wave 06: a document pair nobody touched is not read again
+
+- **`/tm-doc-validate` records what it validated and judges the delta.** The validation file of a
+  pair gains `## Validated state`, written by the same `scripts/validated-state.mjs` the plan
+  validator uses, one row per section of the pair's two sides. On a later run an untouched pair keeps
+  its verdict without its documents being opened; in a pair that changed, the changed sections and
+  what cites them are judged again, and the others keep the verdict they had
+  (`skills/doc-validate/delta.md`).
+- `skills/doc-validate/SKILL.md` lost its paragraph of history and its number in
+  `scripts/doc-ceiling.json` went from 11,387 to 11,345.
+
+### Wave 05: a plan is checked by a script before a validator spends a round on it
+
+- **`scripts/plan-check.mjs`.** `/tm-plan` runs it before handing the plan over and after every
+  amendment, and `/tm-plan-validate` takes its findings as findings, each under the prefix it carries:
+  a request that changed after the tickets were cut, a deliverable naming a script or a make target
+  the repository does not have, an SI that edits its own ticket, a criterion the plan does not account
+  for, a dependency that does not exist or closes a cycle, a ticket or a node map that is not on disk.
+  A command whose runner it does not know is listed as not judged. Run over 400 real plans, it found
+  nothing in 260 and a request that had moved in 136.
+- **`/tm-plan-validate` judges what changed since its last verdict.** `scripts/validated-state.mjs`
+  records each part of the plan, the ticket and the node map under `## Validated state`, and says
+  which parts changed. A plan nobody edited keeps its verdict without a second reading; an amended
+  one has the changed SIs, and what cites them, judged again (`skills/plan-validate/delta.md`).
+- **A step only the owner can do is an SI marked `Done by: owner`**, with the evidence it leaves.
+  `/tm-implement` never runs it and waits for the owner to record it in `progress.md`; the validator
+  files an unmarked one under `IC`.
+- **`blocker-state.mjs` reads `done (PR #123)` as done.** It compared the Status line with the bare
+  word, so a blocker the owner annotated still blocked.
+- `/tm-plan` no longer reads a kept review round (`.run-<n>.md`) as an earlier ticket's review.
+- `skills/plan-validate/SKILL.md` lost three sentences of rationale and its number in
+  `scripts/doc-ceiling.json` went from 17,194 to 17,109.
+
 ### Wave 04: a review round reads the one before it
 
 - **Each round keeps its record.** A re-run of `/tm-review` copies the review file to

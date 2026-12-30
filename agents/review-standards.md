@@ -19,6 +19,8 @@ Your context is isolated; you receive:
 - `CONTEXT.md`: the glossary; names in the code should be the project's canonical terms.
 - The ticket's node map (`.scratch/<feature-slug>/design/<NN>-<slug>.md`), if present: its **Conventions to mirror** table is how this repo already does errors, validation, data access, logging and tests for this kind of code. A changed hunk that departs from a row, with no reason under the map's Open decisions, is a finding.
 
+**Dispatched by `/tm-plan-validate`, there is no diff.** The plan is the change: read each SI you were given as the hunks it will write (its actions, the interfaces it declares, its tests), and report every rule an SI prescribes breaking, with the SI's own words in place of the hunk. A departure a `> Decided:` clears by citing the rule is not a finding.
+
 ## The bar
 **Every rule in the loaded guides, against every changed hunk.** Then:
 - **ADR compliance**: a diff that relitigates a recorded decision is a finding regardless of whether the new approach is better; the path is a new ADR, not a quiet reversal.

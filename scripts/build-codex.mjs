@@ -51,6 +51,15 @@ const sourceOfEntry = (entry) => (entry === 'tm-setup' ? SETUP_SOURCE : `command
 
 const CLAUDE_ONLY = /Skill tool|Agent tool|CLAUDE_PLUGIN_ROOT|\$ARGUMENTS|in a single message|(?:then|and) with `[a-z0-9-]+`/
 
+// `exec_command` returns at most 40,000 bytes whatever the call asks for, and cuts the middle of a longer
+// result. No document of the package is longer than that, so the cut comes from reading several at once,
+// or from a call that asked for less than the default.
+export const READING_RULE = [
+  '> Read **one document per command**, and never ask for less output than the default. A list of sources in a stage is',
+  '> read one at a time, never in a single `cat`. When a result says `truncated output`, its middle was cut: read the',
+  '> missing lines by range (`sed -n \'<from>,<to>p\' <file>`) before acting on the document.',
+].join('\n')
+
 const ENTRY_PREAMBLE = [
   '> **Codex.** Paths that start with `references/` are inside this skill\'s folder (the folder of this `SKILL.md`);',
   '> in a shell command, write them as absolute paths. A stage named `$thasmorato-skills:tm-<name>` is another entry',
@@ -62,6 +71,8 @@ const ENTRY_PREAMBLE = [
   '> a second long wait, never a run of short polls.',
   '> Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step',
   '> finishes, not while it runs.',
+  '>',
+  READING_RULE,
 ].join('\n')
 
 // The install rewrites `<TM_ROOT>` only in the agent files, so the package files an agent reads name the root
@@ -162,7 +173,7 @@ export function translate(text, context) {
     .replace(/\$\{CLAUDE_PLUGIN_ROOT\}\/((?:templates|skills|scripts)\/[A-Za-z0-9_./-]+)/g, (_, path) => pluginPath(path))
     .replace(/(scripts\/session-extract\.mjs")/g, '$1 --harness codex')
     .replace(/should call the Skill tool with first/g, 'should load first')
-    .replace(/([Cc])all the Skill tool with each of:/g, (_, c) => `${capital(c, 'read')} each of these skills, at \`${prefix}skills/<name>/${COPIED_SKILL_FILE}\`:`)
+    .replace(/([Cc])all the Skill tool with each of:/g, (_, c) => `${capital(c, 'read')} each of these skills, one per command, at \`${prefix}skills/<name>/${COPIED_SKILL_FILE}\`:`)
     .replace(/([Cc])all the Skill tool with `([a-z0-9-]+)`/g, (_, c, name) => `${capital(c, 'read')} the \`${name}\` skill (\`${skillPath(name)}\`)`)
     .replace(/([Cc])all the Agent tool with `([a-z0-9-]+)`/g, (_, c, name) => `${c}all the \`spawn_agent\` tool with \`agent_type = "tm-${name}"\``)
     .replace(/([Cc])all the Agent tool with an exploration agent/g, (_, c) => `${c}all the \`spawn_agent\` tool with \`agent_type = "explorer"\``)

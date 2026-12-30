@@ -29,6 +29,7 @@ Nothing is recorded as a standing answer in this session: there is no owner to s
 | implement | the pause between SIs | No pause: `unattended` implies `continuous`. |
 | implement | a suppression that is right (a false positive, a generated file) | Not added. Flag it with the reason, and the check stays in **Not verified**. |
 | implement | a failure that does not reproduce | Look for the cause first. When it is not found: *not reproduced*, with the runs, the log and the machine's load; flag it and go on. |
+| implement | an SI only the owner does (`Done by: owner`) | Not run. Flag it with the SIs that wait on it, and go on with the rest. |
 | implement | three failed attempts, or a defect of the plan | The run's question, after the SIs that do not depend on it. |
 | tdd | removing the pinned tests | They stay, skipped, under a title that says to delete them once read, and are flagged. Never removed here. |
 | tdd | the seams | Decide from the plan and record. |
