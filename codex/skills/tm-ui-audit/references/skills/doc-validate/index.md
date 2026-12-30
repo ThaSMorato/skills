@@ -50,7 +50,8 @@ The PRD, the HLD, the component map, the boundary contract, the feature index an
 | `IV-N` | Invention | An element of the target that traces to nothing in the source |
 | `RN-N` | Unanswered driver | An `RNF` in the PRD with no architectural response in the HLD |
 | `IC-N` | Inconsistency | Two documents contradict, including two FDDs specifying conflicting contracts for a component they both list as touched |
-| `GL-N` | Glossary drift | A term used with a meaning the glossary doesn't give, or a synonym introduced for a canonical term |
+| `GL-N` | Glossary drift | A term used with a meaning the glossary doesn't give, a synonym introduced for a canonical term, or a word a term lists under `Avoid` |
+| `GT-N` | Glossary term | An entry of the glossary that fails the glossary bar (`references/skills/domain-model/glossary-bar.md`, *Pruning a glossary*), with its reason. The owner confirms each exit |
 | `OL-N` | Overloading conflict | The two descriptions of a load-bearing term disagree with each other |
 | `SR-N` | Serialization gap | The prose and its JSON contract carry different content: the PRD's is `prd.contract.json` beside it, the scope's is inside `scope.md`. A PRD from before 0.7.1 still carries it as a `## JSON contract` section: compare that one, and say in the report that `$thasmorato-skills:tm-prd` moves it on its next amendment; where it sits is not a finding. A PRD with neither has no contract: one `SR` finding |
 | `SB-N` | Document size | A living document over the size budget, or one of its sections over the section budget, as `node "references/scripts/doc-size.mjs" <target>` prints it. The finding names the sections to split or move; a document nobody can read in part stops being read |

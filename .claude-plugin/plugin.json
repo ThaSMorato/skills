@@ -58,6 +58,7 @@
     "./skills/writing-shape",
     "./skills/writing-for-agents",
     "./skills/guardrails",
+    "./skills/change",
     "./skills/change-review",
     "./skills/flow",
     "./skills/tidy",

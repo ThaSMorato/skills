@@ -5,7 +5,8 @@
 | Template | Filled by | Produces |
 |---|---|---|
 | `requirements-brief.md` | `/tm-interview` | `.scratch/<effort>/brief.md` |
-| `context.md` | `domain-model` skill | `CONTEXT.md` |
+| `context.md` | `domain-model` skill | `CONTEXT.md`, or a context's own glossary |
+| `context-index.md` | `domain-model` skill, when a glossary is split | the root `CONTEXT.md` of a project with more than one context |
 | `research-report.md` | `researcher` | `docs/research/<slug>.md` |
 | `library-reference.md` | `ticket-design`, `ticket-plan`, `researcher`, `generate-stack-guide` | `docs/research/libraries/<library>@<version>.md` |
 | `prd.md` | `prd-writer` | `docs/product/prd.md`, or `docs/features/<feature>/prd.md` at `Level: feature` |

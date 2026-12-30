@@ -29,7 +29,7 @@ const STAGES = [
 ]
 
 // In the order the documents derive from each other.
-const LIVING_DOCUMENTS = [
+export const LIVING_DOCUMENTS = [
   { artifact: 'docs/product/prd.md', command: 'tm-prd' },
   { artifact: 'docs/architecture/hld.md', command: 'tm-hld' },
   { artifact: 'docs/architecture/components.md', command: 'tm-components' },

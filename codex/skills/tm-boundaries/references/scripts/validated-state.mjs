@@ -22,30 +22,37 @@ const hashOf = (lines) => createHash('sha256').update(lines.join('\n').trim()).d
 
 // The frontmatter is left out: a revision number or a model id that moved is not what was judged.
 function sectionsOf(text) {
-  const sections = [{ heading: TOP, lines: [] }]
+  const body = text.replace(FRONTMATTER, '')
+  const linesBefore = text.slice(0, text.length - body.length).split('\n').length - 1
+  const sections = [{ heading: TOP, firstLine: linesBefore + 1, lines: [] }]
   let fenced = false
-  for (const line of text.replace(FRONTMATTER, '').split('\n')) {
+  body.split('\n').forEach((line, index) => {
     if (FENCE.test(line)) fenced = !fenced
     const heading = fenced ? undefined : line.match(SECTION_HEADING)?.[1]
-    if (heading) sections.push({ heading, lines: [] })
+    if (heading) sections.push({ heading, firstLine: linesBefore + index + 2, lines: [] })
     else sections.at(-1).lines.push(line)
-  }
+  })
   return sections
 }
 
 function numberRepeated(sections) {
   const seen = new Map()
-  return sections.map(({ heading, lines }) => {
-    const count = (seen.get(heading) ?? 0) + 1
-    seen.set(heading, count)
-    return { heading: count === 1 ? heading : `${heading} (${count})`, lines }
+  return sections.map((section) => {
+    const count = (seen.get(section.heading) ?? 0) + 1
+    seen.set(section.heading, count)
+    return { ...section, heading: count === 1 ? section.heading : `${section.heading} (${count})` }
   })
+}
+
+/** The parts of a document as a validator records them: each with its heading, its lines and the file line its text starts at. */
+export function documentParts(text) {
+  return numberRepeated(sectionsOf(text))
 }
 
 /** Every part of the documents, as `<path>#<heading>`, with the hash of its text. */
 export function validatedState({ root, documents }) {
   return documents.flatMap((document) =>
-    numberRepeated(sectionsOf(readFileSync(join(root, document), 'utf8'))).map(({ heading, lines }) => ({ part: `${document}#${heading}`, sha256: hashOf(lines) })),
+    documentParts(readFileSync(join(root, document), 'utf8')).map(({ heading, lines }) => ({ part: `${document}#${heading}`, sha256: hashOf(lines) })),
   )
 }
 

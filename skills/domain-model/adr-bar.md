@@ -24,13 +24,24 @@ Choosing or replacing one passes the four tests by nature: an infrastructure ser
 - **A temporary choice**: a spike, a proof of concept, a workaround with an end date.
 - **A document catching up**: a rewording, a citation, or a section that now states what an ADR or a Potential ADR already records.
 
+## Where a decision below the bar goes
+A decision that is not an ADR is still written down, by the stage that owns its document:
+
+| The decision is | It goes to | By |
+|---|---|---|
+| product behavior, a business rule, a price, a workflow | the PRD, as a requirement | `/tm-prd` |
+| a feature's contract, flow or rule | that feature's FDD | `/tm-fdd <feature>` |
+| what is modeled: an entity, a relationship, a term | the glossary, and the FDD that uses it | `/tm-fdd <feature>` |
+| local to one module, or a tuning value | the code, with a comment that says why | the ticket that changes it |
+| temporary | the ticket or the plan that carries it, with its end date | `/tm-tickets <feature>` |
+
 ## A change to a recorded decision
 An accepted ADR is amended or superseded when a change contradicts what it decided, so its text would now be false. A change that adds detail under an ADR, or that the ADR already covers, leaves the ADR as it is.
 
 ## The order
 One decision can match two of the sections above. Apply them in this order; the first that matches decides:
 
-1. A change that contradicts an accepted ADR is kept, as that ADR's amendment.
+1. A change that contradicts an accepted ADR **that still clears the bar** is kept, as that ADR's amendment. Contradicting one that no longer clears it (a product rule recorded as an ADR) is an amendment of the document the rule belongs to, by the table above, and the ADR goes to the review (`adr-review.md`, beside this file).
 2. A temporary choice stays below the bar, a base technology included: the database of a spike is not memory.
 3. A base technology chosen or replaced clears it.
 4. Anything else on the below-the-bar list stays below.

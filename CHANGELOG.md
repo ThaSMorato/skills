@@ -2,6 +2,88 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 24: the terms of a glossary
+
+- **The glossary bar** (`skills/domain-model/glossary-bar.md`, beside the ADR bar) says what an
+  entry needs (one line, its own words defined, the synonyms to avoid), what does not belong
+  (implementation detail, a generic word, a word nobody uses, a value, a term out of scope), and
+  how to choose between two words: scenarios first, then the word the users say and the one the
+  code already writes. `domain-model` reads it before writing a term.
+- **`Avoid`** is a column of the glossary (`templates/context.md`): the synonyms nobody should
+  write. `/tm-doc-validate` (`GL-N`) and `review-standards` name a word found there.
+- **`node scripts/glossary-terms.mjs`** reads a glossary term by term: `check` prints the entries
+  that fail a mechanical test, with the reason, and the glossary's bytes and terms; `drift` prints
+  where the code and the text a user reads still say a word under `Avoid`; `count` prints how
+  often each candidate word is written. On a real glossary of 65 KB, past what one read returns,
+  it read 76 terms with a median definition of 435 characters.
+- **`/tm-doc-validate` reports the entries that fail the bar** (`GT-N`), and the owner confirms
+  each exit. This row can be cut without the rest; `skills/doc-validate/SKILL.md` grew by it, and
+  its number in `scripts/doc-ceiling.json` rose from 11,345 to 11,585.
+- **In brownfield, `/tm-interview` ends by listing the drift**, and its closing offers `/tm-tidy`
+  before `/tm-prd`. It renames nothing.
+- `scripts/markdown-table.mjs` reads a table by its column names, for `glossary.mjs` and
+  `glossary-terms.mjs`.
+
+### Wave 13: the amendment in one pass
+
+- **After its gate, `/tm-change` amends the radius in one pass** (`skills/change/amend.md`): it
+  dispatches the writer of each document's stage, all at once, each with the change file as its
+  only source and its own sections, then validates once, by the delta, each pair with an amended
+  end, in a context that did not write them. A `dirty` pair is not looped on: its stage, typed
+  again, revises against the verdict.
+- **A small radius is amended in the session**: one document, at most three sections, false by the
+  same sentence. A line of the boundary contract had cost a whole `/tm-boundaries`.
+- **A ticket set or a plan already validated that cites the decision goes back to `dirty`**, with
+  a finding that quotes the change. This part can be cut without the rest.
+- A test holds each writer the pass dispatches to the one its stage's command calls.
+
+### Wave 12: the radius of a change
+
+- **`/tm-change "<the new decision>"`** is the door for a change of something the documents already
+  decide (`skills/change/`). It records the change once, finds every place the old decision is
+  written, and shows the radius and the route before anything is rewritten: the owner goes on,
+  narrows it or gives it up knowing the cost. One such change had cost 37 stage commands and 29
+  validations, each stage reopened in order.
+- **`node scripts/change-radius.mjs --term "<words or id>"`** prints the sections that name the
+  decision in the living documents, the accepted ADRs and the glossaries, the open tickets, node
+  maps and plans that cite it, the finished tickets that shipped it, and the route: the stages that
+  own those places, with their arguments, in the order the documents derive from each other.
+  A section is the same part the validators' delta records (`documentParts`, from
+  `validated-state.mjs`).
+- `/tm-flow` sends a change of a written decision to that door, where it used to pick a gear.
+- This wave writes no document: the amendment is wave 13.
+
+### Wave 11: the accepted ADRs are reviewed
+
+- **`/tm-adr-identify --review`** reads every accepted ADR against two rules
+  (`skills/domain-model/adr-review.md`): it no longer clears the bar, or the code no longer follows
+  it. One verdict per ADR (`keep`, `leaves`, `split`, `drifted`), written to
+  `docs/validation/adr-review.md`; the owner decides row by row, and an ADR that leaves stays in
+  its file, `deprecated`, with `moved-to` saying where its decision lives now. Nothing is deleted
+  or rewritten by the review.
+- **Contradicting an ADR that no longer clears the bar is an amendment of the document the rule
+  belongs to**, and no longer one more amendment of the ADR (`adr-bar.md`, the order's rule 1).
+- **"Not ADR-worthy" says where the decision goes and the command that writes it there**
+  (`adr-bar.md`, *Where a decision below the bar goes*). It used to stop.
+- `/tm-flow` offers the review when a commit by someone else landed after the last one, and once
+  when a project has ADRs and no review. `adr-analyzer` reads a comment that says why as a signal.
+  `review-standards` says a `deprecated` or `superseded` ADR binds nothing.
+
+### Wave 10: a glossary per context
+
+- **A project with two conversations has two glossaries.** The root `CONTEXT.md` stays the door
+  every stage opens: with one context it is the glossary, and nothing changes; with several it is
+  the index of glossaries (`templates/context-index.md`), whose `## Contexts` table names each
+  context, its glossary file and what it covers. The index carries its own reading rule, so the
+  stages that cite `CONTEXT.md` did not change.
+- **`node scripts/glossary.mjs [<feature slug or path>]`** prints the glossaries to read for a
+  piece of work, in reading order, and the files the index names that the disk does not hold.
+- **`skills/domain-model/contexts.md`** says when to split (two groups use one word in two ways,
+  both right, and the prefixes keep growing), how, and that a glossary in another repository is
+  read and never edited.
+- Not done: an ADR scoped to one context. The ADR's `scope` field already names a layer or a
+  feature, and nothing measured asks for more.
+
 ### Wave 14: the short path in the code
 
 - **In the Direct gear, `/tm-flow` makes the change in the session** (`skills/flow/direct.md`):
