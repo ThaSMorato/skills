@@ -1,4 +1,4 @@
-# thasmorato-skills 0.8.0: generated from agents/shallow-module-hunter.md by scripts/build-codex.mjs; installed by $thasmorato-skills:tm-setup
+# thasmorato-skills 0.8.1: generated from agents/shallow-module-hunter.md by scripts/build-codex.mjs; installed by $thasmorato-skills:tm-setup
 name = "tm-shallow-module-hunter"
 description = "Hunt, in code that already exists, the modules worth deleting or deepening (pass-throughs, an interface with one implementation, the same logic written in several places, a domain rule nobody named), each candidate with counted evidence and the stage that would act on it. Analysis only. Delegate when the user runs $thasmorato-skills:tm-analyze shallow."
 model_reasoning_effort = "high"
