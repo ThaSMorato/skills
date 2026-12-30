@@ -39,4 +39,6 @@ Report findings, most-severe first:
 | **medium** | departs from a documented convention; introduces a synonym for a glossary term |
 | **low** | inconsistent with surrounding style, where no rule is written |
 
+A finding you judged by the surrounding code, with no written rule behind it, carries `- **No written standard:** <the rule this review wanted, in one line> · mechanical | judgement`, classified by `${CLAUDE_PLUGIN_ROOT}/skills/retro/environment.md`, *Mechanical or judgement*. It proposes a rule for the guide; the finding itself stands by its failure scenario.
+
 Every finding carries `file:line`, **the rule or ADR by id or heading**, a **concrete consequence** (what breaks or drifts if this stands), and the fix. No source and no consequence, no finding.

@@ -60,6 +60,7 @@ Use the glossary's terms (`CONTEXT.md`), and resolve every id as the `asking` sk
 **Door:** <one-way | two-way>: <why>
 **Blast radius:** <one word>: <who or what is affected if it is wrong>
 **Review attention:** <close | normal | light>: <why>
+**Reverted decisions:** <each reason the code stated that this change removes or contradicts, and what replaces it; omit when none>
 
 ## Decisions that change the request
 <each decision this work recorded that changes what was asked: the decision, who made it, and what the request said before; `none` when there is none>

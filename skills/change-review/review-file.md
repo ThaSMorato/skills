@@ -23,7 +23,11 @@ lenses_skipped: [<lens>: <reason>]
 findings: <count>
 by_severity: {critical: <n>, high: <n>, medium: <n>, low: <n>}
 by_lens: {quality: <n>, tests: <n>, security: <n>, spec: <n>, standards: <n>, architecture: <n>, data: <n>, docs: <n>, ui: <n>}
+rules_wanted: <findings that carry `No written standard`>
 ---
 ```
 
 `not_in_first` is written only by a second opinion, after the verifier. The severity keys stay in English whatever language the headings are in. In `by_lens`, a finding raised by two lenses counts once for each, so the lens counts can sum to more than `findings`; that overlap is itself worth seeing. These counts are how `/tm-retro` tells which lens earns its cost on this project, and a lens that is attributed nowhere cannot be judged.
+
+## Rules this review wanted and could not find
+After the findings, the file carries this section: one line per finding of the standards lens that carries `No written standard`, with the rule it wanted, `mechanical` or `judgement`, and the finding it came from. Write the heading with `none` under it when there is none. Show the section in the report too: `/tm-retro` counts a rule wanted in two or more tickets as a standard to write.

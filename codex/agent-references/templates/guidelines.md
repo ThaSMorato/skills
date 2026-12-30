@@ -50,22 +50,37 @@ PRUNE + RENUMBER optional sections that don't apply; (required) sections always 
 > The real commands this repo runs, discovered from its own manifests, not the ecosystem's defaults.
 > Plans reference these verbatim in their Deliverables. `Runs in` says where each works; a
 > container-only command is written as its full call from the host (`docker compose exec api pnpm test`).
+> A script someone runs by hand to repair or prepare something (re-register a trigger, rebuild an index)
+> has a row too, and its `Symptom` says what the agent sees when that script is the answer, in the words
+> of the error: an agent that meets the symptom finds the script here instead of rediscovering it.
 
-| Purpose | Command | Runs in |
-|---|---|---|
-| Test | | <host \| container <service> \| either> |
-| Type-check | | |
-| Lint | | |
-| Build | | |
-| Run locally | | |
-| Seed | | |
-| Reset the data | | |
+| Purpose | Command | Runs in | Symptom |
+|---|---|---|---|
+| Test | | <host \| container <service> \| either> | |
+| Type-check | | | |
+| Lint | | | |
+| Build | | | |
+| Run locally | | | |
+| Seed | | | |
+| Reset the data | | | |
+| <what a script by hand does> | | | <`trigger returns 404`> |
 
 > The accounts a test or a check logs in with, on the seeded data. A password is named by where it comes
 > from (the variable, the seed file, the fixture), never by its value.
 
 | Handle | Role | Password from |
 |---|---|---|
+
+> **Data sources**: what an agent can reach in this project to see what happened, and how to read each
+> one, so no stage asks the owner for access this page already gives. A source the agent cannot reach
+> says so. A credential is named by where it comes from, never by its value.
+
+| Source | Holds | How to read it |
+|---|---|---|
+| <dev server log> | <requests, errors> | <`tail -n 200 log/development.log`> |
+| <browser console> | | <the browser tool this project uses> |
+| <local database> | | <the console task or the client command> |
+| <error tracker> | | <its CLI or tool, or `not reachable by the agent`> |
 
 ## 6. Project documents (required)
 > The rest of the docs, and when each one is worth loading.

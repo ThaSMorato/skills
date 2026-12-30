@@ -106,16 +106,23 @@ function textOf(item) {
 
 /** The rollout of `cwd`: the one named by `sessionId`, else the most recent owner session there. */
 // With no id, `passOver` says which rollouts are not a working session: the one that is asking.
-export async function resolveCodexTranscript({ codexHome, cwd, sessionId, passOver = () => false }) {
-  const target = canonical(cwd)
-  const rollouts = SESSION_DIRS.flatMap((dir) => rolloutsUnder(join(codexHome, dir)))
-  const candidates = []
-  for (const path of rollouts) {
+/** The rollout of every session the owner started, with the id and the directory its first line records. */
+export async function codexSessions({ codexHome }) {
+  const sessions = []
+  for (const path of SESSION_DIRS.flatMap((dir) => rolloutsUnder(join(codexHome, dir)))) {
     const meta = await sessionMetaOf(path)
-    if (!meta || isSubagent(meta.source) || canonical(meta.cwd ?? '') !== target) continue
-    if (sessionId && meta.id !== sessionId && !path.includes(sessionId)) continue
-    candidates.push(path)
+    if (meta && !isSubagent(meta.source)) sessions.push({ path, id: meta.id, cwd: meta.cwd ?? '' })
   }
+  return sessions
+}
+
+async function codexSessionsIn({ codexHome, cwd }) {
+  const target = canonical(cwd)
+  return (await codexSessions({ codexHome })).filter((session) => canonical(session.cwd) === target)
+}
+
+export async function resolveCodexTranscript({ codexHome, cwd, sessionId, passOver = () => false }) {
+  const candidates = (await codexSessionsIn({ codexHome, cwd })).filter(({ path, id }) => !sessionId || id === sessionId || path.includes(sessionId)).map(({ path }) => path)
   if (candidates.length === 0) {
     const which = sessionId ? `session ${sessionId}` : 'a session'
     throw new Error(`No Codex ${which} for ${cwd} under ${SESSION_DIRS.map((dir) => join(codexHome, dir)).join(' or ')}`)

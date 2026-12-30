@@ -96,6 +96,7 @@ function readTicket({ feature, slug, path, root, copies }) {
     validation: validationOf(at('plans', slug)),
     progress: progressOf(at('plans', slug, 'progress.md')),
     review: frontmatterOf(at('reviews', `${slug}.md`)),
+    review_rounds: keptRounds(at('reviews'), slug),
     second_opinion: frontmatterOf(at('reviews', `${slug}.second-opinion.md`)),
     trim: frontmatterOf(at('trim', `${slug}.md`)),
     tidy: frontmatterOf(at('tidy', `${slug}.md`)),
@@ -145,6 +146,12 @@ function readRetros(root) {
 // feature names, with every ticket of each covered.
 function featuresOf(fields) {
   return Array.isArray(fields.features) ? fields.features.map(String) : String(fields.scope ?? '').split(/[\s,]+/).filter(Boolean)
+}
+
+// The rounds a re-run of the review kept before writing the latest over them.
+function keptRounds(dir, slug) {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir).filter((name) => name.startsWith(`${slug}.run-`) && name.endsWith('.md')).map((name) => frontmatterOf(join(dir, name)))
 }
 
 function frontmatterOf(path) {

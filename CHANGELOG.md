@@ -2,6 +2,107 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 28: shallow modules
+
+- **`/tm-analyze shallow [<path>]`** hunts, in code that already exists, the modules worth
+  deleting or deepening. A new agent, `shallow-module-hunter`, applies the tests of
+  `architecture/rules/deep-modules.md` (the deletion test, the second adapter, the interface as
+  the test surface) and looks for the same logic written inline in several places and for a
+  domain rule nobody named. Each candidate carries counted evidence with the search that
+  produced it, the gain in locality and leverage, its strength, and where it goes: `/tm-tidy
+  <path>`, `/tm-interview` or `/tm-decision-map`, or the owner when copies diverge. With no path,
+  the repo is narrowed by churn, by risk paths or by the folders no test reaches. It writes
+  `docs/analysis/shallow-modules.md` and changes nothing.
+
+### Wave 27: rules of the lenses
+
+- **Data Clumps** is a smell of the catalog (`skills/code-smells/rules/data-clumps.md`): the same
+  few values travelling together in two or more places, with the test of deleting one.
+- **Comment Justifies a Workaround** is another (`rules/comment-justifies-workaround.md`): a
+  comment that explains why the code goes around an obstacle says the change took the short way.
+  The fix is the cause, or, when the constraint is real, a comment that says how to tell it is
+  gone, and `/tm-adr-propose` when it shapes more than the file.
+- **A deleted "why" is a reverted decision.** `review-docs` reports a comment giving the reason
+  for a choice that the diff deletes or now contradicts; the pull request names it in a new line
+  of Merge danger, **Reverted decisions**. That line raised `skills/pr/SKILL.md` from 12,904 to
+  13,036 on the ceiling list.
+
+### Wave 19: the stages that drive a browser
+
+- **A browser is found in three places, in order** (`skills/acceptance/browser.md`): the project's
+  own record in the router's Data sources, a browser CLI on the PATH (`playwright-cli`,
+  `agent-browser`), then the harness's tools and MCP servers. The plugin takes whichever is there
+  and prefers none. The search no longer names a tool only Claude Code has.
+- **One session per run, closed when the checks end.** A CLI's session is named for the run, and
+  the browser is closed before the report, with the closing recorded under `## Means provided`.
+  `/tm-acceptance`, its checker, `/tm-ui-audit` and `/tm-ui-design` follow the same file.
+- **A fifth visual check: seen against its surface** (`skills/acceptance/visual-checks.md`). A
+  border, an outline, a ring or a fill in the computed color of the surface under it fails the
+  item that says the user sees it. The function is run by the tests from the document that holds
+  it, and was run in a real browser through both CLIs: a ring in the surface's color came back
+  `["ring"]`, a ring of another color `[]`.
+- `skills/acceptance/SKILL.md` fell from 13,905 to 13,899 on the ceiling list.
+
+### Wave 18: the facts of a project
+
+- **A script someone runs by hand is a row of the commands table**, with a `Symptom` column
+  (`templates/guidelines.md`): what the agent sees when that script is the answer. `review-docs`
+  reports a diff that adds such a script with no row, or a row without its symptom; the fix is
+  `/tm-guidelines`.
+- **Data sources** is a table of the router, beside the seeds and the test accounts: each source
+  the agent can reach in the project and how to read it, no secret. `/tm-diagnose` and
+  `/tm-acceptance` read it before asking the owner for access.
+- **The parallel-sessions page says whether each runner leaves nested worktrees out**
+  (`templates/parallel-sessions.md`, section 7). `worktrees.mjs` prints the worktrees that are
+  `nested` in the repository's folder; on a real project it listed 2 of 7.
+- The ceiling list: `agents/guideline-generator.md` rose from 10,288 to 10,619 and
+  `skills/diagnose/SKILL.md` from 10,608 to 10,666, by the sentences that point at the new
+  tables; `skills/acceptance/SKILL.md` fell from 13,925 to 13,905.
+
+### Wave 17: review and retro
+
+- **The pair table counts the first round and who implemented.** A re-run of the review used to
+  leave only its last round, so a ticket whose first review raised 44 findings showed 2.
+  `retro-measure.mjs` reads the rounds a re-run keeps (`<NN>-<slug>.run-<n>.md`): `first` is round
+  1, `later` a round after it, with `Late` for its findings on lines an earlier round had read;
+  `second` is still the other harness's opinion. A ticket's **First-round findings** are its row.
+  A first round nobody kept is listed as not measured, never read from a later one. Each lens is
+  counted over every round. On a resumed run `/tm-implement` leaves `model`, `harness` and
+  `effort` as the first run wrote them.
+- **`/tm-retro` reads what the reviewers wrote on the pull requests.** `node
+  scripts/review-voices.mjs <scope>` reads, through `gh`, the comments and the review texts of
+  each pull request a ticket recorded, every human reviewer with the bots left out and counted.
+  Only GitHub is read: a pull request elsewhere is listed with the reason and nothing fails.
+  `skills/retro/review-voices.md` says how to read them: a comment written on two pull requests
+  is a standard in the wrong place, and one no lens raised measures what the review misses.
+- **Rules a review wanted and could not find.** `review-standards` marks a finding it judged by
+  the surrounding code with `No written standard` and the rule it wanted, mechanical or
+  judgement. The review file lists them in a section of their own and counts them in
+  `rules_wanted`; `/tm-plan-validate` reports one without making the plan `dirty`; the retro
+  counts a rule wanted in two tickets as a standard to write.
+- **A new standard comes with its precedent** (`skills/retro/environment.md`): the retro searches
+  the code that already breaks the rule it proposes, and proposes the `/tm-tidy` with it.
+- **`/tm-session-analyze <NN-slug>` reads every session of a ticket** as one set
+  (`skills/retro/ticket-sessions.md`). `session-extract.mjs --ticket` finds each session in which
+  a stage was invoked on it, in Claude Code and in Codex, in the repository's folder and in any
+  worktree whose path names the repository. On four real tickets it found 11, 6, 7 and 14
+  sessions; searching the repository's folder alone found 0, 5, 1 and 0.
+- The ceiling list: `skills/retro/SKILL.md` 13,963 to 13,959, and `commands/tm-session-analyze.md`
+  11,893 to 11,888: each pointer replaced a sentence.
+
+### Wave 16: steering, pairs and pruning
+
+- **`/tm-steering-validate` compares each `CLAUDE.md` with the `AGENTS.md` beside it**, and this
+  machine's global pair (`~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`). `steering-files.mjs`
+  prints `pairs`, each `same`, `imports` or `diverges`, with the lines the two do not share. A pair
+  that tells the two harnesses different things is the new finding `PD`, and makes the verdict
+  `dirty`. A file that imports its pair cannot fall behind it. A finding on the global pair cites
+  lines and quotes nothing: the verdict file is committed.
+- **`/tm-steering-validate prune`** reads the guides rule by rule and proposes which to cut
+  (`skills/steering-validate/pruning.md`): `stale`, `contradicts`, `duplicate`, `no-op`,
+  `wrong home`, or `mechanical`, which carries the check and how many places break it today. It
+  proposes only, and changes no verdict.
+
 ### Wave 24: the terms of a glossary
 
 - **The glossary bar** (`skills/domain-model/glossary-bar.md`, beside the ADR bar) says what an

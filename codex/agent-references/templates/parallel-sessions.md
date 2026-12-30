@@ -51,3 +51,14 @@ Env files are described by variable NAMES only: never a value.
 > symbolic link to the main worktree's `.scratch`, which works only when the ignore rule also matches
 > a file, since `.scratch/` does not match a link), or `copy` (the feature folder copied in, and the
 > ticket's `plans/<NN>-<slug>/` copied back to the main worktree when it ends).
+
+## 7. Runners and nested worktrees (required)
+> A worktree inside the repository's folder (`.claude/worktrees/<name>`) is a second copy of every
+> file. A test runner, a linter or a type checker that does not leave that folder out runs the copy
+> too, and reports its failures as this session's. One row per runner the Commands table names, read
+> from the runner's own config; `no worktree is nested` when the worktrees live outside the repo.
+
+| Runner | Config | Excludes nested worktrees |
+|---|---|---|
+| <test> | <`vitest.config.ts`> | <yes, by `exclude` \| no \| no worktree is nested> |
+

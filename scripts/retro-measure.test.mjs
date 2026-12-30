@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { MEASURED_FIELDS, measure, renderMeasurements } from './retro-measure.mjs'
+import { reviewVoices } from './review-voices.mjs'
 import { costByStage, renderCostTable } from './session-extract.mjs'
 
 // The retro's numbers were summed by the model from raw JSON: about fifty fields, grouped four ways.
@@ -133,6 +134,74 @@ describe('measure', () => {
       sut.reviews.map((pair) => [pair.author, pair.reviewer, pair.opinion, pair.findings, pair.refuted, pair.not_in_first]),
       [['fable · claude-code', 'fable · claude-code', 'first', 4, 1, 0], ['fable · claude-code', 'gpt · codex', 'second', 2, 0, 1]],
     )
+  })
+
+  // A re-run used to overwrite the review file, so a retro read the last round: a ticket whose first
+  // review raised 44 findings showed 2, and one that raised 40 showed 0.
+  test('the first round of a ticket is the one kept from before the re-run, and a later round is a pair of its own', () => {
+    finished('ledger', '01-read-model')
+    review('ledger', '01-read-model', { model: 'gpt', harness: 'codex', run: 1, findings: 44 }, '.run-1')
+    review('ledger', '01-read-model', { run: 2, findings: 2, late: 1 })
+
+    const sut = measure({ cwd: repo, scope: [] })
+
+    assert.deepEqual(
+      sut.reviews.map((pair) => [pair.opinion, pair.reviewer, pair.reviews, pair.findings, pair.late]),
+      [['first', 'gpt · codex', 1, 44, 0], ['later', 'fable · claude-code', 1, 2, 1]],
+    )
+  })
+
+  // The name a kept round is written under comes from the document that tells the review to keep it.
+  test('the findings on a ticket row are those of its first round, kept under the name the review stage writes', () => {
+    const [, keptAs] = readFileSync(join(pluginRoot, 'skills/change-review/rounds.md'), 'utf8').match(/`\.scratch\/<feature-slug>\/reviews\/<NN>-<slug>(\.[^`]+)\.md`/)
+    finished('ledger', '01-read-model')
+    review('ledger', '01-read-model', { run: 1, findings: 44 }, keptAs.replace('<n>', '1'))
+    review('ledger', '01-read-model', { run: 3, findings: 0 })
+
+    const sut = measure({ cwd: repo, scope: [] })
+
+    assert.equal(rowOf(sut, 'ledger/01-read-model').review_findings, 44)
+  })
+
+  test('a first round nobody kept is said to be missing, never read from a later round', () => {
+    finished('ledger', '01-read-model')
+    review('ledger', '01-read-model', { run: 3, findings: 2 })
+
+    const sut = measure({ cwd: repo, scope: [] })
+
+    assert.deepEqual(
+      {
+        row: rowOf(sut, 'ledger/01-read-model').review_findings,
+        pairs: sut.reviews.map((pair) => [pair.opinion, pair.findings]),
+        missing: sut.not_measured.filter(({ fields }) => fields.includes('a kept first round')).map(({ ticket, fields }) => [ticket, fields]),
+      },
+      { row: 'not measured', pairs: [['later', 2]], missing: [['ledger/01-read-model', ['a kept first round']]] },
+    )
+  })
+
+  test('the retro explains every opinion the pair table can show, and the name of a first round nobody kept', () => {
+    finished('ledger', '01-read-model')
+    review('ledger', '01-read-model', { run: 1 }, '.run-1')
+    review('ledger', '01-read-model', { run: 2 })
+    review('ledger', '01-read-model', { opinion: 'second' }, '.second-opinion')
+    finished('ledger', '02-export')
+    review('ledger', '02-export', { run: 2 })
+    const voices = readFileSync(join(pluginRoot, 'skills/retro/review-voices.md'), 'utf8')
+
+    const sut = measure({ cwd: repo, scope: [] })
+
+    const shown = [...new Set(sut.reviews.map((pair) => pair.opinion)), ...sut.not_measured.flatMap(({ fields }) => fields).filter((field) => field.includes('round'))]
+    assert.deepEqual({ shown: shown.length, unexplained: shown.filter((word) => !voices.includes(`\`${word}\``)) }, { shown: 4, unexplained: [] })
+  })
+
+  test('each lens is counted over every round of a ticket', () => {
+    finished('ledger', '01-read-model')
+    review('ledger', '01-read-model', { run: 1, by_lens: '{quality: 5}', refuted_by_lens: '{quality: 1}' }, '.run-1')
+    review('ledger', '01-read-model', { run: 2, by_lens: '{quality: 3}', refuted_by_lens: '{}' })
+
+    const sut = measure({ cwd: repo, scope: [] })
+
+    assert.deepEqual(sut.lenses.map((lens) => [lens.lens, lens.raised, lens.refuted]), [['quality', 8, 1]])
   })
 
   test('each lens shows what it raised, what the verifier refuted, and its precision', () => {
@@ -328,6 +397,31 @@ describe('measure', () => {
 
 describe('the one list of measured fields', () => {
   const read = (path) => readFileSync(join(pluginRoot, path), 'utf8')
+
+  // The lens marks a finding it judged with no written rule; the review file, the plan's standards
+  // pass and the retro each act on that mark, by the words the lens writes.
+  test('the mark of a finding with no written rule is the one its three readers look for', () => {
+    const MARK = read('agents/review-standards.md').match(/\*\*(No written [a-z]+):\*\*/)?.[1]
+    const readers = ['skills/change-review/review-file.md', 'skills/plan-validate/standards-pass.md']
+
+    assert.deepEqual({ mark: MARK, unread: readers.filter((path) => !read(path).includes(`\`${MARK}\``)) }, { mark: 'No written standard', unread: [] })
+  })
+
+  test('the section of rules a review wanted is the heading the retro reads', () => {
+    const [, heading] = read('skills/change-review/review-file.md').match(/^## (Rules this review [^\n]+)$/m)
+
+    assert.ok(read('skills/retro/review-voices.md').includes(`\`## ${heading}\``))
+  })
+
+  test('the retro names the fields the reviewers script prints, and the retro skill points at that reading', () => {
+    const voices = read('skills/retro/review-voices.md')
+    const printed = Object.keys(reviewVoices({ cwd: pluginRoot, scope: [], run: () => ({ ok: true, stdout: '', stderr: '' }) }))
+
+    assert.deepEqual(
+      { unnamed: printed.filter((field) => !voices.includes(`\`${field}\``)), called: voices.includes('scripts/review-voices.mjs"'), pointed: read('skills/retro/SKILL.md').includes('`review-voices.md`') },
+      { unnamed: [], called: true, pointed: true },
+    )
+  })
   const producers = {
     ticket: 'templates/ticket.md',
     plan: 'skills/ticket-plan/PLAN-FORMAT.md',

@@ -86,6 +86,18 @@ describe('readWorktrees and planWorktrees', () => {
     )
   })
 
+  // A worktree inside the repository's folder is a second copy of every file: a test runner or a
+  // linter that walks the repository walks the copy too, unless its config leaves that folder out.
+  test('a worktree inside the repository folder is nested, and one beside it is not', () => {
+    addWorktree('ledger-app-02-export', 'ledger/02-export')
+    const inside = join(repo, '.claude', 'worktrees', '03-import')
+    git('worktree', 'add', '-q', '-b', 'ledger/03-import', inside, 'main')
+
+    const sut = readWorktrees({ cwd: repo })
+
+    assert.deepEqual(sut.nested, [inside])
+  })
+
   test('a worktree whose .scratch links to the main one does not list its tickets twice', () => {
     writeProgress(repo, 'ledger', '01-read-model', { status: 'completed', done: 3, total: 3 })
     const linked = addWorktree('ledger-app-02-export', 'ledger/02-export')

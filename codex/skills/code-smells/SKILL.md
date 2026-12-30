@@ -16,6 +16,7 @@ Scan the table below and match what you see to a smell. Read the smell's rule fi
 | Smell | Tell | Rule |
 |---|---|---|
 | Primitive Obsession | raw primitive stands in for a domain concept | `rules/primitive-obsession.md` |
+| Data Clumps | the same few values travel together in two or more places | `rules/data-clumps.md` |
 | Magic Numbers | unnamed literal buried in the code | `rules/magic-numbers.md` |
 
 ## Object-orientation abusers: use OO wrong
@@ -77,6 +78,7 @@ Scan the table below and match what you see to a smell. Read the smell's rule fi
 |---|---|---|
 | Comment Repeats Code | comment restates what the code already says | `rules/comment-repeats-code.md` |
 | Comment Contradicts Code | comment says what the code beside it does not do | `rules/comment-contradicts-code.md` |
+| Comment Justifies a Workaround | comment explains why the code goes around an obstacle | `rules/comment-justifies-workaround.md` |
 | Implementation Doc Contaminates Interface | interface doc leaks internal detail | `rules/implementation-doc-contaminates-interface.md` |
 | Nonobvious Code | meaning doesn't jump out on first read | `rules/nonobvious-code.md` |
 | Vague Name | generic name (`data`, `tmp`, `result`) reveals nothing | `rules/vague-name.md` |

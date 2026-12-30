@@ -1,6 +1,7 @@
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, utimesSync, rmSync, readFileSync, readdirSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -11,6 +12,7 @@ import {
   renderSegment,
   extractSession,
   costByStage,
+  sessionsOfTicket,
 } from './session-extract.mjs'
 
 const makeEntry = (overrides = {}) => ({
@@ -689,6 +691,141 @@ describe('extractSession: cost', () => {
         columns: /^\| Stage \| Minutes \| Idle minutes \| Tool calls \| Failed calls \| Result chars \| Invocations \|/m.test(readFileSync(join(dir, 'out', 'index.md'), 'utf8')),
       },
       { cost: [{ name: 'tm-plan', minutes: 6, tool_calls: 1 }], table: true, columns: true },
+    )
+  })
+})
+
+// A ticket crosses several sessions: each stage ends in /clear, and the harness that plans is often
+// not the one that implements. What repeats between those sessions is what one session cannot show.
+describe('sessionsOfTicket', () => {
+  let projectsRoot
+  let codexHome
+  const cwd = '/work/app'
+  const invoking = (command, args) => JSON.stringify(makeEntry({ message: { content: `<command-name>/${command}</command-name>\n <command-args>${args}</command-args>` } }))
+  const claudeSession = (id, lines, mtime, projectDir = '-work-app') => {
+    const path = join(projectsRoot, projectDir, `${id}.jsonl`)
+    mkdirSync(join(projectsRoot, projectDir), { recursive: true })
+    writeFileSync(path, `${lines.join('\n')}\n`)
+    utimesSync(path, mtime, mtime)
+  }
+  const codexSession = (id, text, { mtime, startedIn = cwd }) => {
+    const path = join(codexHome, 'sessions', `rollout-2026-10-20T10-00-00-${id}.jsonl`)
+    mkdirSync(join(codexHome, 'sessions'), { recursive: true })
+    const meta = { timestamp: '2026-10-20T10:00:00.000Z', type: 'session_meta', payload: { id, cwd: startedIn, source: 'cli' } }
+    const owner = { timestamp: '2026-10-20T10:00:01.000Z', type: 'event_msg', payload: { type: 'item_completed', item: { type: 'UserMessage', id: 'o-1', content: [{ type: 'text', text }] } } }
+    writeFileSync(path, `${JSON.stringify(meta)}\n${JSON.stringify(owner)}\n`)
+    utimesSync(path, mtime, mtime)
+  }
+  const found = async (ticket) => (await sessionsOfTicket({ ticket, cwd, repoName: 'app', projectsRoot, codexHome })).map(({ harness, transcript }) => `${harness} ${transcript.split('/').at(-1)}`)
+
+  beforeEach(() => {
+    projectsRoot = mkdtempSync(join(tmpdir(), 'projects-'))
+    codexHome = mkdtempSync(join(tmpdir(), 'codex-home-'))
+  })
+
+  afterEach(() => {
+    rmSync(projectsRoot, { recursive: true, force: true })
+    rmSync(codexHome, { recursive: true, force: true })
+  })
+
+  test('every session that invoked a stage on the ticket is found, oldest first, in either harness', async () => {
+    claudeSession('plan', [invoking('tm-plan', '02-export')], 10)
+    codexSession('build', '$thasmorato-skills:tm-implement 02-export', { mtime: 20 })
+    claudeSession('review', [invoking('thasmorato-skills:tm-review', '02-export')], 30)
+
+    assert.deepEqual(await found('02-export'), ['claude plan.jsonl', 'codex rollout-2026-10-20T10-00-00-build.jsonl', 'claude review.jsonl'])
+  })
+
+  test('a session about another ticket, or one that only mentions this one in passing, is not one of its sessions', async () => {
+    claudeSession('other', [invoking('tm-plan', '03-import')], 10)
+    claudeSession('mention', [JSON.stringify(makeEntry({ message: { content: 'what happened to 02-export?' } }))], 20)
+    claudeSession('plan', [invoking('tm-plan', '02-export')], 30)
+
+    assert.deepEqual(await found('02-export'), ['claude plan.jsonl'])
+  })
+
+  // The stages of one ticket ran in a worktree of their own, outside the repo's folder: seven of every
+  // eight sessions of a real ticket were there.
+  test('a session run in a worktree is found when its folder names the repository', async () => {
+    claudeSession('plan', [invoking('tm-plan', '02-export')], 10, '-work-trees-app-02-export')
+    codexSession('build', '$thasmorato-skills:tm-implement 02-export', { mtime: 20, startedIn: '/work/trees/app/02-export' })
+
+    assert.deepEqual(await found('02-export'), ['claude plan.jsonl', 'codex rollout-2026-10-20T10-00-00-build.jsonl'])
+  })
+
+  test('another project with a ticket of the same slug is not read, even when its name contains the repository\'s', async () => {
+    claudeSession('theirs', [invoking('tm-plan', '02-export')], 10, '-work-happy')
+    codexSession('theirs-too', '$thasmorato-skills:tm-implement 02-export', { mtime: 20, startedIn: '/work/apps' })
+    claudeSession('plan', [invoking('tm-plan', '02-export')], 30)
+
+    assert.deepEqual(await found('02-export'), ['claude plan.jsonl'])
+  })
+
+  test('a Codex session started in another directory is not read', async () => {
+    codexSession('elsewhere', '$thasmorato-skills:tm-implement 02-export', { mtime: 10, startedIn: '/work/other' })
+    claudeSession('plan', [invoking('tm-plan', '02-export')], 20)
+
+    assert.deepEqual(await found('02-export'), ['claude plan.jsonl'])
+  })
+
+  test('a ticket named with its feature matches a stage invoked with the slug alone, never one of another feature', async () => {
+    claudeSession('plain', [invoking('tm-plan', '02-export')], 10)
+    claudeSession('same', [invoking('tm-plan', 'ledger/02-export')], 20)
+    claudeSession('other', [invoking('tm-plan', 'billing/02-export')], 30)
+
+    assert.deepEqual(await found('ledger/02-export'), ['claude plain.jsonl', 'claude same.jsonl'])
+  })
+
+  test('a machine where one harness was never installed is read from the other', async () => {
+    codexSession('build', '$thasmorato-skills:tm-implement 02-export', { mtime: 20 })
+    projectsRoot = join(projectsRoot, 'never-created')
+
+    assert.deepEqual(await found('02-export'), ['codex rollout-2026-10-20T10-00-00-build.jsonl'])
+  })
+
+  test('from the command line, each session of the ticket is extracted into a folder of its own', () => {
+    claudeSession('plan', [invoking('tm-plan', '02-export')], 10)
+    codexSession('build', '$thasmorato-skills:tm-implement 02-export', { mtime: 20 })
+    const outRoot = join(projectsRoot, 'out')
+
+    const result = spawnSync('node', [new URL('./session-extract.mjs', import.meta.url).pathname, '--ticket', '02-export', '--cwd', cwd, '--projects-root', projectsRoot, '--codex-home', codexHome, '--out', outRoot], { encoding: 'utf8' })
+
+    assert.deepEqual(
+      JSON.parse(result.stdout).sessions.map(({ harness, sessionId, outDir }) => [harness, sessionId, readdirSync(outDir).includes('index.md')]),
+      [['claude', 'plan', true], ['codex', 'build', true]],
+    )
+  })
+
+  test('when no session invoked a stage on the ticket, it says so by name', async () => {
+    claudeSession('other', [invoking('tm-plan', '03-import')], 10)
+
+    await assert.rejects(() => found('02-export'), /No session of \/work\/app invoked a stage on 02-export/)
+  })
+})
+
+// The command reaches the ticket's sessions through one flag and one field of what the script prints.
+describe('the sessions of a ticket, as the stage reads them', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+
+  test('the document that reads a ticket\'s sessions calls the flag the script takes and the field it prints', () => {
+    const projectsRoot = mkdtempSync(join(tmpdir(), 'projects-'))
+    mkdirSync(join(projectsRoot, '-work-app'))
+    writeFileSync(join(projectsRoot, '-work-app', 'plan.jsonl'), `${JSON.stringify(makeEntry({ message: { content: '<command-name>/tm-plan</command-name>\n <command-args>02-export</command-args>' } }))}\n`)
+    const args = ['--ticket', '02-export', '--cwd', '/work/app', '--projects-root', projectsRoot, '--codex-home', join(projectsRoot, 'no-codex'), '--out', join(projectsRoot, 'out')]
+    const printed = JSON.parse(spawnSync('node', [new URL('./session-extract.mjs', import.meta.url).pathname, ...args], { encoding: 'utf8' }).stdout)
+    rmSync(projectsRoot, { recursive: true, force: true })
+    const document = read('skills/retro/ticket-sessions.md')
+
+    assert.deepEqual(
+      { flag: document.includes('session-extract.mjs" --ticket '), fields: Object.keys(printed).filter((key) => key !== 'ticket' && document.includes(`\`${key}\``)), harness: document.includes('`harness`') && 'harness' in printed.sessions[0] },
+      { flag: true, fields: ['sessions'], harness: true },
+    )
+  })
+
+  test('the command sends a ticket to that document', () => {
+    assert.deepEqual(
+      { pointer: read('commands/tm-session-analyze.md').includes('skills/retro/ticket-sessions.md'), hint: /^argument-hint: .*ticket/m.test(read('commands/tm-session-analyze.md')) },
+      { pointer: true, hint: true },
     )
   })
 })
