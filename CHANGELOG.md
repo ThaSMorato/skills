@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.8.0 (in progress)
+## 0.8.0
+
+Twenty-nine waves, from the backlog of 0.8.0 (#89 to #99). The final run was a short one, on
+my-rpg-app (2026-12-30): the plan check of a ticket, its implementation through a pause and a
+re-entry, a pair validated twice, and the ADR review on a copy. What it found is under *The final
+run*. The other items of the final run's list in #89 were not run live, and are left to use.
 
 ### The final run
 
