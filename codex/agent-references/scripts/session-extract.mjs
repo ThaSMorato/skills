@@ -22,7 +22,8 @@ import { codexSessionIdOf, codexSessions, createCodexSegmenter, resolveCodexTran
 const SYSTEM_REMINDER = /<system-reminder>[\s\S]*?<\/system-reminder>/g
 const HARNESS_MARKUP = /^\s*<(local-command-[a-z]+|task-notification)>/
 const COMMAND_NAME = /<command-name>([^<]*)<\/command-name>/
-const COMMAND_ARGS = /<command-args>([^<]*)<\/command-args>/
+// Up to the closing tag: the software factory appends its rules to the arguments, and they hold `<placeholders>`.
+const COMMAND_ARGS = /<command-args>([\s\S]*?)<\/command-args>/
 const CLARIFY_BOILERPLATE = /^The user wants to clarify these questions\./
 const REJECTION_PREFIX = /[\s\S]*the user said:\s*/i
 const RECOMMENDED = /\(Recommended\)\s*$/
