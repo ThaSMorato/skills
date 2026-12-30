@@ -23,7 +23,7 @@ Some efforts are too big for a session and too unclear for an interview: the que
 | Type | Resolved by |
 |---|---|
 | conversation | `$thasmorato-skills:tm-interview` for a product question. A question about the effort's own path (an order, what waits for what) is asked here, as one structured question, and lives in the map as `here` |
-| prototype | `$thasmorato-skills:tm-prototype`; the owner chooses the variant, never the agent |
+| prototype | `$thasmorato-skills:tm-prototype`, at the lowest rung that answers it (a breadboard before a screen); the owner chooses the variant, never the agent |
 | research | `$thasmorato-skills:tm-research`; it can run in parallel with the other open decisions |
 | someone outside | `$thasmorato-skills:tm-questionnaire`, for the person who has the answer |
 | owner task | something the owner does (evaluate a version, run a flow, ask a person) that unblocks a decision; the map names it and waits. A setup with steps (a credential, a dashboard) is walked with `$thasmorato-skills:tm-owner-steps` |
@@ -34,6 +34,7 @@ Some efforts are too big for a session and too unclear for an interview: the que
 - **It points, it does not store.** A decision lives in the document it binds; the map's line says where. Only a decision about the effort's own path lives here.
 - **It closes when** no decision is open and the fog is empty or moved out of scope. Set `status: closed` and point the next step at `$thasmorato-skills:tm-prd` (or `$thasmorato-skills:tm-fdd <feature>` in the Feature gear). The map never becomes the plan: cutting the work into epics, waves or tickets is `$thasmorato-skills:tm-decompose`'s, from the PRD.
 - **Every Decided line has one shape:** `- **D-<n>** (<YYYY-MM-DD>): <the decision>. Lives in: <path#anchor | here>`. A decision that was never an open row (a fog item settled, one swept from elsewhere) takes the next free id; an id is never reused.
+- **A decision that waits for a prototype is taken with its fallback.** When committing depends on what a prototype will show (a provider, a library), decide it now and say so in the line: `(holds if <condition>, by prototype <slug>; otherwise <the fallback>)`. Resume reads the record: `condition: met` drops the note; `condition: not met` revises the line to the fallback, so a failed prototype does not reopen the decision from zero.
 - Keep the frontmatter counts (`decided`, `open`, `fog`) equal to the sections.
 
 ## Output

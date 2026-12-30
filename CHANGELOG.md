@@ -2,6 +2,23 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 22: the prototype
+
+- **Fidelity is a ladder, written whole** in `skills/prototype/SKILL.md`: a conversation, a
+  breadboard, a prototype, the real code, and one goes down a rung before adding variants.
+- **Two new branches.** `breadboard.md`: the places, affordances and connections of a flow, in
+  text, for the question that does not need a screen yet. `integration.md`: a throwaway spike
+  against a real service in its test mode, from a list of checks written first, each with
+  `pass`, `fail` or `not run` and its evidence; a key it needs is typed through `/tm-owner-steps`.
+- **The record leaves a trail.** It gains `## Checks`, `## Pitfalls` and `## Decided along the
+  way` (a confirmed choice is a `> Decided:` marker, which the decision map's sweep already
+  finds), and `/tm-design` and `/tm-plan` read the effort's records. UI variants are shown at
+  three volumes: empty, one, more than a page.
+- **A decision that waits for a prototype is taken with its fallback.** The map's Decided line
+  carries `(holds if <condition>, by prototype <slug>; otherwise <the fallback>)`, the record
+  answers with `condition: met | not met`, and a failed prototype moves the line to the fallback.
+- `skills/ticket-design/SKILL.md` rose from 12,647 to 12,845 on the ceiling list.
+
 ### Wave 21: the decision map
 
 - **A new map starts from what was set aside.** `decision-map.mjs evolutions` lists the entries

@@ -31,6 +31,7 @@ fog: <count of Fog items>
 ## Decided
 > One line per decision, newest last: `- **D-<n>** (<YYYY-MM-DD>): <the decision>. Lives in: <path#anchor | here>`.
 > A revision keeps the id and the line: `(revised <YYYY-MM-DD>; was: <the earlier decision>)`.
+> A decision that waits for a prototype: `(holds if <condition>, by prototype <slug>; otherwise <the fallback>)`.
 
 ## Open decisions
 > A precise question each. The type names the stage that resolves it; `Blocked by` lists the ids it
