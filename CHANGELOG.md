@@ -93,6 +93,14 @@ pinned tests stay skipped until the owner has read them.
   print exists, and each call of the script uses a subcommand it answers. The closing of
   `/tm-acceptance` named two commands with no argument and takes its command from the hand-off
   now.
+- **The lists of exceptions only go down, and a test holds it.** `AGENTS.md` said a number of
+  `doc-ceiling.json` or `copied-lines.json` is raised only where the review sees it; over this
+  stack nine of fifteen ceilings went up with no review between them. `list-ratchet.mjs` compares
+  both lists with the base branch (the one a pull request targets, or `main`): a number higher
+  than there, or an entry the base does not have, fails `npm test` without a reason written for
+  that very number in `scripts/list-raises.json`. The file opens with the reason of every entry
+  the two lists have today, each raise with its wave and its bytes. CI fetches the history for
+  it. Decided by the owner; a total per folder was left out.
 - **These fixes were reviewed before they were proposed.** Two readers with no stake in them, one
   holding the repository's standards and one the review's comments, read the first version: the
   second ran the scripts on inputs of its own and found the guard, the walk, the plan check, the

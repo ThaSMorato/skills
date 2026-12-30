@@ -10,11 +10,13 @@ An edit under `skills/`, `commands/`, `agents/`, `templates/` or `adapters/`, or
 
 ## The size ceiling
 
-A stage document that grew fails `npm test`. A change that enlarges a document listed in `scripts/doc-ceiling.json` cuts another passage of it, or raises its number in the same diff, where the review sees it. Every other change to that list lowers a number or removes an entry, and no entry lifts the 40,000-byte limit (`scripts/doc-ceiling.mjs`).
+A stage document that grew fails `npm test`. A change that enlarges a document listed in `scripts/doc-ceiling.json` cuts another passage of it, or raises its number in the same diff and writes why under that number in `scripts/list-raises.json`, where the review sees it. Every other change to that list lowers a number or removes an entry, and no entry lifts the 40,000-byte limit (`scripts/doc-ceiling.mjs`).
+
+`npm test` compares both lists of exceptions with the base branch (`scripts/list-ratchet.mjs`): a number higher than there, or an entry the base does not have, fails without a reason written for that very number.
 
 ## A line written twice
 
-A line of 120 bytes or more written in two documents of `skills/`, `commands/`, `agents/` or `templates/` fails `npm test` (`scripts/copied-lines.mjs`): keep it in one and point at it from the others. `scripts/copied-lines.json` lists the lines copied on purpose, with how many documents hold each. A change that copies a listed line into one more document raises its number in the same diff, where the review sees it. Every other change to that list lowers a number or removes an entry.
+A line of 120 bytes or more written in two documents of `skills/`, `commands/`, `agents/` or `templates/` fails `npm test` (`scripts/copied-lines.mjs`): keep it in one and point at it from the others. `scripts/copied-lines.json` lists the lines copied on purpose, with how many documents hold each. A change that copies a listed line into one more document raises its number in the same diff, with its reason in `scripts/list-raises.json` as for the size ceiling. Every other change to that list lowers a number or removes an entry.
 
 ## Testing a stage's text
 
