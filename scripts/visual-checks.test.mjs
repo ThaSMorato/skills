@@ -63,18 +63,6 @@ describe('the visual checks, run from the document that holds them', () => {
 
   // The check failed the paint it was written for: the usual ring has a layer in the surface color
   // under the visible one (its offset), and that layer alone named the ring unseen.
-  test('BUG: a visible ring over an offset in the color of the surface is named unseen', { skip: 'pinned the bug the next tests flip' }, () => {
-    const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 2px, ${SLATE} 0px 0px 0px 4px` }, inside: onWhite() }))
-
-    assert.deepEqual(sut.sameAsSurface, ['ring'])
-  })
-
-  test('BUG: a border in the color of the surface goes unnamed when it is not the top one', { skip: 'pinned the bug the next tests flip' }, () => {
-    const sut = checksOf(anElement({ style: { borderBottomWidth: '2px', borderBottomColor: WHITE }, inside: onWhite() }))
-
-    assert.deepEqual(sut.sameAsSurface, [])
-  })
-
   test('a visible ring over an offset in the color of the surface is seen', () => {
     const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 2px, ${SLATE} 0px 0px 0px 4px` }, inside: onWhite() }))
 
@@ -82,12 +70,6 @@ describe('the visual checks, run from the document that holds them', () => {
   })
 
   // The fix above judged every layer with a size, so a drop shadow beside the ring made the ring seen.
-  test('BUG: a ring in the color of the surface beside a drop shadow is named seen', { skip: 'pinned the bug the next tests flip' }, () => {
-    const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 2px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px` }, inside: onWhite() }))
-
-    assert.deepEqual(sut.sameAsSurface, [])
-  })
-
   test('a ring in the color of the surface is not seen, whatever shadow the element drops beside it', () => {
     const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 2px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px` }, inside: onWhite() }))
 

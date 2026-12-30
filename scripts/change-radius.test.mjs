@@ -30,58 +30,6 @@ describe('changeRadius', () => {
     const fromTheCommandLine = () => spawnSync('node', [fileURLToPath(new URL('./change-radius.mjs', import.meta.url)), '--root', root, '--term', 'grouped card'], { encoding: 'utf8', timeout: 3000 })
     const notRoot = { skip: process.getuid?.() === 0 && 'root opens every file' }
 
-    test('BUG: a term in a heading, in emphasis or broken over two lines is not found', { skip: 'pinned the bug the next tests flip' }, () => {
-      put('docs/product/prd.md', '# PRD\n\n## The grouped card\nNothing else.\n\n## Feed\nThe _grouped card_ joins likes.\n\n## Layout\nA feed shows one grouped\ncard per post.\n')
-
-      assert.deepEqual(pathsNaming(radiusOf('grouped card')), [])
-    })
-
-    test('BUG: a file that cannot be read stops the search', { skip: 'pinned the bug the next tests flip' }, () => {
-      put('docs/product/prd.md', 'A grouped card.\n')
-      put('docs/product/locked.md', 'A grouped card.\n')
-      chmodSync(join(root, 'docs/product/locked.md'), 0o000)
-
-      assert.throws(() => radiusOf('grouped card'), /EACCES/)
-    })
-
-    test('BUG: a folder named like a document of the effort stops the search', { skip: 'pinned the bug the next tests flip' }, () => {
-      openTicket('feed', '01-joins')
-      put('.scratch/feed/scope.md/draft.md', 'A grouped card.\n')
-
-      assert.throws(() => radiusOf('grouped card'), /EISDIR/)
-    })
-
-    test('BUG: a folder named like a ticket stops the search', { skip: 'pinned the bug the next tests flip' }, () => {
-      put('.scratch/feed/issues/04-later.md/notes.md', 'A grouped card.\n')
-
-      assert.throws(() => radiusOf('grouped card'), /EISDIR/)
-    })
-
-    test('BUG: a ticket that is a link to nothing stops the search', { skip: 'pinned the bug the next tests flip' }, () => {
-      openTicket('feed', '01-joins')
-      symlinkSync(join(root, 'gone.md'), join(root, '.scratch/feed/issues/02-gone.md'))
-
-      assert.throws(() => radiusOf('grouped card'), /ENOENT/)
-    })
-
-    test('BUG: a pipe among the documents holds the search for good', { skip: 'pinned the bug the next tests flip' }, () => {
-      put('docs/product/prd.md', 'A grouped card.\n')
-      execFileSync('mkfifo', [join(root, 'docs/product/feed.pipe')])
-
-      assert.equal(fromTheCommandLine().error?.code, 'ETIMEDOUT')
-    })
-
-    test('BUG: a file directly in .scratch and an effort that is a link are left out in silence', { skip: 'pinned the bug the next tests flip' }, () => {
-      put('docs/product/prd.md', 'Nothing of it.\n')
-      put('.scratch/notes.md', 'A grouped card.\n')
-      put('elsewhere/scope.md', 'A grouped card.\n')
-      symlinkSync(join(root, 'elsewhere'), join(root, '.scratch/linked'))
-
-      const sut = radiusOf('grouped card')
-
-      assert.deepEqual([...pathsNaming(sut), ...skippedBy(sut)], [])
-    })
-
     test('a term is found in a heading, inside an emphasis and across a line break', () => {
       put('docs/product/prd.md', '# PRD\n\n## The grouped card\nNothing else.\n\n## Feed\nThe _grouped card_ joins likes.\n\n## Layout\nA feed shows one grouped\ncard per post.\n')
 
@@ -326,45 +274,6 @@ describe('changeRadius', () => {
 
   // The radius is what the owner reads as the cost of a change. It was searched in a fixed list of
   // paths, and a file outside the list was left out without a word.
-  describe('what used to be left out', () => {
-    const SKIP = { skip: 'pinned the bug the next tests flip' }
-
-    test('BUG: a part of the PRD kept in its own file is not searched', SKIP, () => {
-      put('docs/product/prd/requirements.md', '## Requirements\na grouped card\n')
-
-      assert.deepEqual(radiusOf('grouped card').documents, [])
-    })
-
-    test('BUG: an ADR that names a requirement only in its frontmatter is not in the radius', SKIP, () => {
-      put('docs/adr/0012-grouping.md', '---\nkind: adr\nstatus: accepted\nrequirements: [RF-004]\n---\n\n## Decision\nOne card.\n')
-
-      assert.deepEqual(radiusOf('RF-004').documents, [])
-    })
-
-    test('BUG: a subfolder of a feature is not searched', SKIP, () => {
-      put('docs/features/feed/fdd.md', '## Rules\nnothing\n')
-      put('docs/features/feed/flows/join.md', '## Steps\na grouped card\n')
-
-      assert.deepEqual(radiusOf('grouped card').documents, [])
-    })
-
-    test('BUG: an accepted ADR is left out when its status has a capital letter', SKIP, () => {
-      put('docs/adr/0012-grouping.md', '---\nkind: adr\nstatus: Accepted\n---\n\n## Decision\nOne grouped card.\n')
-
-      assert.deepEqual(radiusOf('grouped card').documents, [])
-    })
-
-    test('BUG: the scope and the criteria of an effort are not searched', SKIP, () => {
-      put('.scratch/feed/scope.md', '## Requirements\na grouped card\n')
-      put('.scratch/feed/criteria/feed.md', '## Criteria\na grouped card\n')
-
-      assert.deepEqual(radiusOf('grouped card').documents, [])
-    })
-
-    test('BUG: a root with no documents answers as if it had searched', SKIP, () => {
-      assert.equal(radiusOf('grouped card').searched, 0)
-    })
-  })
 
   const ownersOf = (sut) => sut.documents.map(({ path, command }) => `${path} by ${command}`)
 
@@ -493,7 +402,6 @@ describe('changeRadius', () => {
   // The review of the fix above: the folder of an effort was still read by a list of names, a link under
   // docs/ stopped the script, and an ADR written on another machine was read as one with no status.
   describe('what the first fix still left out', () => {
-    const SKIP = { skip: 'pinned the bug the next tests flip' }
     const pathsOf = (sut) => sut.documents.map(({ path, command }) => `${path} by ${command}`)
     const skippedBy = (sut) => sut.skipped.flatMap(({ paths, why }) => paths.map((path) => `${path}: ${why}`))
     const anEffort = () => {
@@ -505,39 +413,6 @@ describe('changeRadius', () => {
       put('.scratch/feed/reviews/01-joins.md', 'a grouped card\n')
       put('.scratch/feed/plans/01-joins/validation.md', 'a grouped card\n')
     }
-
-    test('BUG: a file of an effort that no list names is neither searched nor said to be skipped', SKIP, () => {
-      anEffort()
-      const sut = radiusOf('grouped card')
-
-      assert.deepEqual({ documents: sut.documents, skipped: sut.skipped }, { documents: [], skipped: [] })
-    })
-
-    test('BUG: an ADR whose status key is capitalized binds nothing', SKIP, () => {
-      put('docs/adr/0012-grouping.md', '---\nkind: adr\nStatus: accepted\n---\n\n## Decision\nOne grouped card.\n')
-
-      assert.deepEqual(radiusOf('grouped card').documents, [])
-    })
-
-    test('BUG: an ADR with Windows line endings binds nothing', SKIP, () => {
-      put('docs/adr/0012-grouping.md', '---\r\nkind: adr\r\nstatus: accepted\r\n---\r\n\r\n## Decision\r\nOne grouped card.\r\n')
-
-      assert.deepEqual(radiusOf('grouped card').documents, [])
-    })
-
-    test('BUG: a link to a folder under docs/ stops the script', SKIP, () => {
-      put('docs/product/prd.md', '## Requirements\na grouped card\n')
-      put('shared/notes.md', 'a grouped card\n')
-      symlinkSync(join(root, 'shared'), join(root, 'docs/shared'))
-
-      assert.throws(() => radiusOf('grouped card'), /EISDIR/)
-    })
-
-    test('BUG: a root that holds only records of a run is searched in nothing, and says nothing', SKIP, () => {
-      put('docs/validation/prd.md', 'a grouped card\n')
-
-      assert.equal(radiusOf('grouped card').searched, 0)
-    })
 
     test('every other file of an open effort is searched, under the stage of the ticket whose folder holds it', () => {
       anEffort()

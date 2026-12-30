@@ -82,12 +82,6 @@ describe('deltaSince', () => {
 
   // The rules a validator applies are chosen by fields of the frontmatter. The whole frontmatter was left
   // out of the record, so a plan that changed its type kept the verdict of the type it had.
-  test('BUG: a plan that changed its type has no part changed', { skip: 'pinned the bug the next tests flip' }, () => {
-    const sut = deltaAfter(() => put(PLAN, plan({ fields: 'type: bugfix' })))
-
-    assert.deepEqual(sut.changed, [])
-  })
-
   test('a field the rules are chosen by is recorded: a plan that changed its type has its frontmatter changed', () => {
     const sut = deltaAfter(() => put(PLAN, plan({ fields: 'type: bugfix' })))
 
@@ -104,12 +98,6 @@ describe('deltaSince', () => {
 
   // The count of SIs follows the body, which already shows an SI added: read as a judged field, it sent
   // every plan that gained an SI back to a whole validation.
-  test('BUG: a plan that gained an SI and counted it has its frontmatter changed', { skip: 'pinned the bug the next tests flip' }, () => {
-    const sut = deltaAfter(() => put(PLAN, plan({ fields: 'type: feature\nsis_planned: 3', extra: '\n### SI-3: totals\nSums the month.\n' })))
-
-    assert.deepEqual(sut.changed, [`${PLAN}#(frontmatter)`])
-  })
-
   test('the count of SIs follows the body: a plan that gained one has only that SI added', () => {
     const sut = deltaAfter(() => put(PLAN, plan({ fields: 'type: feature\nsis_planned: 3', extra: '\n### SI-3: totals\nSums the month.\n' })))
 

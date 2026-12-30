@@ -170,61 +170,9 @@ describe('checkPlan', () => {
 
     // The first fix read every code span with a slash as a file to run, and looked for a manifest at the
     // root alone.
-    test('BUG: a path or a media type a deliverable names is reported as a missing command', { skip: 'pinned the bug the next tests flip' }, () => {
-      assert.deepEqual(judgedAs('`src/export/exporter.ts` exports the month', 'The response is `text/csv`').missing, ['src/export/exporter.ts', 'text/csv'])
-    })
-
-    test('BUG: a runner whose manifest sits in a subfolder is reported as missing', { skip: 'pinned the bug the next tests flip' }, () => {
-      put('api/go.mod', '')
-      put('backend/pom.xml', '')
-
-      assert.deepEqual(judgedAs('`go test ./api/...` passes', '`mvn -f backend/pom.xml test` passes').missing, ['go test ./api/...', 'mvn -f backend/pom.xml test'])
-    })
 
     // A third reading: 55 of 78 deliverable lines a sound plan could write came back as a missing command.
     describe('what a sound plan writes', () => {
-      test('BUG: a file the plan itself writes is reported as a missing command', { skip: 'pinned the bug the next tests flip' }, () => {
-        assert.deepEqual(judgedAs('`scripts/export-month.mjs` prints the month', '`bin/export` exits 0', '`./src/export.sh` runs', '`scripts/seed.mjs:12` sets the month').missing, [
-          'scripts/export-month.mjs',
-          'bin/export',
-          './src/export.sh',
-          'scripts/seed.mjs:12',
-        ])
-      })
-
-      test('BUG: a command of npm itself, or one sent to a workspace, is reported as a missing script', { skip: 'pinned the bug the next tests flip' }, () => {
-        assert.deepEqual(judgedAs('`npm pack` builds the tarball', '`npm ls` lists it', '`npm start` serves', '`npm run build -w web` passes').missing, ['npm pack', 'npm ls', 'npm start', 'npm run build -w web'])
-      })
-
-      test('BUG: a command of yarn itself is reported as a missing script', { skip: 'pinned the bug the next tests flip' }, () => {
-        put('node_modules/.bin/jest', '')
-
-        assert.deepEqual(judgedAs('`yarn workspace web test` passes').missing, ['yarn workspace web test'])
-      })
-
-      test('BUG: a make target behind a flag, or on a line with another, is reported as missing', { skip: 'pinned the bug the next tests flip' }, () => {
-        put('Makefile', 'test lint:\n\tgo vet ./...\n')
-        put('backend/Makefile', 'build:\n\tgo build\n')
-
-        assert.deepEqual(judgedAs('`make -j4 test` passes', '`make lint` passes', '`make -C backend build` passes').missing, ['make -j4 test', 'make lint', 'make -C backend build'])
-      })
-
-      test('BUG: a runner named with nothing for it to do in a project is reported as missing', { skip: 'pinned the bug the next tests flip' }, () => {
-        assert.deepEqual(judgedAs('`cargo` is not needed', '`go version` prints 1.22', '`composer --version` answers').missing, ['cargo', 'go version', 'composer --version'])
-      })
-
-      test('BUG: a make target that is no regular expression stops the check', { skip: 'pinned the bug the next tests flip' }, () => {
-        put('Makefile', 'test:\n\tgo test\n')
-
-        assert.throws(() => judgedAs('`make c++` builds'), /Invalid regular expression/)
-      })
-
-      test('BUG: an empty package.json stops the check', { skip: 'pinned the bug the next tests flip' }, () => {
-        put('package.json', '')
-
-        assert.throws(() => judgedAs('`npm run lint` passes'), SyntaxError)
-      })
-
       test('a file that is not there may be the one the plan writes, and is not judged', () => {
         assert.deepEqual(judgedAs('`scripts/export-month.mjs` prints the month', '`bin/export` exits 0', '`./src/export.sh` runs', '`scripts/seed.mjs:12` sets the month'), {
           missing: [],
