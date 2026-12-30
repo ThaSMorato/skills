@@ -19,9 +19,11 @@ description: "Review the diff since a fixed point across narrow lenses in parall
 > is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
-**Argument** (the text after the skill name): <fixed point: commit/branch/tag, e.g. main or HEAD~5> [--worktree <manifest>] [--second-opinion]
+**Argument** (the text after the skill name): [<ticket slug>] [<fixed point: commit/branch/tag; default: the last review's, or the base>] [--worktree <manifest>] [--second-opinion] [unattended]
 
 
 Read `references/skills/change-review/index.md` and follow it to review the diff between `HEAD` and the fixed point: the text after the skill name
+
+With `unattended`, read `references/skills/asking/unattended.md` before any gate.
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.

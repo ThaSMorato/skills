@@ -14,10 +14,12 @@ description: "Find the cause of a bug by evidence (reproduce, three hypotheses o
 > Every poll re-sends this whole conversation and learns nothing. Send a progress `send_message` when a step
 > finishes, not while it runs.
 
-**Argument** (the text after the skill name): <the symptom: a failing test, an error, a bug report, or a ticket>
+**Argument** (the text after the skill name): <the symptom: a failing test, an error, a bug report, or a ticket> [unattended]
 
 
 Read `references/skills/diagnose/index.md` and follow it for: the text after the skill name
+
+With `unattended`, read `references/skills/asking/unattended.md` before any gate.
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
 

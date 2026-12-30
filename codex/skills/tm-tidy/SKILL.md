@@ -19,10 +19,12 @@ description: "Make working code simple, Beck's four rules of Simple Design in or
 > is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
-**Argument** (the text after the skill name): <ticket slug> <fixed point (the same one $thasmorato-skills:tm-review used)>  |  <path>
+**Argument** (the text after the skill name): <ticket slug> <fixed point (the same one $thasmorato-skills:tm-review used)>  |  <path> [unattended]
 
 
 Read `references/skills/tidy/index.md` and follow it for: the text after the skill name
+
+With `unattended`, read `references/skills/asking/unattended.md` before any gate.
 
 > Read the `asking` skill (`references/skills/asking/index.md`) before you report or ask.
 

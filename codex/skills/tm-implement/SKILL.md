@@ -19,7 +19,9 @@ description: "Execute a validated plan one SI at a time, test-first (red → gre
 > is not `0.7.3`, stop and tell the owner to run `$thasmorato-skills:tm-setup`, then this stage again.
 > Plugin subagents carry the `tm-` prefix: their `agent_type` is `tm-` followed by the agent's name.
 
-**Argument** (the text after the skill name): <plan slug> [continuous]
+**Argument** (the text after the skill name): <plan slug> [continuous] [unattended]
 
 
 Read `references/skills/implement/index.md` and follow it to build the plan: the text after the skill name
+
+With `unattended`, read `references/skills/asking/unattended.md` before any gate.

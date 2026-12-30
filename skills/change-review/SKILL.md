@@ -7,12 +7,14 @@ user-invocable: false
 
 > Read by path, not loaded: `${CLAUDE_PLUGIN_ROOT}` in this file is the plugin root, the folder that holds the `skills/` this file is in.
 
-Review the diff between `HEAD` and the fixed point `/tm-review` was given.
+`/tm-review [<ticket slug>] [<fixed point>]` reviews the diff between `HEAD` and the fixed point.
 
 ## 1. Preflight
-If no fixed point was given, ask for one (a commit SHA, branch, tag, or merge-base like `main`). Then confirm it resolves (`git rev-parse`) and the diff is non-empty: a bad ref or an empty diff fails here, not inside six agents.
+**What the disk says is not asked.** With no fixed point, take the `fixed_point` of the ticket's review file; with no review yet, the `base` that `node "${CLAUDE_PLUGIN_ROOT}/scripts/blocker-state.mjs" <ticket file>` prints. Say which it was. With neither a slug nor a fixed point, ask for the ticket. Then confirm the fixed point resolves (`git rev-parse`) and the diff is non-empty: a bad ref or an empty diff fails here, not inside six agents.
 
-**Uncommitted work.** With `--worktree <manifest>` (the list of files `/tm-implement` wrote to `.scratch/<feature-slug>/plans/<NN>-<slug>/manifest.txt`), the review compares the working tree with the fixed point for exactly the manifest's files: `git diff <fixed-point> -- <files>` for the tracked ones, and `git diff --no-index /dev/null <file>` for each new one. A change outside the manifest is someone else's (another session, the owner's own edit): it stays out of the diff and out of the findings, as it does in the committed mode; tell every lens so, and name it once in the report as outside this review. Without the flag, when the ticket's files have uncommitted changes, say so and offer the mode. **Never commit to satisfy this preflight**: committing is the owner's call, and a commit made to get a non-empty diff takes it from them.
+**Uncommitted work.** With `--worktree <manifest>` (the list of files `/tm-implement` wrote to `.scratch/<feature-slug>/plans/<NN>-<slug>/manifest.txt`), the review compares the working tree with the fixed point for exactly the manifest's files: `git diff <fixed-point> -- <files>` for the tracked ones, and `git diff --no-index /dev/null <file>` for each new one. A change outside the manifest is someone else's (another session, the owner's own edit): it stays out of the diff and out of the findings, as it does in the committed mode; tell every lens so, and name it once in the report as outside this review. Without the flag, when the ticket's `manifest.txt` exists and its files have uncommitted changes, the review runs in this mode on that manifest, and says so. **Never commit to satisfy this preflight**: committing is the owner's call, and a commit made to get a non-empty diff takes it from them.
+
+**A round after the first.** When the ticket already has a review file and this is not `--second-opinion`, read `${CLAUDE_PLUGIN_ROOT}/skills/change-review/rounds.md` before the diff: the round before is kept, and each lens gets it with what changed since.
 
 **Second opinion.** With `--second-opinion`, read `${CLAUDE_PLUGIN_ROOT}/skills/change-review/second-opinion.md` before the diff: it says what this run is and what it must not read.
 
@@ -38,7 +40,7 @@ Call the Agent tool once per lens below, all **in a single message** so they run
 | `review-docs` | documentation the diff made false: README steps, env vars, flags, described behavior |
 | `review-ui` | **only when the diff touches UI code**: keyboard, focus, accessible names, contrast, loading/empty/error states, layout shift, slow interactions |
 
-**Pass the findings earlier tickets left open.** From the feature's earlier reviews (`.scratch/<feature-slug>/reviews/*.md`), the findings the verifier confirmed and not fixed (deferred, or left for later) that sit in files this diff touches go to the lens that raised them, as leads: whether this diff fixed, kept or worsened each one. A finding confirmed and not fixed that nobody passes on is rediscovered as new, or never again.
+**Pass the findings earlier tickets left open.** From the latest review of each earlier ticket (`.scratch/<feature-slug>/reviews/<NN>-<slug>.md`), the findings the verifier confirmed and not fixed (deferred, or left for later) that sit in files this diff touches go to the lens that raised them, as leads: whether this diff fixed, kept or worsened each one. A finding confirmed and not fixed that nobody passes on is rediscovered as new, or never again.
 
 If `/tm-trim` ran, `.scratch/<feature-slug>/trim/<NN>-<slug>.md` has an **Unrequested behavior** section: hand it to `review-spec` as leads (behavior in the diff that no AC asked for, which trimming could not cut because cutting it changes behavior). Leads, not findings: the lens confirms each against the plan and the ticket like anything else.
 

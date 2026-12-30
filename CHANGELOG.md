@@ -2,6 +2,58 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 04: a review round reads the one before it
+
+- **Each round keeps its record.** A re-run of `/tm-review` copies the review file to
+  `reviews/<NN>-<slug>.run-<n>.md` before writing; `reviews/<NN>-<slug>.md` stays the latest round,
+  the one the scripts read. The record gains `reviewed_head`, the commit the round read.
+- **From the second round on, a lens gets the round before and the delta** (`git diff
+  <reviewed_head>..HEAD`; in worktree mode, against the kept diff). The delta is reviewed as a first
+  review. A finding on a line the delta did not touch is raised only with an `Escaped round <n>` line
+  saying why that round passed it, and is counted in `late`. An empty delta ends the round. The rule
+  is `skills/change-review/rounds.md`, read only when the ticket already has a review.
+- **A severity floor for a defect of the plan.** A finding whose fix is above the code sends the work
+  back to the plan only from `high` up; below that it is fixed in the change or deferred.
+
+### Wave 03: a run nobody answers has its own branch
+
+- **`unattended`, a word of the arguments.** Nine commands take it (`/tm-implement`, `/tm-review`,
+  `/tm-acceptance`, `/tm-pr`, `/tm-tidy`, `/tm-trim`, `/tm-plan`, `/tm-plan-validate`,
+  `/tm-diagnose`) and read `skills/asking/unattended.md` (§9) before any gate. Without the word every
+  gate is asked as before; `continuous` still only skips the pause between SIs.
+- **A gate nobody answers takes one of three exits**, after a standing answer was looked for: decide
+  from the approved documents and record the decision; go on with the item flagged under
+  `## Flagged for the owner`; or keep it as the run's one question, asked last. A change of scope, a
+  product choice, a value no source gives, a consent, and any act that leaves the machine are never
+  decided there. The file carries the rule gate by gate for the stages a wrapper runs: a failure that
+  does not reproduce is recorded as not reproduced and the run goes on, the pinned tests of a bug stay
+  skipped and flagged, a suppression is not added.
+- **Who wins against the prompt that started the run is settled by subject:** what the session cannot
+  do and what happens between stages are the wrapper's; how a stage works inside is the plugin's.
+- **`/tm-pr` opens the body with what was flagged.** The `pr` skill grew 163 bytes and its number in
+  `scripts/doc-ceiling.json` rose to 12,904.
+- The rule that a stage names the next stage for the owner (`scripts/skill-invocation.test.mjs`) did
+  not need to change: the branch never tells the run to start a stage.
+
+### Wave 02: an answer the owner gives every time is read, not asked
+
+- **`docs/standing-answers.md`, one file per repo.** A decision the owner takes the same way on every
+  run (a gate always answered alike, an instruction typed as an argument every time, a preflight stop
+  with one way out) is recorded once, in the format of `templates/standing-answers.md`. A stage reads
+  the file before it opens a gate, applies the entry that answers it and says it did; the rule is
+  `skills/asking/standing-answers.md` (§8), and `/tm-implement` and `/tm-plan`, which do not load
+  `asking`, point at it. A fact about the project stays out, and so does removing a pinned test.
+  The stage records an entry only on the owner's yes, offered as one line of its closing report.
+- **Six gates have a name**, so an entry and its gate meet without guessing: `review: cut`,
+  `review: close`, `pr: open`, `pr: after-open`, `implement: dirty-tree`, `implement: pause`. A test
+  holds the list of the template and the names the stages use to each other.
+- **`/tm-review` no longer asks what the disk says.** With no fixed point it takes the `fixed_point` of
+  the ticket's review file, or the base `blocker-state.mjs` prints; when the ticket's `manifest.txt`
+  exists and its files are uncommitted, it reviews the working tree without `--worktree`.
+- **`/tm-pr` takes the fixed point from the review file**, and after the pull request opens does what
+  a `pr: after-open` answer lists (the tracker's fields, the reviewer, following CI). The `pr` skill
+  no longer says CI stays with the owner or that no tracker field is ever set.
+
 ### Wave 01: the documents read at every entry carry only what that entry uses
 
 - **`/tm-implement` reads what the entry it is in needs.** The skill was 20,572 bytes, read again

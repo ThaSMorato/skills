@@ -16,6 +16,14 @@ test('a judge records which run its verdict is', () => {
   assert.deepEqual(['skills/doc-validate/SKILL.md', 'skills/change-review/review-file.md'].filter((path) => !/^run: </m.test(read(path))), [])
 })
 
+// Written by one round of the review and read by the next, which computes its delta from it.
+test('a review round records the commit it read, in the field the next round reads', () => {
+  assert.deepEqual(
+    { written: /^reviewed_head: </m.test(read('skills/change-review/review-file.md')), read: read('skills/change-review/rounds.md').includes('`reviewed_head`') },
+    { written: true, read: true },
+  )
+})
+
 test('progress.md has the section a stop report writes an open prerequisite to', () => {
   assert.deepEqual(
     { progress: /^## Open prerequisites$/m.test(read('skills/implement/first-run.md')), written: read('skills/asking/handoff.md').includes('`## Open prerequisites`') },

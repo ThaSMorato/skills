@@ -16,6 +16,8 @@ not_in_first: <confirmed findings the first review does not have>
 fixed_point: <ref>
 mode: committed | worktree
 run: <1 on the first review of this ticket; +1 on every re-run>
+reviewed_head: <`git rev-parse HEAD` when the diff was computed>
+late: <findings on lines the delta since the round before did not touch; 0 on run 1>
 lenses_run: [quality, tests, security, spec, standards, architecture, data, docs, ui]
 lenses_skipped: [<lens>: <reason>]
 findings: <count>
