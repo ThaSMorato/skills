@@ -14,7 +14,7 @@
 
 **Never decided here, whatever the documents seem to say:** a change of scope; a conflict between an ADR, the plan and the ticket that their order does not settle; a product choice; a value no source gives; a consent a tool requires; an act that leaves the machine or cannot be undone (a push, a pull request, the tracker, deleting data). Each is flagged or becomes the run's question, as its row below says.
 
-**The prompt that started the run wins on two subjects:** what this session cannot do (the base of the branch, a browser, a time limit, who commits) and what happens between stages (which one comes next, who starts it). When it says a means is missing, do what the gate's row says without it and flag what went unchecked. **How a stage works inside is this plugin's**: the steps of the stage hold.
+**The prompt that started the run wins on two subjects:** what this session cannot do (the base of the branch, a browser, a time limit, who commits) and what happens between stages (which one comes next, who starts it). When it says a means is missing, do what the gate's row says without it and flag what went unchecked. **How a stage works inside is this plugin's**: the steps of the stage hold, except at a gate of the table below. There the row replaces what the stage says to do at that gate (stop, ask, wait for the owner's OK): the stage wrote it for an owner who is present.
 
 Nothing is recorded as a standing answer in this session: there is no owner to say yes.
 

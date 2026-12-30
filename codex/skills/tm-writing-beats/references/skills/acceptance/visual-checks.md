@@ -36,12 +36,16 @@ A screenshot is read by a model, and a model reading a picture sees what it expe
     if (painted !== TRANSPARENT) { surface = painted; break }
   }
   const style = getComputedStyle(el)
-  const isRing = (layer) => layer.includes(surface) && (layer.replace(surface, '').match(/-?[\d.]+px/g) ?? []).some((length) => parseFloat(length) !== 0)
+  // A paint is unseen when every part of it that has a size is in the surface's color: a ring keeps a
+  // layer in that color under the visible one (its offset), and a border may sit on one side only.
+  const hasSize = (layer) => (layer.replace(/rgba?\([^)]*\)/g, '').match(/-?[\d.]+px/g) ?? []).some((length) => parseFloat(length) !== 0)
+  const layers = style.boxShadow.split(/,(?![^(]*\))/).filter(hasSize)
+  const sides = ['Top', 'Right', 'Bottom', 'Left'].filter((side) => parseFloat(style[`border${side}Width`]) > 0)
   const paints = {
     fill: style.backgroundColor === surface,
-    border: parseFloat(style.borderTopWidth) > 0 && style.borderTopColor === surface,
+    border: sides.length > 0 && sides.every((side) => style[`border${side}Color`] === surface),
     outline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 && style.outlineColor === surface,
-    ring: style.boxShadow.split(/,(?![^(]*\))/).some(isRing),
+    ring: layers.length > 0 && layers.every((layer) => layer.includes(surface)),
   }
   const sameAsSurface = Object.keys(paints).filter((paint) => paints[paint])
   return { found: true, mediaLoaded: media, inViewport, clippedBy, clickableAtCenter: hit === el || el.contains(hit), sameAsSurface }

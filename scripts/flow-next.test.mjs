@@ -28,14 +28,39 @@ const aTicket = (overrides = {}) => ({
 const planned = { design: true, plan: { revision: 1 } }
 const validated = { ...planned, validation: { status: 'clean', stale: false } }
 const implemented = { ...validated, progress: { status: 'completed' } }
-const stateOf = (...tickets) => ({ features: [{ feature: 'ledger', state: 'in progress', tickets }] })
+const CLEAN_SET = { status: 'clean' }
+const stateOf = (...tickets) => ({ features: [{ feature: 'ledger', state: 'in progress', tickets_validation: CLEAN_SET, tickets }] })
+const withSetVerdict = (tickets_validation, ...tickets) => ({ features: [{ ...stateOf(...tickets).features[0], tickets_validation }] })
 const stepFor = (overrides) => nextSteps(stateOf(aTicket(overrides))).frontier[0]
+const stepOfSet = (tickets_validation, overrides) => nextSteps(withSetVerdict(tickets_validation, aTicket(overrides))).frontier[0]
 const commandFor = (overrides) => stepFor(overrides).command
 
 describe('nextSteps', () => {
   describe('the command that takes a ticket one stage further', () => {
     test('a ticket with nothing yet is designed', () => {
       assert.equal(commandFor({}), '/tm-design 01-read-model')
+    })
+
+    // The ticket stage says a set is not ready for design until its validation is clean, and the
+    // script sent its tickets on to design all the same.
+    test('BUG: a ticket of a set with a dirty verdict is sent on to design', { skip: 'pinned the bug the next tests flip' }, () => {
+      assert.equal(stepOfSet({ status: 'dirty' }).command, '/tm-design 01-read-model')
+    })
+
+    test('BUG: a ticket of a set that was never validated is sent on to design', { skip: 'pinned the bug the next tests flip' }, () => {
+      assert.equal(stepOfSet(null).command, '/tm-design 01-read-model')
+    })
+
+    test('a ticket of a set that was never validated has the set validated first, by its feature', () => {
+      assert.deepEqual(stepOfSet(null), { feature: 'ledger', ticket: '01-read-model', title: 'read model', stopped_at: 'tickets-validate', command: '/tm-tickets-validate ledger' })
+    })
+
+    test('a set with a dirty verdict goes back to the ticket stage, which revises against it', () => {
+      assert.deepEqual({ stopped_at: stepOfSet({ status: 'dirty' }).stopped_at, command: stepOfSet({ status: 'dirty' }).command }, { stopped_at: 'tickets', command: '/tm-tickets ledger' })
+    })
+
+    test('a ticket already designed is past the gate of its set, whatever the verdict says now', () => {
+      assert.equal(stepOfSet({ status: 'dirty' }, { design: true }).command, '/tm-plan 01-read-model')
     })
 
     test('a ticket with its node map is planned', () => {

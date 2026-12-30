@@ -14,7 +14,8 @@ const [, source] = document.match(/```js\n([\s\S]*?)```/)
 
 const WHITE = 'rgb(255, 255, 255)'
 const SLATE = 'rgb(15, 23, 42)'
-const NOT_PAINTED = { overflow: 'visible', backgroundColor: 'rgba(0, 0, 0, 0)', borderTopWidth: '0px', borderTopColor: 'rgb(0, 0, 0)', outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' }
+const NO_BORDER = Object.fromEntries(['Top', 'Right', 'Bottom', 'Left'].flatMap((side) => [[`border${side}Width`, '0px'], [`border${side}Color`, 'rgb(0, 0, 0)']]))
+const NOT_PAINTED = { overflow: 'visible', backgroundColor: 'rgba(0, 0, 0, 0)', ...NO_BORDER, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' }
 
 function anElement({ style = {}, inside } = {}) {
   const element = { tagName: 'DIV', parentElement: inside, style: { ...NOT_PAINTED, ...style }, getBoundingClientRect: () => ({ left: 10, top: 10, right: 110, bottom: 50, width: 100, height: 40 }), contains: (other) => other === element }
@@ -56,6 +57,46 @@ describe('the visual checks, run from the document that holds them', () => {
 
   test('a ring of another color is seen, even beside an empty shadow in the color of the surface', () => {
     const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 0px, ${SLATE} 0px 0px 0px 2px` }, inside: onWhite() }))
+
+    assert.deepEqual(sut.sameAsSurface, [])
+  })
+
+  // The check failed the paint it was written for: the usual ring has a layer in the surface color
+  // under the visible one (its offset), and that layer alone named the ring unseen.
+  test('BUG: a visible ring over an offset in the color of the surface is named unseen', { skip: 'pinned the bug the next tests flip' }, () => {
+    const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 2px, ${SLATE} 0px 0px 0px 4px` }, inside: onWhite() }))
+
+    assert.deepEqual(sut.sameAsSurface, ['ring'])
+  })
+
+  test('BUG: a border in the color of the surface goes unnamed when it is not the top one', { skip: 'pinned the bug the next tests flip' }, () => {
+    const sut = checksOf(anElement({ style: { borderBottomWidth: '2px', borderBottomColor: WHITE }, inside: onWhite() }))
+
+    assert.deepEqual(sut.sameAsSurface, [])
+  })
+
+  test('a visible ring over an offset in the color of the surface is seen', () => {
+    const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 2px, ${SLATE} 0px 0px 0px 4px` }, inside: onWhite() }))
+
+    assert.deepEqual(sut.sameAsSurface, [])
+  })
+
+  test('a ring whose every layer with a size is in the color of the surface is not seen', () => {
+    const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 2px, ${WHITE} 0px 0px 0px 4px, ${SLATE} 0px 0px 0px 0px` }, inside: onWhite() }))
+
+    assert.deepEqual(sut.sameAsSurface, ['ring'])
+  })
+
+  for (const side of ['Right', 'Bottom', 'Left']) {
+    test(`a border in the color of the surface is not seen, on whichever side it is: ${side}`, () => {
+      const sut = checksOf(anElement({ style: { [`border${side}Width`]: '2px', [`border${side}Color`]: WHITE }, inside: onWhite() }))
+
+      assert.deepEqual(sut.sameAsSurface, ['border'])
+    })
+  }
+
+  test('a border with one side in another color than the surface is seen', () => {
+    const sut = checksOf(anElement({ style: { borderTopWidth: '1px', borderTopColor: WHITE, borderBottomWidth: '2px', borderBottomColor: SLATE }, inside: onWhite() }))
 
     assert.deepEqual(sut.sameAsSurface, [])
   })

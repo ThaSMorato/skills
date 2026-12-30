@@ -29,7 +29,7 @@ describe('changeRadius', () => {
   test('a project where nothing names the decision has an empty radius and no route', () => {
     put('docs/product/prd.md', '# PRD\n\n## Requirements\nRF-001: a member exports the ledger.\n')
 
-    assert.deepEqual(radiusOf('grouped card'), { terms: ['grouped card'], documents: [], work: [], shipped: [], route: [], searched: 1 })
+    assert.deepEqual(radiusOf('grouped card'), { terms: ['grouped card'], documents: [], work: [], shipped: [], route: [], searched: 1, skipped: [] })
   })
 
   test('a document is in the radius by the sections that name the decision, and only those', () => {
@@ -153,6 +153,169 @@ describe('changeRadius', () => {
     assert.equal(radiusOf('grouped card').searched, 3)
   })
 
+  // The radius is what the owner reads as the cost of a change. It was searched in a fixed list of
+  // paths, and a file outside the list was left out without a word.
+  describe('what used to be left out', () => {
+    const SKIP = { skip: 'pinned the bug the next tests flip' }
+
+    test('BUG: a part of the PRD kept in its own file is not searched', SKIP, () => {
+      put('docs/product/prd/requirements.md', '## Requirements\na grouped card\n')
+
+      assert.deepEqual(radiusOf('grouped card').documents, [])
+    })
+
+    test('BUG: a subfolder of a feature is not searched', SKIP, () => {
+      put('docs/features/feed/fdd.md', '## Rules\nnothing\n')
+      put('docs/features/feed/flows/join.md', '## Steps\na grouped card\n')
+
+      assert.deepEqual(radiusOf('grouped card').documents, [])
+    })
+
+    test('BUG: an accepted ADR is left out when its status has a capital letter', SKIP, () => {
+      put('docs/adr/0012-grouping.md', '---\nkind: adr\nstatus: Accepted\n---\n\n## Decision\nOne grouped card.\n')
+
+      assert.deepEqual(radiusOf('grouped card').documents, [])
+    })
+
+    test('BUG: the scope and the criteria of an effort are not searched', SKIP, () => {
+      put('.scratch/feed/scope.md', '## Requirements\na grouped card\n')
+      put('.scratch/feed/criteria/feed.md', '## Criteria\na grouped card\n')
+
+      assert.deepEqual(radiusOf('grouped card').documents, [])
+    })
+
+    test('BUG: a root with no documents answers as if it had searched', SKIP, () => {
+      assert.equal(radiusOf('grouped card').searched, 0)
+    })
+  })
+
+  const ownersOf = (sut) => sut.documents.map(({ path, command }) => `${path} by ${command}`)
+
+  test('a part of a living document kept in a folder of its name belongs to the same stage', () => {
+    put('docs/product/prd/requirements.md', '## Requirements\na grouped card\n')
+    put('docs/architecture/components/feed.md', '## Feed\na grouped card\n')
+
+    assert.deepEqual(ownersOf(radiusOf('grouped card')), ['docs/product/prd/requirements.md by /tm-prd', 'docs/architecture/components/feed.md by /tm-components'])
+  })
+
+  test('any other file of the product or the architecture folder belongs to the document that opens the folder', () => {
+    put('docs/product/personas.md', '## Members\na grouped card\n')
+    put('docs/architecture/data/model.md', '## Tables\na grouped card\n')
+
+    assert.deepEqual(ownersOf(radiusOf('grouped card')), ['docs/product/personas.md by /tm-prd', 'docs/architecture/data/model.md by /tm-hld'])
+  })
+
+  test('every file under a feature, however deep, is amended by one run of its stage', () => {
+    put('docs/features/feed/fdd.md', '## Rules\nnothing\n')
+    put('docs/features/feed/flows/join.md', '## Steps\na grouped card\n')
+    put('docs/features/feed/contracts/v2/feed.md', '## Fields\na grouped card\n')
+
+    assert.deepEqual(radiusOf('grouped card').route, ['/tm-fdd feed'])
+  })
+
+  test('a contract that is not markdown is searched as one part, with the line of each hit', () => {
+    put('docs/features/feed/contracts/feed.yaml', '# the feed\ncards:\n  kind: grouped card\n')
+
+    assert.deepEqual(radiusOf('grouped card').documents, [
+      { path: 'docs/features/feed/contracts/feed.yaml', command: '/tm-fdd feed', sections: [{ heading: '(whole file)', hits: [{ line: 3, text: 'kind: grouped card' }] }] },
+    ])
+  })
+
+  test('a document under docs that no stage writes is searched, with no stage', () => {
+    put('docs/runbooks/deploy.md', '## Steps\na grouped card\n')
+
+    assert.deepEqual(ownersOf(radiusOf('grouped card')), ['docs/runbooks/deploy.md by null'])
+  })
+
+  test('an accepted ADR binds however its status is capitalized', () => {
+    put('docs/adr/0012-grouping.md', '---\nkind: adr\nstatus: Accepted\n---\n\n## Decision\nOne grouped card.\n')
+
+    assert.deepEqual(radiusOf('grouped card').route, ['/tm-adr-propose'])
+  })
+
+  test('an ADR that names a requirement only in its frontmatter is in the radius, at the line that names it', () => {
+    put('docs/adr/0012-grouping.md', '---\nkind: adr\nstatus: accepted\nrequirements: [RF-004]\n---\n\n## Decision\nOne card.\n')
+
+    assert.deepEqual(radiusOf('RF-004').documents[0].sections, [{ heading: '(frontmatter)', hits: [{ line: 4, text: 'requirements: [RF-004]' }] }])
+  })
+
+  test('the scope, the cut and the criteria of an open effort are searched, under the stages that write them', () => {
+    put('.scratch/feed/scope.md', '## Requirements\na grouped card\n')
+    put('.scratch/feed/decomposition.md', '## Features\na grouped card\n')
+    put('.scratch/feed/criteria/joins.md', '## Criteria\na grouped card\n')
+
+    assert.deepEqual(ownersOf(radiusOf('grouped card')), ['.scratch/feed/scope.md by /tm-prd', '.scratch/feed/decomposition.md by /tm-decompose', '.scratch/feed/criteria/joins.md by /tm-fdd joins'])
+  })
+
+  test('an effort document takes its place in the route beside the living document of the same stage', () => {
+    put('.scratch/feed/criteria/joins.md', '## Criteria\na grouped card\n')
+    put('.scratch/feed/scope.md', '## Requirements\na grouped card\n')
+    put('docs/architecture/boundaries.md', '## Edges\na grouped card\n')
+    put('docs/architecture/hld.md', '## Flows\na grouped card\n')
+
+    assert.deepEqual(radiusOf('grouped card').route, ['/tm-prd', '/tm-hld', '/tm-fdd joins', '/tm-boundaries'])
+  })
+
+  describe('what is not searched is said', () => {
+    const skippedBy = (sut) => sut.skipped.flatMap(({ paths, why }) => paths.map((path) => `${path}: ${why}`))
+    const NOT_TEXT = '\u0000PNG'
+
+    test('an ADR that no longer binds, with its status', () => {
+      put('docs/adr/0003-old.md', '---\nkind: adr\nstatus: superseded\n---\n\n## Decision\nOne grouped card.\n')
+
+      assert.deepEqual(skippedBy(radiusOf('grouped card')), ['docs/adr/0003-old.md: an ADR with status superseded binds nothing'])
+    })
+
+    test('a file that is not text', () => {
+      put('docs/product/prd.md', '## Requirements\nnothing\n')
+      put('docs/architecture/context.png', NOT_TEXT)
+
+      assert.deepEqual(skippedBy(radiusOf('grouped card')), ['docs/architecture/context.png: not a text file'])
+    })
+
+    for (const record of ['docs/validation/prd-hld.md', 'docs/retro/feed.md', 'docs/meta-retro/2026.md', 'docs/research/grouping.md', 'docs/analysis/feed.md', 'docs/flow-reports/feed.md']) {
+      test(`the record of a run, which nobody rewrites: ${record}`, () => {
+        put('docs/product/prd.md', '## Requirements\nnothing\n')
+        put(record, '## Findings\na grouped card\n')
+
+        assert.deepEqual(skippedBy(radiusOf('grouped card')), [`${record}: a record of a run, which says what held when it ran`])
+      })
+    }
+
+    test('files skipped for one reason come as one group, with how many they are and the first ten', () => {
+      for (let shot = 10; shot < 22; shot++) put(`docs/features/feed/shots/${shot}.png`, NOT_TEXT)
+      put('docs/product/prd.md', '## Requirements\nnothing\n')
+
+      const [group] = radiusOf('grouped card').skipped
+
+      assert.deepEqual({ why: group.why, count: group.count, listed: group.paths.length, first: group.paths[0] }, { why: 'not a text file', count: 12, listed: 10, first: 'docs/features/feed/shots/10.png' })
+    })
+
+    test('a text file is told by what it holds, whatever its name ends with', () => {
+      put('docs/features/feed/mock.html', '<h1>a grouped card</h1>\n')
+
+      assert.deepEqual(radiusOf('grouped card').documents.map(({ path }) => path), ['docs/features/feed/mock.html'])
+    })
+
+    test('the documents of an effort whose every ticket shipped', () => {
+      put('.scratch/feed/scope.md', '## Requirements\na grouped card\n')
+      put('.scratch/feed/issues/01-joins.md', '# 01: joins\n\n## Metadata (required)\n- **Status:** done\n\n## What to build\nLikes.\n')
+
+      assert.deepEqual(skippedBy(radiusOf('grouped card')), ['.scratch/feed/scope.md: its effort has shipped every ticket'])
+    })
+
+    test('what is skipped is not counted as searched', () => {
+      put('docs/product/prd.md', '## Requirements\nnothing\n')
+      put('docs/architecture/context.png', NOT_TEXT)
+
+      assert.equal(radiusOf('grouped card').searched, 1)
+    })
+  })
+
+  test('a root with nothing to search is refused, by its path', () => {
+    assert.throws(() => radiusOf('grouped card'), new RegExp(`nothing to search under ${root.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))
+  })
+
   test('with no term to look for it refuses, and says what it needs', () => {
     assert.throws(() => changeRadius({ root, terms: [] }), /at least one term/)
   })
@@ -172,11 +335,13 @@ describe('the change stage and the script it calls', () => {
 
   test('every field the stage reads from the answer is a field the script prints', () => {
     const root = mkdtempSync(join(tmpdir(), 'change-radius-'))
+    mkdirSync(join(root, 'docs'))
+    writeFileSync(join(root, 'docs', 'notes.md'), 'nothing\n')
     const printed = Object.keys(changeRadius({ root, terms: ['any'] }))
     rmSync(root, { recursive: true, force: true })
-    const read = ['route', 'shipped', 'searched'].filter((field) => stage.includes(`\`${field}\``))
+    const read = ['route', 'shipped', 'searched', 'skipped'].filter((field) => stage.includes(`\`${field}\``))
 
-    assert.deepEqual({ read, missing: read.filter((field) => !printed.includes(field)) }, { read: ['route', 'shipped', 'searched'], missing: [] })
+    assert.deepEqual({ read, missing: read.filter((field) => !printed.includes(field)) }, { read: ['route', 'shipped', 'searched', 'skipped'], missing: [] })
   })
 })
 

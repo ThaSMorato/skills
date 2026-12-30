@@ -9,6 +9,7 @@ It compares each section the last validation recorded under `## Validated state`
 
 - **`recorded: false`:** the last validation predates the record. Validate the whole pair.
 - **Nothing changed, added or removed:** the pair is untouched. Do not open its documents: the verdict stands, said in one line with its `status`.
+- **`(frontmatter)` changed:** a field the rules are chosen by moved (a document's `level`, the ids an ADR binds). Validate the whole pair. Added with nothing else, the last validation predates that row: the verdict stands.
 - **A delta:** judge the sections that changed or were added, and what cites them:
   - a changed section of the source, with every section of the target that derives from it, found by the ids it carries (a requirement, a component, a feature, a criterion);
   - a changed section of the target, against the sections of the source it traces to;

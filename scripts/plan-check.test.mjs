@@ -132,11 +132,68 @@ describe('checkPlan', () => {
     })
 
     test('a command this script cannot judge is listed as not judged, never as a finding', () => {
-      put(PLAN, aPlan({ deliverables: ['`bundle exec rspec` passes'] }))
+      put(PLAN, aPlan({ deliverables: ['`pytest -q` passes'] }))
 
       const sut = checkPlan({ root: repo, planPath: PLAN })
 
-      assert.deepEqual({ findings: sut.findings, notJudged: sut.not_judged }, { findings: [], notJudged: ['bundle exec rspec'] })
+      assert.deepEqual({ findings: sut.findings, notJudged: sut.not_judged }, { findings: [], notJudged: ['pytest -q'] })
+    })
+
+    // A repository that is not Node got nothing from this check: every command came back not judged.
+    const judgedAs = (...deliverables) => {
+      put(PLAN, aPlan({ deliverables }))
+      const sut = checkPlan({ root: repo, planPath: PLAN })
+      return { missing: sut.findings.map(({ where }) => where), notJudged: sut.not_judged }
+    }
+
+    test('a command that runs a file of the repository is judged by the file', () => {
+      put('bin/rails', '#!/usr/bin/env ruby\n')
+
+      assert.deepEqual(judgedAs('`bin/rails test` passes', '`bin/rubocop` passes', '`./scripts/check.sh --fast` passes'), { missing: ['bin/rubocop', './scripts/check.sh --fast'], notJudged: [] })
+    })
+
+    test('a file outside the repository is not judged', () => {
+      assert.deepEqual(judgedAs('`/usr/local/bin/tool check` passes', '`~/bin/tool` passes', '`$HOME/bin/tool` passes'), { missing: [], notJudged: ['/usr/local/bin/tool check', '~/bin/tool', '$HOME/bin/tool'] })
+    })
+
+    for (const [command, manifest] of [['bundle exec rspec', 'Gemfile'], ['go test ./...', 'go.mod'], ['cargo test', 'Cargo.toml'], ['mix test', 'mix.exs'], ['rake spec', 'Rakefile']]) {
+      test(`a runner is judged by its manifest: ${command} with a ${manifest}`, () => {
+        put(manifest, '')
+
+        assert.deepEqual(judgedAs(`\`${command}\` passes`), { missing: [], notJudged: [] })
+      })
+
+      test(`a runner is judged by its manifest: ${command} with no ${manifest}`, () => {
+        assert.deepEqual(judgedAs(`\`${command}\` passes`), { missing: [command], notJudged: [] })
+      })
+    }
+
+    test('the manifest of a runner is looked up in the folder the command enters', () => {
+      put('api/go.mod', '')
+
+      assert.deepEqual(judgedAs('`cd api && go test ./...` passes', '`cd web && go test ./...` passes'), { missing: ['cd web && go test ./...'], notJudged: [] })
+    })
+
+    test('a file is looked up in the folder the command enters', () => {
+      put('api/bin/test', '')
+
+      assert.deepEqual(judgedAs('`cd api && bin/test` passes', '`cd web && bin/test` passes'), { missing: ['cd web && bin/test'], notJudged: [] })
+    })
+
+    test('a line that only sets variables runs nothing to judge', () => {
+      assert.deepEqual(judgedAs('`CI=1` is set'), { missing: [], notJudged: ['CI=1'] })
+    })
+
+    test('a variable set before the command is not the command', () => {
+      put('bin/rails', '')
+
+      assert.deepEqual(judgedAs('`RAILS_ENV=test bin/rails test` passes', '`CI=1 npm run lint` passes', '`CI=1 npm run build` passes'), { missing: ['CI=1 npm run build'], notJudged: [] })
+    })
+
+    test('a command no rule here knows is the project\'s when its guidelines list it', () => {
+      put('docs/guidelines.md', '## 5. Commands (required)\n| Purpose | Command | Runs in | Symptom |\n|---|---|---|---|\n| Test | `pytest -q` | host | |\n')
+
+      assert.deepEqual(judgedAs('`pytest -q` passes', '`pytest -q tests/unit` passes'), { missing: [], notJudged: ['pytest -q tests/unit'] })
     })
   })
 

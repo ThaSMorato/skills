@@ -14,9 +14,15 @@ import { classifyBlocker } from './blocker-state.mjs'
 import { isFinished } from './progress-status.mjs'
 
 const editedAfterItsVerdict = ({ validation }) => validation.stale === true
+const ofItsFeature = (ticket) => ticket.feature
+const ofItself = (ticket) => ticket.slug
 
 // In the order a ticket goes through them: the first one it has not passed is where it stopped.
 const STAGES = [
+  // A set is validated whole, by its feature, before any of its tickets is designed. A ticket that has
+  // its node map went through that gate already.
+  { stopped_at: 'tickets-validate', reached: (ticket) => !ticket.design && !ticket.set_validation, command: 'tm-tickets-validate', takes: ofItsFeature },
+  { stopped_at: 'tickets', reached: (ticket) => !ticket.design && ticket.set_validation.status !== 'clean', command: 'tm-tickets', takes: ofItsFeature },
   { stopped_at: 'design', reached: (ticket) => !ticket.design, command: 'tm-design' },
   { stopped_at: 'plan', reached: (ticket) => !ticket.plan, command: 'tm-plan' },
   { stopped_at: 'validate', reached: (ticket) => !ticket.validation || editedAfterItsVerdict(ticket), command: 'tm-plan-validate' },
@@ -54,8 +60,8 @@ const isDone = (ticket) => stateOfBlocker(ticket).state === 'done'
 const stageOf = (ticket) => STAGES.find(({ reached }) => reached(ticket))
 
 function stepOf(ticket) {
-  const { stopped_at, command } = stageOf(ticket)
-  return { stopped_at, command: `/${command} ${ticket.slug}` }
+  const { stopped_at, command, takes = ofItself } = stageOf(ticket)
+  return { stopped_at, command: `/${command} ${takes(ticket)}` }
 }
 
 function unresolvedBlockers(ticket, siblings) {
@@ -69,8 +75,10 @@ function unresolvedBlockers(ticket, siblings) {
 
 /** The frontier with each ticket's next command, the tickets that wait, and the features owed a retro. */
 export function nextSteps(state, { only } = {}) {
-  const open = state.features.flatMap(({ tickets }) =>
-    tickets.filter((ticket) => !isDone(ticket) && (!only || ticket.slug === only)).map((ticket) => ({ ticket, waits_on: unresolvedBlockers(ticket, tickets) })),
+  const open = state.features.flatMap(({ tickets, tickets_validation }) =>
+    tickets
+      .filter((ticket) => !isDone(ticket) && (!only || ticket.slug === only))
+      .map((ticket) => ({ ticket: { ...ticket, set_validation: tickets_validation }, waits_on: unresolvedBlockers(ticket, tickets) })),
   )
   const named = ({ feature, slug, title }) => ({ feature, ticket: slug, title })
   const unblocked = open.filter(({ waits_on }) => waits_on.length === 0).map(({ ticket }) => ticket)

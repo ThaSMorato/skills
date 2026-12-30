@@ -20,6 +20,41 @@ pinned tests stay skipped until the owner has read them.
   `git status && SKIP=flake8 pre-commit run` is no longer blocked.
 - **The file size check sees a rename.** A file renamed and grown past the ceiling used to pass. It
   is measured against the path it had, so moving a long file without growing it still passes.
+- **The radius of a change is searched in every file, and says what it skipped.** `change-radius.mjs`
+  looked in a fixed list of paths: a PRD split over files, a subfolder of a feature, an ADR whose
+  status has a capital letter, an ADR that names a requirement only in its frontmatter, and an
+  effort's scope, cut and criteria were left out in silence. It walks `docs/` now and gives each
+  file the stage of its folder; text is told by content, so a YAML contract is searched. What is not
+  searched (pictures, the records of a run, ADRs that no longer bind, a finished effort) comes under
+  `skipped`, grouped by reason with a count. A root with nothing to search exits 1. On two real
+  local projects it searched 2,143 and 109 files where the old list reached a fraction of them.
+- **A verdict no longer stands for a plan whose type changed.** `validated-state.mjs` left the whole
+  frontmatter out of its record. The fields the rules are chosen by (a plan's `type` and `gear`, a
+  document's `level`, the ids an ADR binds) are a part of their own, `(frontmatter)`; the fields
+  that move by themselves (revision, model, plugin version, harness, instructions, status) stay
+  out. A record from before has that part `added` once: both validators keep the verdict then.
+- **The plan check judges a command outside Node.** A command that runs a file of the repository
+  (`bin/rails test`) is judged by the file, one behind a runner (`bundle exec`, `go`, `cargo`,
+  `mix`, `rake`, `mvn`, `composer`, `poetry`, `uv`) by its manifest, in the folder the command
+  enters, and one nothing here knows is the project's when `docs/guidelines.md` lists it as
+  written. **Item 45 stays narrowed:** its fourth check, a departure from a rule with no
+  `> Decided:`, takes judgement and is not in the script; the validator still reads for it.
+- **`next` holds a ticket at the gate of its set.** A ticket with no node map is sent to
+  `/tm-tickets-validate <feature>` while its set has no verdict, and to `/tm-tickets <feature>`
+  while the verdict is dirty. It used to be sent on to `/tm-design`.
+- **The fifth visual check judges the whole paint.** A ring is unseen only when every layer of it
+  that has a size is in the surface's color, so the usual ring over an offset passes; a border is
+  read on its four sides, so one on the bottom alone is caught. Run in a real browser on the three
+  cases.
+- **The review's second round works in worktree mode.** Each round's diff is kept from step 2 of
+  the review, where the first round reads it, as `<NN>-<slug>.run-<n>.diff`; a round that finds none
+  runs as a first review and says so.
+- **A finding with no written standard reaches the review file.** Synthesis dropped every finding
+  without a named rule, and the standards lens was told not to raise one, so `rules_wanted` could
+  only be zero. Such a finding stands on its failure scenario.
+- **An unattended run follows its table.** A row of `asking/unattended.md` replaces what the stage
+  says to do at the same gate; the two contradicted each other on a failure that does not
+  reproduce and on the pinned tests.
 
 ### Wave 26: the design of the codebase
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // What a script can see in a plan before a validator spends a round on it: a request that moved after
-// the tickets were cut, a deliverable naming a script the repository does not have, an SI that edits
+// the tickets were cut, a deliverable naming a script, a file or a runner the repository does not have, an SI that edits
 // its own ticket, a criterion the plan does not account for, a dependency that does not exist or
 // closes a cycle, a ticket or a node map that is not on disk. Each finding carries the prefix /tm-plan-validate files it under. What takes
 // judgement (whether a slice is the right size, whether a rule is broken) is not looked at here.
@@ -30,6 +30,12 @@ const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn', 'bun']
 const RUNS_SCRIPTS_ONLY = 'npm'
 const MANAGER_COMMANDS = new Set(['install', 'i', 'ci', 'exec', 'dlx', 'x', 'add', 'remove', 'audit', 'why', 'update', 'dedupe', 'outdated'])
 const DOERS = /^(?:owner|agent)\b/
+// A runner whose project is told by a manifest at the root of the folder it runs in.
+const MANIFEST_OF_RUNNER = { bundle: 'Gemfile', rake: 'Rakefile', go: 'go.mod', cargo: 'Cargo.toml', mix: 'mix.exs', mvn: 'pom.xml', composer: 'composer.json', poetry: 'pyproject.toml', uv: 'pyproject.toml' }
+const SETS_A_VARIABLE = /^[A-Za-z_][A-Za-z0-9_]*=\S*$/
+const OUTSIDE_THE_REPOSITORY = /^[/~$]/
+// The project's own statement of the commands it runs: `/tm-guidelines` writes them from its manifests.
+const ROUTER = 'docs/guidelines.md'
 
 const frontmatterField = (text, name) => text.match(FRONTMATTER)?.[1].match(new RegExp(`^${name}:\\s*(.+?)\\s*$`, 'm'))?.[1]
 const siField = (block, name) => block.match(new RegExp(`^- \\*\\*${name}:\\*\\*([\\s\\S]*?)(?=^- \\*\\*|(?![\\s\\S]))`, 'm'))?.[1].trim() ?? ''
@@ -125,14 +131,28 @@ function judgeScript({ root, folder, tool, script }) {
   return existsSync(join(binaries, script)) ? 'present' : 'missing'
 }
 
-// `present`, `missing`, or `not judged` for a command whose runner this script does not know.
-function judgeCommand({ root, command }) {
-  const [, folder = '.', call = command] = command.match(ENTERS_A_FOLDER) ?? []
-  const [tool, first, second] = call.split(/\s+/)
-  if (tool === 'make' && first) return new RegExp(`^${first}:`, 'm').test(readIfThere(root, join(folder, 'Makefile'))) ? 'present' : 'missing'
+const heldOrMissing = (held) => (held ? 'present' : 'missing')
+// `RAILS_ENV=test bin/rails test` runs `bin/rails`.
+const afterItsVariables = (words) => words.filter((word, index) => !words.slice(0, index + 1).every((before) => SETS_A_VARIABLE.test(before)))
+const routerLists = ({ root, command }) => readIfThere(root, ROUTER).includes(`\`${command}\``)
+
+// `present` or `missing` by what the repository holds for the command's runner: a file it runs, a
+// target, a manifest, a script. `not judged` for a runner none of that tells about.
+function judgeByRunner({ root, folder, call }) {
+  const [tool = '', first, second] = afterItsVariables(call.split(/\s+/))
+  if (tool.includes('/')) return OUTSIDE_THE_REPOSITORY.test(tool) ? 'not judged' : heldOrMissing(existsSync(join(root, folder, tool)))
+  if (tool === 'make' && first) return heldOrMissing(new RegExp(`^${first}:`, 'm').test(readIfThere(root, join(folder, 'Makefile'))))
+  if (Object.hasOwn(MANIFEST_OF_RUNNER, tool)) return heldOrMissing(existsSync(join(root, folder, MANIFEST_OF_RUNNER[tool])))
   const script = first === 'run' ? second : first
   if (!PACKAGE_MANAGERS.includes(tool) || !script || script.startsWith('-') || MANAGER_COMMANDS.has(script)) return 'not judged'
   return judgeScript({ root, folder, tool, script })
+}
+
+// A command no runner here tells about is still the project's when its guidelines list it as written.
+function judgeCommand({ root, command }) {
+  const [, folder = '.', call = command] = command.match(ENTERS_A_FOLDER) ?? []
+  const verdict = judgeByRunner({ root, folder, call })
+  return verdict === 'not judged' && routerLists({ root, command }) ? 'present' : verdict
 }
 
 const CHECKS = [staleTrace, missingSources, miscountedSis, ticketEdits, unownedCriteria, unknownDependencies, dependencyCycles, unknownDoers]
@@ -141,7 +161,7 @@ const CHECKS = [staleTrace, missingSources, miscountedSis, ticketEdits, unownedC
 export function checkPlan({ root, planPath }) {
   const plan = readPlan({ root, planPath })
   const judged = plan.commands.map((command) => ({ command, verdict: judgeCommand({ root, command }) }))
-  const missingCommands = judged.filter(({ verdict }) => verdict === 'missing').map(({ command }) => finding('DL', 'command-missing', command, 'the repository has no such script or target'))
+  const missingCommands = judged.filter(({ verdict }) => verdict === 'missing').map(({ command }) => finding('DL', 'command-missing', command, 'the repository does not hold what this command runs: no such script, target or file, or no manifest for its runner'))
   return {
     plan: planPath,
     findings: [...CHECKS.flatMap((check) => check(plan)), ...missingCommands],
