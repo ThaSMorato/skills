@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.8.1 (in progress)
+## 0.8.1
+
+One fix, found reading the retro of the first ticket the software factory ran on 0.8.0 (#101).
+The areas planned for 0.8.1 moved to 0.8.2.
 
 ### Wave 00: the sessions the factory ran
 
