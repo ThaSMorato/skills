@@ -1,6 +1,6 @@
 ---
 name: prototype
-description: 'Answer one design question with throwaway code before it is designed for real: a clickable HTML demo for a state model or business logic, or switchable variants of a UI on its real page. Use when a decision in /tm-design, /tm-fdd or an interview cannot be settled on paper ("does this state machine hold up", "what should this screen look like"). Not for building the feature: that is /tm-design → /tm-plan → /tm-implement, test-first.'
+description: 'Answer one design question with something thrown away before it is designed for real: a breadboard of a flow, a clickable HTML demo for a state model or business logic, switchable variants of a UI on its real page, or a spike against a real service in its test mode. Use when a decision in /tm-design, /tm-fdd or an interview cannot be settled on paper ("does this state machine hold up", "what should this screen look like"). Not for building the feature: that is /tm-design → /tm-plan → /tm-implement, test-first.'
 disable-model-invocation: true
 user-invocable: false
 ---
@@ -9,18 +9,25 @@ user-invocable: false
 
 A prototype is **throwaway code that answers one question**. Some decisions look fine on paper and only feel wrong once someone pushes them through a real case or sees them on the screen; a prototype gets that reaction before the design is written, when changing it costs a conversation instead of a rewrite. The question decides the shape, and the answer, not the code, is what the flow keeps.
 
-## 1. Name the question, then the branch
+## 1. Name the question, then the lowest rung that answers it
 Write the question in one sentence and show it: *"Can an order be partly cancelled after one of its shipments has left?"* A prototype that answers the wrong question is pure waste.
 
-Then pick the branch by what the question is about:
-- **Logic**: a state model, the transitions, the shape of the data, what is legal when. → [`logic.md`](logic.md): one HTML file anyone can open and click through.
-- **UI**: what a screen should look like. → [`ui.md`](ui.md): several structurally different variants on the real page, switched from the URL.
+Fidelity is a ladder: a conversation, a breadboard, a prototype, the real code. Each rung costs more and commits more than the one below, so climb only when the question asks for it. "What can the user do here, and where does it lead" needs no screen; "how does it look" and "how does it behave on a real case" need something running.
+
+| The question is about | Branch |
+|---|---|
+| a flow: which places exist, what each offers, where each leads | [`breadboard.md`](breadboard.md): places, affordances and connections in text |
+| a state model, its transitions, the shape of the data, what is legal when | [`logic.md`](logic.md): one HTML file anyone can open and click through |
+| what a screen should look like | [`ui.md`](ui.md): structurally different variants on the real page, switched from the URL |
+| whether a real service does what the design assumes | [`integration.md`](integration.md): a spike against the service in its test mode, one verdict per check |
+
+Go down a rung before adding to the one you are on: options written in text settle more than a fourth variant does.
 
 When the question is ambiguous and the owner is not there to answer, take the branch that matches the code it is for (a backend module → logic, a page or component → UI) and state that assumption at the top of the prototype.
 
 **Done when** the question is written down and the branch is chosen.
 
-## Rules for both branches
+## Rules for every branch that writes code
 - **Throwaway, and marked as such.** Put it next to what it prototypes so the context is obvious, and name it so nobody mistakes it for production (`prototype` in the file or route name). Follow the project's routing and file conventions.
 - **Trivial to run.** A logic demo opens by double-click; a UI prototype starts with one command from the project's task runner. Say the command.
 - **In memory.** No persistence, unless persistence is the question; then a scratch store named so it is obviously disposable.
@@ -39,13 +46,22 @@ Write `.scratch/<feature-slug>/prototypes/<slug>.md` (or `.scratch/standalone/pr
 ---
 kind: prototype
 slug: <slug>
-branch: <logic | ui>
+branch: <breadboard | logic | ui | integration>
 status: answered | abandoned
+condition: <met | not met | none>
 kept_on: <the throwaway branch, or `deleted`>
 ---
 ```
 
 Then the **question**, the **answer** (with who gave it), **what surprised** (the reactions that changed the idea), and the **decision-bearing snippet**, when there is one: the reducer, the state machine, the schema, the type shape that says the decision more precisely than prose. Trim it to the decision; it is not a demo.
+
+`condition` answers a decision the map took on condition of this prototype (its Decided line names this slug): `met` or `not met`, and `none` when no decision waited that way.
+
+Three sections follow, each present when it has something:
+
+- `## Checks`, on an integration spike: `| Check | Result | Evidence |`, one row per check.
+- `## Pitfalls`: what whoever builds this for real would trip on (a limit of the service, a state the model forgot, a quirk of a library), one line each, with where it was seen.
+- `## Decided along the way`: each choice the prototype made to keep going that the real build inherits. One the owner confirmed is written `> Decided: <the choice>`, which the decision map's sweep finds; one nobody confirmed stays `> Assumed:`.
 
 The answer becomes a `> Decided:` in the document that was waiting on it (the node map's Open decisions, the FDD, the brief), citing this file; a ticket may quote the snippet, marked as coming from a prototype (`/tm-tickets` allows exactly this exception).
 

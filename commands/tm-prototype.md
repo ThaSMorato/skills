@@ -1,6 +1,6 @@
 ---
 name: tm-prototype
-description: Answer one design question with throwaway code (a clickable HTML demo of a state model, or switchable UI variants on the real page), record the answer where the design was waiting for it, and keep the code off the working branch.
+description: Answer one design question with something thrown away (a breadboard of a flow, a clickable HTML demo of a state model, switchable UI variants on the real page, or a spike against a real service in test mode), record the answer where the design was waiting for it, and keep the code off the working branch.
 argument-hint: "<the question, e.g. can an order be partly cancelled after a shipment left?>"
 disable-model-invocation: true
 ---

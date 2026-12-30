@@ -2,6 +2,115 @@
 
 ## 0.8.0 (in progress)
 
+### Wave 26: the design of the codebase
+
+- **One definition of seam.** `skills/tdd/SKILL.md` now uses the one of
+  `architecture/rules/deep-modules.md`: a place where behavior can be changed without editing
+  code at that place. A test stands at a seam, and the rule of testing at agreed seams stays.
+- **A path for code with no test** (`skills/tdd/untested-code.md`): the change points, the
+  outermost seam that already exists, characterization tests there (each shown red by one
+  mutation), the extraction that creates the seam, then tests at the new interface and the
+  characterization replaced. `/tm-tidy <path>` offers it where it used to say "cover it first".
+- **A component declares its public entry.** `templates/boundaries.md` gains Public entries and
+  the manifest key `entry`; `boundary-architect` writes them, and `/tm-guardrails` turns each
+  into a dependency-linter rule: code outside imports only the entry. The rule's shape was run
+  on a small project with `dependency-cruiser`: the import past the entry failed, the import
+  through it and the component's own test passed.
+- **Design it twice** (`skills/ticket-design/design-twice.md`): a node three or more callers
+  will use gets two or three designs from different briefs, compared by depth, locality and
+  leverage, and the choice is a `> Decided:` in the map.
+- **The rules of `docs/declined.md` live in its template.** `/tm-tidy` and `/tm-trim` point at
+  them, and two lines leave the list of lines copied on purpose.
+- On the ceiling list: `skills/ticket-design/SKILL.md` rose from 12,845 to 13,021, and
+  `skills/tidy/SKILL.md` left the list at 9,798 bytes.
+
+### Wave 25: guardrails and checks
+
+- **The git guard stops a commit that goes around the hooks** (rule `skip-hooks`): `--no-verify`,
+  `commit -n` alone or in a cluster, `HUSKY=0` and `SKIP=` before git, and a changed
+  `core.hooksPath`. Its message tells the agent to fix what the hook reports.
+- **Fixed: two ways any blocked command got through the guard.** It only looked at what followed
+  `git` at the start of a command, so `GIT_TRACE=1 git reset --hard` and `git -c x=y push` ran.
+  Variables before git and options between git and the subcommand are now read through. The two
+  tests that pinned the bug are skipped, for the owner to delete.
+- **Each check has a time, a count and a ratchet** (`skills/guardrails/checks.md`): the inventory
+  times each command and records how much it examined; the pre-commit hook fits a budget the
+  owner picks; a check that fails today can block on the staged files only; a lint tool is split
+  rule by rule into blocking and reporting, with the count of each reporting rule. `/tm-retro`
+  compares the record with a new run and asks whether a rule that reached zero graduates.
+- **A file size check**, optional (`skills/guardrails/file-size.sh`): fails a staged file over a
+  ceiling of tokens that the commit made longer, skips generated and binary files, and prints
+  how a file of that kind is split, from the stack guide's new "Where code goes when a file grows".
+- **An exception list is a suppression too.** `/tm-implement` does not add a path to a check's
+  exception list to get green, and `review-standards` reports a diff that does.
+- **`/tm-diagnose` hands over the rule that keeps the bug from coming back**, proven red on the
+  bug and green on the fix, when the pattern fits a tool the repository already runs.
+  `skills/diagnose/SKILL.md` rose from 10,666 to 10,869 on the ceiling list.
+
+### Wave 23: the interview
+
+- **A sensitive surface gets one security question.** When a feature touches sign-in or
+  permissions, money, personal data or an upload, the interview asks who may do it, what happens
+  to the data and what an abuse would look like, and the answer enters the brief's Constraints.
+- **The round reports the terms, not their count:** each term created or renamed, with its
+  definition, for the owner to refuse in the next answer.
+- **Acceptance is a signal too.** After two rounds with every recommendation accepted, the
+  interview asks once whether something important is missing, and goes on; the gate still
+  closes the brief.
+- **The interview graduates to the map.** When the fog grows or the session gets heavy, it offers
+  to leave with `early-exit` and open `/tm-decision-map <effort>`, which reads the brief's Open
+  questions. A question at the wrong fidelity becomes an Open question typed `prototype` or
+  `research`, never a forced answer.
+
+### Wave 22: the prototype
+
+- **Fidelity is a ladder, written whole** in `skills/prototype/SKILL.md`: a conversation, a
+  breadboard, a prototype, the real code, and one goes down a rung before adding variants.
+- **Two new branches.** `breadboard.md`: the places, affordances and connections of a flow, in
+  text, for the question that does not need a screen yet. `integration.md`: a throwaway spike
+  against a real service in its test mode, from a list of checks written first, each with
+  `pass`, `fail` or `not run` and its evidence; a key it needs is typed through `/tm-owner-steps`.
+- **The record leaves a trail.** It gains `## Checks`, `## Pitfalls` and `## Decided along the
+  way` (a confirmed choice is a `> Decided:` marker, which the decision map's sweep already
+  finds), and `/tm-design` and `/tm-plan` read the effort's records. UI variants are shown at
+  three volumes: empty, one, more than a page.
+- **A decision that waits for a prototype is taken with its fallback.** The map's Decided line
+  carries `(holds if <condition>, by prototype <slug>; otherwise <the fallback>)`, the record
+  answers with `condition: met | not met`, and a failed prototype moves the line to the fallback.
+- `skills/ticket-design/SKILL.md` rose from 12,647 to 12,845 on the ceiling list.
+
+### Wave 21: the decision map
+
+- **A new map starts from what was set aside.** `decision-map.mjs evolutions` lists the entries
+  of every `evolutions.md` under `docs/` that became nothing yet, and Create offers the ones in the
+  effort's area as a decision, as fog or as out of scope once more. On a real project the two
+  logs hold 62 and 61 such entries; the first reading found none in one of them, whose titles
+  follow a dash and whose `Became` closes with a period or a note, and both shapes are now read.
+- **Two sessions never take the same decision.** The map's table gains `In progress`, the day a
+  session took the row; `frontier` leaves those out and lists them under `in_progress`. With
+  more than one decision on the frontier, the map and `/tm-flow` say the others can run in
+  sessions of their own, and the `Next step` lists each `/tm-research` to start in the background.
+- **What an answer revealed becomes rows** of Open decisions, with their `Blocked by`.
+- **The map feeds the PRD.** `prd-writer` reads the map: each `D-<n>` is cited where it shaped the
+  PRD, and a decision that shaped nothing is named by id. `/tm-prd` then runs `decision-map.mjs
+  uncited`, which lists the Decided lines the PRD names nowhere, and re-runs the writer until
+  there are none. `agents/prd-writer.md` rose from 10,094 to 10,482 on the ceiling list.
+
+### Wave 20: the owner's steps
+
+- **`/tm-owner-steps`**, a new stage (`skills/owner-steps/SKILL.md`), for the steps only a person
+  can do: a login on a third party's dashboard, a key shown once, a CI secret. It first rules out
+  what an API or a CLI does, then writes a **walk**: each step with the provider's page as its
+  source, what that page omits, and how the step is known done.
+- **The secret never reaches the agent.** The walk is data; one script, `scripts/owner-walk.mjs`,
+  runs it. `run` is typed by the owner in a terminal of their own (it refuses any other shell),
+  asks a secret hidden, refuses a value of the wrong shape and an env file git would commit, and
+  writes the env file. `check` is what the agent runs: per step, whether each variable is there
+  with the right shape and whether a real call accepts it, with every value hidden in what a
+  failed call printed.
+- An SI marked `Done by: owner` and an owner task of the decision map point at the stage; it
+  records the SI in `progress.md` with the check as its evidence, once the owner says so.
+
 ### Wave 28: shallow modules
 
 - **`/tm-analyze shallow [<path>]`** hunts, in code that already exists, the modules worth

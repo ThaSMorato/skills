@@ -14,6 +14,7 @@ Read the ticket (`.scratch/<feature-slug>/issues/<NN>-<slug>.md` or the referenc
 - the boundary contract (`docs/architecture/boundaries.md`);
 - the decisions (`docs/adr/*.md`);
 - the repo standard: `docs/guidelines.md`, plus the stack guides its routing table names for the files involved, the files it will create included (match their planned paths and what each SI does against the routing table, since a path-scoped rule cannot fire for a file that does not exist yet), and each rules file a row names;
+- the effort's prototype records (`.scratch/<feature-slug>/prototypes/*.md`, if any): the record's **Pitfalls** become cases;
 - the glossary (`CONTEXT.md`).
 
 Commands come from the router's commands table with where they run (`Runs in`): a container-only command is copied as its full call from the host. A library or framework behavior the plan leans on is read in the version the repo installs, by `references/skills/ticket-design/library-docs.md`. SI names and interface vocabulary come from the glossary; the ADRs, the boundary contract and the guidelines are binding in the area you touch.

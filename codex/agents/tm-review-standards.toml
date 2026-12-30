@@ -27,6 +27,7 @@ Your context is isolated; you receive:
 - **ADR compliance**: a diff that relitigates a recorded decision is a finding regardless of whether the new approach is better; the path is a new ADR, not a quiet reversal.
 - **Vocabulary**: a synonym introduced for a glossary term is drift, and it compounds. A word a term lists under `Avoid`, in an identifier or in text the user reads (a screen, an e-mail, an error), is that drift already named: cite the term to use.
 - **Missing guide**: if the changed files match a routing row marked missing, say so: the review had no standard to apply there, and that gap is worth surfacing rather than substituting your own taste.
+- **A check switched off for a file**: a path the diff adds to an exception list in a check's config (`ignorePatterns`, an `overrides` that turns a rule off, a `tsconfig` `exclude`, a per-file ignore) is a suppression, above all when the file is new. Report it with the rule it silences, unless the diff or the plan records the owner's OK.
 
 Skip anything the linter or formatter enforces.
 

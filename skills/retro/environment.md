@@ -26,6 +26,8 @@ Each category has its own evidence. Cite it, as everywhere in a retro; a categor
 | **Tool economy** | Expensive tool calls that a script, a narrower command or a better-shaped tool would replace. | in a session only: the tool calls the extract kept, with the size of each result | `/tm-session-analyze` |
 | **Information access** | A fact the agent needed was out of reach: dev server logs, a test database, read access to a third-party service, a browser to see the UI. | on disk: `unverified` items, `> Assumed:` marks, `Not verified` sections, escalations that ended in "could not observe"; in a session: the owner pasting what the agent could not reach | `/tm-retro`, `/tm-session-analyze` |
 
+**A guardrail that is installed still drifts.** With a `docs/guardrails.md`, run each check it lists and compare with the record: a check slower by half or more than its `Time` column says, and one that examines nothing, or a fraction of what its `Examined` column says, are findings for `/tm-guardrails`. For each reporting rule whose count reached zero, ask the owner whether to graduate it to blocking: nothing graduates by itself.
+
 **Read the repository's own check command first** (its `lint` / `check` / `test` scripts, its CI workflow) before proposing a check. A check that already exists but is not wired, or is silently broken, is the finding; a new one would duplicate it.
 
 **A repository with no guardrail is a finding in itself**, even when nothing in scope went wrong: it is a standing missed chance, not a neutral default. The fix is `/tm-guardrails`; when it already ran, `docs/guardrails.md` says what was installed and how it was proven.

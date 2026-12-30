@@ -1,6 +1,6 @@
 ---
 name: tm-prototype
-description: "Answer one design question with throwaway code (a clickable HTML demo of a state model, or switchable UI variants on the real page), record the answer where the design was waiting for it, and keep the code off the working branch."
+description: "Answer one design question with something thrown away (a breadboard of a flow, a clickable HTML demo of a state model, switchable UI variants on the real page, or a spike against a real service in test mode), record the answer where the design was waiting for it, and keep the code off the working branch."
 ---
 
 > **Codex.** Paths that start with `references/` are inside this skill's folder (the folder of this `SKILL.md`);

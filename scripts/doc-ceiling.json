@@ -5,14 +5,13 @@
   "skills/testing/fundamentals.md": 12855,
   "skills/pr/SKILL.md": 13036,
   "commands/tm-tickets.md": 12981,
-  "skills/ticket-design/SKILL.md": 12647,
+  "skills/ticket-design/SKILL.md": 13021,
   "agents/decomposer.md": 11693,
   "commands/tm-session-analyze.md": 11888,
   "skills/doc-validate/SKILL.md": 11585,
-  "skills/diagnose/SKILL.md": 10666,
+  "skills/diagnose/SKILL.md": 10869,
   "agents/guideline-generator.md": 10619,
-  "skills/tidy/SKILL.md": 10263,
   "skills/testing/backend-patterns.md": 10245,
-  "agents/prd-writer.md": 10094,
+  "agents/prd-writer.md": 10482,
   "agents/fdd-writer.md": 10060
 }
