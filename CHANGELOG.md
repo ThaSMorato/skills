@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.1 (in progress)
+
+### Wave 00: the sessions the factory ran
+
+- **A stage the software factory invoked is one of its ticket's sessions.** `session-extract.mjs`
+  read a command's arguments up to the first `<`. The factory appends its rules to the arguments,
+  and they hold `<placeholders>`, so the ticket was lost and `--ticket` passed over every Claude
+  session the factory ran: on my-rpg-app (2026-12-30), all 7 of one ticket. The arguments now run
+  to the closing tag. The review is found once the factory names the ticket in its invocation too.
+  Pinned by a skipped test before the fix.
+
 ## 0.8.0
 
 Twenty-nine waves, from the backlog of 0.8.0 (#89 to #99). The final run was a short one, on

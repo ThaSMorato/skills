@@ -753,6 +753,26 @@ describe('sessionsOfTicket', () => {
     assert.deepEqual(await found('02-export'), ['claude plan.jsonl', 'codex rollout-2026-10-20T10-00-00-build.jsonl'])
   })
 
+  // The software factory appends its rules to the stage's arguments, and those rules hold placeholders
+  // in angle brackets. The shape is that of a real factory session (my-rpg-app, 2026-12-30).
+  const factoryArgs = '02-export 2817513 unattended\n---\n\nYou are running inside the owner\'s software factory. Give every wait as `<seconds>`.'
+
+  // PINNED BUG (2026-12-30): green before the fix and red after it, so it is skipped. It is the record
+  // of what was wrong, and the owner deletes it after reading the fix.
+  test('BUG: a stage the factory invoked on the ticket is not one of its sessions', { skip: 'pinned the bug the next test flips' }, async () => {
+    claudeSession('plan', [invoking('tm-plan', '02-export')], 10)
+    claudeSession('trim', [invoking('thasmorato-skills:tm-trim', factoryArgs)], 20)
+
+    assert.deepEqual(await found('02-export'), ['claude plan.jsonl'])
+  })
+
+  test('a stage the factory invoked on the ticket is one of its sessions, its rules notwithstanding', async () => {
+    claudeSession('plan', [invoking('tm-plan', '02-export')], 10)
+    claudeSession('trim', [invoking('thasmorato-skills:tm-trim', factoryArgs)], 20)
+
+    assert.deepEqual(await found('02-export'), ['claude plan.jsonl', 'claude trim.jsonl'])
+  })
+
   test('another project with a ticket of the same slug is not read, even when its name contains the repository\'s', async () => {
     claudeSession('theirs', [invoking('tm-plan', '02-export')], 10, '-work-happy')
     codexSession('theirs-too', '$thasmorato-skills:tm-implement 02-export', { mtime: 20, startedIn: '/work/apps' })
