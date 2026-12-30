@@ -18,9 +18,10 @@ import { classifyBlocker, readTicketStatus } from './blocker-state.mjs'
 import { LIVING_DOCUMENTS } from './flow-next.mjs'
 import { glossariesFor } from './glossary.mjs'
 import { isFinished } from './progress-status.mjs'
-import { documentParts } from './validated-state.mjs'
+import { documentParts, PARTS_WITH_NO_HEADING } from './validated-state.mjs'
 
 const DOCS = 'docs'
+const EFFORTS = '.scratch'
 const FEATURES = 'docs/features'
 const ADRS = 'docs/adr'
 // What a run left behind: it says what held when it ran, and no change of decision rewrites it.
@@ -64,12 +65,16 @@ const ARTIFACTS_OF_A_TICKET = [
 ]
 
 const escaped = (term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-// A term starts at a word's start. An id ends where it ends (`RF-004` is not `RF-0041`); a word may go
-// on into its inflection (`grouped card` finds `grouped cards`).
-const patternOf = (term) => new RegExp(`(?<![\\w-])${escaped(term)}${/\d$/.test(term) ? '(?!\\d)' : ''}`, 'i')
+// A term starts at a word's start, and the mark of an emphasis is no part of a word (`_grouped card_`).
+// An id ends where it ends (`RF-004` is not `RF-0041`); a word may go on into its inflection (`grouped
+// card` finds `grouped cards`). Its words may stand on two lines: prose is wrapped where its editor chose.
+const patternOf = (term) => new RegExp(`(?<![\\p{L}\\p{N}-])${term.trim().split(/\s+/).map(escaped).join('\\s+')}${/\d$/.test(term) ? '(?!\\d)' : ''}`, 'giu')
 
-const markdownIn = (root, folder) => (existsSync(join(root, folder)) ? readdirSync(join(root, folder)).filter((name) => name.endsWith('.md')).sort() : [])
-const foldersIn = (root, folder) => (existsSync(join(root, folder)) ? readdirSync(join(root, folder), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort() : [])
+const entriesIn = (root, folder) => (existsSync(join(root, folder)) ? readdirSync(join(root, folder), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)) : [])
+// A folder or a link that is named like a document is none: it is met again, and said, where the folder is walked.
+const markdownIn = (root, folder) => entriesIn(root, folder).filter((entry) => entry.isFile() && entry.name.endsWith('.md')).map(({ name }) => name)
+const foldersIn = (root, folder) => entriesIn(root, folder).filter((entry) => entry.isDirectory()).map(({ name }) => name)
+const isFile = (root, path) => existsSync(join(root, path)) && lstatSync(join(root, path)).isFile()
 // A file written on another machine may end its lines in CRLF and capitalize a key.
 const frontmatterOf = (text) => readFrontmatter(text.replace(/\r\n/g, '\n')) ?? {}
 const statusOf = (text) => String(Object.entries(frontmatterOf(text)).find(([field]) => field.toLowerCase() === 'status')?.[1] ?? 'none')
@@ -77,30 +82,60 @@ const statusOf = (text) => String(Object.entries(frontmatterOf(text)).find(([fie
 // Every file under the folder, down to a number of folders. A folder past that depth, of dependencies
 // or hidden comes back as itself, with a `/` at its end: named, not opened.
 function filesUnder(root, folder, foldersDeep = Infinity) {
-  if (!existsSync(join(root, folder))) return []
-  const entries = readdirSync(join(root, folder), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
-  return entries.flatMap((entry) => {
+  return entriesIn(root, folder).flatMap((entry) => {
     const path = `${folder}/${entry.name}`
     if (!entry.isDirectory()) return [path]
     return foldersDeep === 0 || NEVER_WALKED(entry.name) ? [`${path}/`] : filesUnder(root, path, foldersDeep - 1)
   })
 }
 
-// A link may lead out of the project or back into it: it is named, never followed.
+const A_LINK = 'a link, which is not followed'
+const CANNOT_BE_OPENED = ['EACCES', 'EPERM']
+
+// What stands at a path, read or named with why it is not. A link may lead out of the project or back
+// into it, and a pipe or a device never ends: only a plain file is opened. One this user may not open
+// is named like the rest, and the search goes on.
 function candidateAt(root, path) {
   if (FOLDER.test(path)) return { path, leftOutFor: NOT_WALKED }
-  if (lstatSync(join(root, path)).isSymbolicLink()) return { path, leftOutFor: 'a link, which is not followed' }
-  if (!isText(join(root, path))) return { path, leftOutFor: 'not a text file' }
-  return { path, text: readFileSync(join(root, path), 'utf8') }
+  const kind = lstatSync(join(root, path))
+  if (kind.isSymbolicLink()) return { path, leftOutFor: A_LINK }
+  if (!kind.isFile()) return { path, leftOutFor: 'not a file to read (a pipe, a socket or a device)' }
+  try {
+    if (!isText(join(root, path))) return { path, leftOutFor: 'not a text file' }
+    return { path, text: readFileSync(join(root, path), 'utf8') }
+  } catch (error) {
+    if (!CANNOT_BE_OPENED.includes(error.code)) throw error
+    return { path, leftOutFor: 'a file this user may not open' }
+  }
 }
 
 // Markdown is cut by its headings. Any other text (a contract in YAML, a diagram) is one part.
 const partsOf = ({ path, text }) => (MARKDOWN.test(path) ? documentParts(text) : [{ heading: WHOLE_FILE, firstLine: 1, lines: text.split('\n') }])
+const NO_HEADING_OF_THE_AUTHOR = [WHOLE_FILE, ...PARTS_WITH_NO_HEADING]
+
+// Which of the lines a place in their joined text falls on. The ends are counted once: a term the
+// documents use on every other line is looked up thousands of times.
+function lineAt(lines) {
+  const ends = []
+  lines.reduce((start, line) => ends.push(start + line.length) && start + line.length + 1, 0)
+  return (place) => ends.findIndex((end) => place <= end)
+}
+
+// The lines of a part where a term starts, its heading among them: a section may name the decision
+// in its title alone.
+function hitsIn({ heading, firstLine, lines }, patterns) {
+  const text = lines.join('\n')
+  const lineOf = lineAt(lines)
+  const starts = patterns.flatMap((pattern) => [...text.matchAll(pattern)].map(({ index }) => lineOf(index)))
+  const inTheBody = [...new Set(starts)].sort((one, other) => one - other).map((index) => ({ line: firstLine + index, text: lines[index].trim() }))
+  const titled = !NO_HEADING_OF_THE_AUTHOR.includes(heading) && patterns.some((pattern) => heading.search(pattern) !== -1)
+  return titled ? [{ line: firstLine - 1, text: heading }, ...inTheBody] : inTheBody
+}
 
 function sectionsNaming(document, patterns) {
-  return partsOf(document).flatMap(({ heading, firstLine, lines }) => {
-    const hits = lines.flatMap((line, index) => (patterns.some((pattern) => pattern.test(line)) ? [{ line: firstLine + index, text: line.trim() }] : []))
-    return hits.length ? [{ heading, hits }] : []
+  return partsOf(document).flatMap((part) => {
+    const hits = hitsIn(part, patterns)
+    return hits.length ? [{ heading: part.heading, hits }] : []
   })
 }
 
@@ -154,17 +189,21 @@ function groupedByReason(candidates) {
 
 function documentsOfEffort({ root, effort, tickets }) {
   const written = DOCUMENTS_OF_AN_EFFORT.flatMap(({ pathsIn, commandOf }) => pathsIn(root, effort).map((path) => ({ path, command: commandOf(path) })))
-    .filter(({ path }) => existsSync(join(root, path)))
-    .map((document) => ({ ...document, text: readFileSync(join(root, document.path), 'utf8') }))
+    .filter(({ path }) => isFile(root, path))
+    .map((document) => ({ ...candidateAt(root, document.path), command: document.command }))
   const ofItsTickets = tickets.filter(({ feature }) => feature === effort).flatMap((ticket) => ARTIFACTS_OF_A_TICKET.map(({ pathOf }) => pathOf(ticket)))
   return [...written, ...restOfEffort({ root, effort, tickets, named: new Set([...written.map(({ path }) => path), ...ofItsTickets]) })]
 }
 
+// Every entry of `.scratch`: an effort is read as one, a link to one is named, and a file left beside
+// the efforts is searched with no stage to send it to.
 function documentsOfEfforts(root, tickets) {
   const shippedWhole = (effort) => tickets.some(({ feature }) => feature === effort) && tickets.filter(({ feature }) => feature === effort).every(({ shipped }) => shipped)
-  return foldersIn(root, '.scratch').flatMap((effort) => {
-    if (shippedWhole(effort)) return [{ path: `.scratch/${effort}/`, leftOutFor: 'its effort has shipped every ticket' }]
-    return documentsOfEffort({ root, effort, tickets })
+  return entriesIn(root, EFFORTS).flatMap((entry) => {
+    const path = `${EFFORTS}/${entry.name}`
+    if (!entry.isDirectory()) return [{ ...candidateAt(root, path), command: NO_STAGE }]
+    if (shippedWhole(entry.name)) return [{ path: `${path}/`, leftOutFor: 'its effort has shipped every ticket' }]
+    return documentsOfEffort({ root, effort: entry.name, tickets })
   })
 }
 
@@ -230,7 +269,7 @@ function ticketsOf(root) {
 function artifactsNaming({ root, ticket, patterns }) {
   return ARTIFACTS_OF_A_TICKET.flatMap(({ kind, pathOf, commandOf }) => {
     const path = pathOf(ticket)
-    if (!existsSync(join(root, path))) return []
+    if (!isFile(root, path)) return []
     const sections = sectionsNaming({ path, text: readFileSync(join(root, path), 'utf8') }, patterns)
     return [{ kind, path, command: commandOf(ticket), sections }]
   })

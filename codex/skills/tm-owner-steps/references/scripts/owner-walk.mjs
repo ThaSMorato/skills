@@ -16,13 +16,17 @@ const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
 // An env file another tool wrote may export its variables, pad the equals sign and end its lines in CRLF.
 const ENV_LINE = /^\s*(?<exported>export\s+)?(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?<written>.*?)\s*$/
 const NO_LINE_TO_READ = /^\s*(#.*)?$/
+// A variable someone commented out still holds its value, and a check that prints the file prints it.
+const COMMENTED_OUT = /^\s*#\s*(?=(export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=)/
 // A value every reader of an env file takes the same way: bare, with nothing a shell or a dotenv
-// library would cut, expand or join, or whole inside one pair of quotes. Any other line is not read:
-// what a check prints of it could not be hidden.
-const BARE_VALUE = /^(?<value>[^\s"'#;$`\\]*)$/
+// library would cut, expand, redirect or join, or whole inside one pair of quotes. Any other line is
+// not read: what a check prints of it could not be hidden.
+const BARE_VALUE = /^(?<value>[^\s"'#;$`\\&|<>()]*)$/
 const DOUBLE_QUOTED_VALUE = /^"(?<value>[^"\\$`]*)"$/
-const SINGLE_QUOTED_VALUE = /^'(?<value>[^']*)'$/
+const SINGLE_QUOTED_VALUE = /^'(?<value>[^'\\]*)'$/
 const VALUE_SHAPES = [BARE_VALUE, DOUBLE_QUOTED_VALUE, SINGLE_QUOTED_VALUE]
+// Space a shell drops or joins when the value is printed without quotes: what comes out is not the value.
+const SPACE_A_SHELL_CHANGES = /^\s|\s$|\s\s|[^\S ]/
 const REQUIRED_OF_A_STEP = ['source', 'done_when']
 const ANY_SHAPE = ''
 const OUTPUT_SHOWN = 200
@@ -127,14 +131,23 @@ export function checkWalk({ walk, root, confirmed = [] }) {
   return { walk: walk.walk, done: steps.every(({ status }) => status === 'done'), steps }
 }
 
-// One entry per line that says something: a variable with the value every reader takes, or the number
-// of a line this script cannot read as they would.
+// The values every reader takes from what follows the equals sign: one, or none when readers differ.
+function valuesReadFrom(written) {
+  const shaped = VALUE_SHAPES.flatMap((shape) => written.match(shape)?.groups.value ?? [])
+  return shaped.filter((value) => !SPACE_A_SHELL_CHANGES.test(value))
+}
+
+// One entry per line that says something: a value every reader takes, under its name when the line
+// sets a variable and with no name when the line is commented out, or the number alone of a line this
+// script cannot read as they would.
 function linesOf(envText) {
-  const saying = envText.split('\n').map((text, index) => ({ text, number: index + 1 })).filter(({ text }) => !NO_LINE_TO_READ.test(text))
-  return saying.map(({ text, number }) => {
-    const variable = text.match(ENV_LINE)?.groups
-    const read = VALUE_SHAPES.map((shape) => variable?.written.match(shape)).find(Boolean)
-    return read ? { number, name: variable.name, value: read.groups.value } : { number }
+  return envText.split('\n').flatMap((text, index) => {
+    const commentedOut = COMMENTED_OUT.test(text)
+    if (!commentedOut && NO_LINE_TO_READ.test(text)) return []
+    const variable = text.replace(COMMENTED_OUT, '').match(ENV_LINE)?.groups
+    const [value] = variable ? valuesReadFrom(variable.written) : []
+    if (value === undefined) return [{ number: index + 1 }]
+    return [{ number: index + 1, value, ...(!commentedOut && { name: variable.name }) }]
   })
 }
 
@@ -142,11 +155,12 @@ function linesOf(envText) {
 // lines not read.
 function envOf(envText) {
   const lines = linesOf(envText)
-  const read = lines.filter(({ name }) => name)
+  const isRead = ({ value }) => value !== undefined
+  const read = lines.filter(isRead)
   return {
-    variables: Object.fromEntries(read.map(({ name, value }) => [name, value])),
+    variables: Object.fromEntries(read.filter(({ name }) => name).map(({ name, value }) => [name, value])),
     values: read.map(({ value }) => value),
-    unread: lines.filter(({ name }) => !name).map(({ number }) => `line ${number} of the env file`),
+    unread: lines.filter((line) => !isRead(line)).map(({ number }) => `line ${number} of the env file`),
   }
 }
 

@@ -1,8 +1,10 @@
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { changeRadius } from './change-radius.mjs'
 
@@ -19,6 +21,175 @@ describe('changeRadius', () => {
   const radiusOf = (...terms) => changeRadius({ root, terms })
   const sectionsOf = (sut, path) => sut.documents.find((document) => document.path === path)?.sections.map(({ heading }) => heading)
   const openTicket = (feature, slug, text = 'The card groups joins.\n') => put(`.scratch/${feature}/issues/${slug}.md`, `# ${slug.slice(0, 2)}: ${slug.slice(3)}\n\n## Metadata (required)\n- **Status:** ready\n\n## What to build\n${text}`)
+
+  // A third reading: the search stopped on a file it could not open, never came back from a pipe, and
+  // missed a term its reader would see at a glance.
+  describe('what the second fix still left out', () => {
+    const skippedBy = (sut) => sut.skipped.flatMap(({ paths, why }) => paths.map((path) => `${path}: ${why}`))
+    const pathsNaming = (sut) => sut.documents.map(({ path }) => path)
+    const fromTheCommandLine = () => spawnSync('node', [fileURLToPath(new URL('./change-radius.mjs', import.meta.url)), '--root', root, '--term', 'grouped card'], { encoding: 'utf8', timeout: 3000 })
+    const notRoot = { skip: process.getuid?.() === 0 && 'root opens every file' }
+
+    test('BUG: a term in a heading, in emphasis or broken over two lines is not found', { skip: 'pinned the bug the next tests flip' }, () => {
+      put('docs/product/prd.md', '# PRD\n\n## The grouped card\nNothing else.\n\n## Feed\nThe _grouped card_ joins likes.\n\n## Layout\nA feed shows one grouped\ncard per post.\n')
+
+      assert.deepEqual(pathsNaming(radiusOf('grouped card')), [])
+    })
+
+    test('BUG: a file that cannot be read stops the search', { skip: 'pinned the bug the next tests flip' }, () => {
+      put('docs/product/prd.md', 'A grouped card.\n')
+      put('docs/product/locked.md', 'A grouped card.\n')
+      chmodSync(join(root, 'docs/product/locked.md'), 0o000)
+
+      assert.throws(() => radiusOf('grouped card'), /EACCES/)
+    })
+
+    test('BUG: a folder named like a document of the effort stops the search', { skip: 'pinned the bug the next tests flip' }, () => {
+      openTicket('feed', '01-joins')
+      put('.scratch/feed/scope.md/draft.md', 'A grouped card.\n')
+
+      assert.throws(() => radiusOf('grouped card'), /EISDIR/)
+    })
+
+    test('BUG: a folder named like a ticket stops the search', { skip: 'pinned the bug the next tests flip' }, () => {
+      put('.scratch/feed/issues/04-later.md/notes.md', 'A grouped card.\n')
+
+      assert.throws(() => radiusOf('grouped card'), /EISDIR/)
+    })
+
+    test('BUG: a ticket that is a link to nothing stops the search', { skip: 'pinned the bug the next tests flip' }, () => {
+      openTicket('feed', '01-joins')
+      symlinkSync(join(root, 'gone.md'), join(root, '.scratch/feed/issues/02-gone.md'))
+
+      assert.throws(() => radiusOf('grouped card'), /ENOENT/)
+    })
+
+    test('BUG: a pipe among the documents holds the search for good', { skip: 'pinned the bug the next tests flip' }, () => {
+      put('docs/product/prd.md', 'A grouped card.\n')
+      execFileSync('mkfifo', [join(root, 'docs/product/feed.pipe')])
+
+      assert.equal(fromTheCommandLine().error?.code, 'ETIMEDOUT')
+    })
+
+    test('BUG: a file directly in .scratch and an effort that is a link are left out in silence', { skip: 'pinned the bug the next tests flip' }, () => {
+      put('docs/product/prd.md', 'Nothing of it.\n')
+      put('.scratch/notes.md', 'A grouped card.\n')
+      put('elsewhere/scope.md', 'A grouped card.\n')
+      symlinkSync(join(root, 'elsewhere'), join(root, '.scratch/linked'))
+
+      const sut = radiusOf('grouped card')
+
+      assert.deepEqual([...pathsNaming(sut), ...skippedBy(sut)], [])
+    })
+
+    test('a term is found in a heading, inside an emphasis and across a line break', () => {
+      put('docs/product/prd.md', '# PRD\n\n## The grouped card\nNothing else.\n\n## Feed\nThe _grouped card_ joins likes.\n\n## Layout\nA feed shows one grouped\ncard per post.\n')
+
+      assert.deepEqual(radiusOf('grouped card').documents[0].sections, [
+        { heading: 'The grouped card', hits: [{ line: 3, text: 'The grouped card' }] },
+        { heading: 'Feed', hits: [{ line: 7, text: 'The _grouped card_ joins likes.' }] },
+        { heading: 'Layout', hits: [{ line: 10, text: 'A feed shows one grouped' }] },
+      ])
+    })
+
+    test('a term is still not found inside a longer word or a longer id', () => {
+      put('docs/product/prd.md', '## Feed\nThe ungrouped card, the pre-grouped card and RF-0041.\n')
+
+      assert.deepEqual(pathsNaming(radiusOf('grouped card', 'RF-004')), [])
+    })
+
+    test('the name this script gives a part with no heading is not text of the document', () => {
+      put('docs/product/prd.md', 'An opening line.\n')
+      put('docs/api/contract.yaml', 'paths: {}\n')
+
+      assert.deepEqual(pathsNaming(radiusOf('top', 'whole file')), [])
+    })
+
+    test('a hit carries the line it stands on, wherever in the section', () => {
+      put('docs/product/prd.md', '## Feed\nNo.\nA longer line that names nothing of it.\ngrouped card opens this line.\n\nAnd this one ends on the grouped card\nEnd.\n')
+
+      assert.deepEqual(radiusOf('grouped card').documents[0].sections[0].hits, [
+        { line: 4, text: 'grouped card opens this line.' },
+        { line: 6, text: 'And this one ends on the grouped card' },
+      ])
+    })
+
+    test('a hit at the very end of a line, far down its section, is on that line', () => {
+      put('docs/product/prd.md', `## Feed\n${'a\n'.repeat(9)}This line ends on RF-004\nThe feature is F1\nEnd.\n`)
+
+      assert.deepEqual(radiusOf('RF-004', 'F1').documents[0].sections[0].hits, [
+        { line: 11, text: 'This line ends on RF-004' },
+        { line: 12, text: 'The feature is F1' },
+      ])
+    })
+
+    test('a line that names two of the terms is one hit', () => {
+      put('docs/product/prd.md', '## Feed\nRF-004: the grouped card, and the grouped card again.\n')
+
+      assert.deepEqual(radiusOf('grouped card', 'RF-004').documents[0].sections, [{ heading: 'Feed', hits: [{ line: 2, text: 'RF-004: the grouped card, and the grouped card again.' }] }])
+    })
+
+    test('a file this user may not open is named, and the search goes on', notRoot, () => {
+      put('docs/product/prd.md', 'A grouped card.\n')
+      put('docs/product/locked.md', 'A grouped card.\n')
+      chmodSync(join(root, 'docs/product/locked.md'), 0o000)
+
+      const sut = radiusOf('grouped card')
+
+      assert.deepEqual({ naming: pathsNaming(sut), skipped: skippedBy(sut) }, { naming: ['docs/product/prd.md'], skipped: ['docs/product/locked.md: a file this user may not open'] })
+    })
+
+    test('a folder named like a document of the effort is a folder no stage writes', () => {
+      openTicket('feed', '01-joins')
+      put('.scratch/feed/scope.md/draft.md', 'A grouped card.\n')
+
+      assert.deepEqual(skippedBy(radiusOf('grouped card')), ['.scratch/feed/scope.md/: a folder no stage of the flow writes, which is not opened'])
+    })
+
+    test('a folder named like a ticket is no ticket, and what it holds is searched', () => {
+      put('.scratch/feed/issues/04-later.md/notes.md', 'A grouped card.\n')
+
+      const sut = radiusOf('grouped card')
+
+      assert.deepEqual({ naming: pathsNaming(sut), work: sut.work }, { naming: ['.scratch/feed/issues/04-later.md/notes.md'], work: [] })
+    })
+
+    test('a folder named like the node map of a ticket is not read as the node map', () => {
+      openTicket('feed', '01-joins')
+      put('.scratch/feed/design/01-joins.md/notes.md', 'A grouped card.\n')
+
+      const sut = radiusOf('grouped card')
+
+      assert.deepEqual({ naming: pathsNaming(sut), work: sut.work }, { naming: ['.scratch/feed/design/01-joins.md/notes.md'], work: [] })
+    })
+
+    test('a ticket that is a link is no ticket, and is named as a link', () => {
+      openTicket('feed', '01-joins')
+      symlinkSync(join(root, 'gone.md'), join(root, '.scratch/feed/issues/02-gone.md'))
+
+      assert.deepEqual(skippedBy(radiusOf('grouped card')), ['.scratch/feed/issues/02-gone.md: a link, which is not followed'])
+    })
+
+    test('a pipe among the documents is named, and the search comes back', () => {
+      put('docs/product/prd.md', 'A grouped card.\n')
+      execFileSync('mkfifo', [join(root, 'docs/product/feed.pipe')])
+
+      const sut = fromTheCommandLine()
+
+      assert.deepEqual({ status: sut.status, skipped: skippedBy(JSON.parse(sut.stdout || '{"skipped":[]}')) }, { status: 0, skipped: ['docs/product/feed.pipe: not a file to read (a pipe, a socket or a device)'] })
+    })
+
+    test('a file left directly in .scratch is searched, and an effort that is a link is named', () => {
+      put('docs/product/prd.md', 'Nothing of it.\n')
+      put('.scratch/notes.md', 'A grouped card.\n')
+      put('elsewhere/scope.md', 'A grouped card.\n')
+      symlinkSync(join(root, 'elsewhere'), join(root, '.scratch/linked'))
+
+      const sut = radiusOf('grouped card')
+
+      assert.deepEqual({ naming: sut.documents.map(({ path, command }) => `${path} ${command}`), skipped: skippedBy(sut) }, { naming: ['.scratch/notes.md null'], skipped: ['.scratch/linked: a link, which is not followed'] })
+    })
+  })
 
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), 'change-radius-'))

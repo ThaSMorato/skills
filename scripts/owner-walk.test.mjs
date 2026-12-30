@@ -354,6 +354,70 @@ describe('a walk through the steps only the owner can do', () => {
 
         assert.deepEqual(callOf(secretKey, 'echo denied; exit 3'), { matched: false, output: 'denied' })
       })
+
+      // A third reading found four more lines of that kind.
+      test('BUG: a value left in a commented line is printed', SKIP, () => {
+        written(`# PAY_KEY=${NEIGHBOUR}\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, 'cat .env.local; exit 1'), { matched: false, output: `# PAY_KEY=${NEIGHBOUR}\nPAY_KEY=***` })
+      })
+
+      test('BUG: a value quoted with a space at its end is printed', SKIP, () => {
+        written(`PAY_KEY="${SECRET} "\n`)
+
+        assert.deepEqual(callOf(looselyShaped, 'echo "$PAY_KEY"; exit 1'), { matched: false, output: SECRET })
+      })
+
+      test('BUG: the half of a neighbour before a redirection is printed', SKIP, () => {
+        written(`OTHER_TOKEN=neighbour_token>q1w2e3r4t5\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, sourcedAndPrinted('OTHER_TOKEN')), { matched: false, output: '401 key=neighbour_token' })
+      })
+
+      test('BUG: a neighbour with a backslash in single quotes is printed in two halves', SKIP, () => {
+        written(`OTHER_TOKEN='neighbour_token\\nq1w2e3r4t5'\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, sourcedAndPrinted('OTHER_TOKEN')), { matched: false, output: '401 key=neighbour_token\nq1w2e3r4t5' })
+      })
+
+      test('a value left in a commented line is hidden with the others', () => {
+        written(`# PAY_KEY=${NEIGHBOUR}\n  #export OTHER_TOKEN='${NEIGHBOUR}_b'\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, 'cat .env.local; exit 1'), { matched: false, output: `# PAY_KEY=***\n  #export OTHER_TOKEN='***'\nPAY_KEY=***` })
+      })
+
+      test('a commented line is no variable of the env file', () => {
+        written(`PAY_KEY=${SECRET}\n# PAY_KEY=${NEIGHBOUR}\n`)
+
+        const sut = checkWalk({ walk: walkOf(step({ capture: [secretKey], check: 'printf %s "$PAY_KEY"', expect: SECRET })), root })
+
+        assert.deepEqual(sut.steps[0].call, { matched: true })
+      })
+
+      for (const [line, why] of [
+        [`# OTHER_TOKEN=${NEIGHBOUR} and more`, 'commented out with words after it'],
+        [`OTHER_TOKEN="${NEIGHBOUR} "`, 'quoted with a space at its end'],
+        [`OTHER_TOKEN=' ${NEIGHBOUR}'`, 'quoted with a space at its start'],
+        ['OTHER_TOKEN="neighbour  token_q1w2e3r4t5"', 'quoted with two spaces together'],
+        ['OTHER_TOKEN="neighbour\ttoken_q1w2e3r4t5"', 'quoted with a tab'],
+        ['OTHER_TOKEN=neighbour_token>q1w2e3r4t5', 'cut by a redirection'],
+        ['OTHER_TOKEN=neighbour_token&q1w2e3r4t5', 'cut by an ampersand'],
+        ['OTHER_TOKEN=neighbour_token|q1w2e3r4t5', 'cut by a pipe'],
+        ['OTHER_TOKEN=neighbour_(token)_q1w2e3r4t5', 'with a parenthesis'],
+        ["OTHER_TOKEN='neighbour_token\\nq1w2e3r4t5'", 'with a backslash in single quotes'],
+      ]) {
+        test(`a neighbour ${why} withholds the output: ${line}`, () => {
+          written(`${line}\nPAY_KEY=${SECRET}\n`)
+
+          assert.deepEqual(callOf(secretKey, 'cat .env.local; exit 1'), { matched: false, output_withheld: ['line 1 of the env file'] })
+        })
+      }
+
+      test('a quoted value of several words, one space apart, is read and hidden', () => {
+        written(`OTHER_TOKEN="neighbour token q1w2e3r4t5"\nPAY_KEY=${SECRET}\n`)
+
+        assert.deepEqual(callOf(secretKey, sourcedAndPrinted('OTHER_TOKEN')), { matched: false, output: '401 key=***' })
+      })
     })
 
     test('the output of one step is withheld for a name another step of the walk captures', () => {

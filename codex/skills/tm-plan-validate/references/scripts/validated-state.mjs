@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url'
 export const STATE_HEADING = '## Validated state'
 const TOP = '(top)'
 const FRONTMATTER_PART = '(frontmatter)'
+// The parts no heading of the document opens: their name is this script's, not the author's.
+export const PARTS_WITH_NO_HEADING = [TOP, FRONTMATTER_PART]
 // A run rewrites these, the gate sets the status after the verdict, and the count of SIs follows a body
 // that is recorded part by part: none of them is what was judged.
 const MOVES_BY_ITSELF = ['revision', 'plan_revision', 'model', 'plugin_version', 'harness', 'instructions', 'status', 'sis_planned']

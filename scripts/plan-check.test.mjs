@@ -1,7 +1,7 @@
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -146,10 +146,10 @@ describe('checkPlan', () => {
       return { missing: sut.findings.map(({ where }) => where), notJudged: sut.not_judged }
     }
 
-    test('a command that runs a file of the repository is judged by the file', () => {
+    test('a command that runs a file the repository holds is held by the file', () => {
       put('bin/rails', '#!/usr/bin/env ruby\n')
 
-      assert.deepEqual(judgedAs('`bin/rails test` passes', '`bin/rubocop` passes', '`./scripts/check.sh --fast` passes'), { missing: ['bin/rubocop', './scripts/check.sh --fast'], notJudged: [] })
+      assert.deepEqual(judgedAs('`bin/rails test` passes', '`bin/rubocop` passes', '`./scripts/check.sh --fast` passes'), { missing: [], notJudged: ['bin/rubocop', './scripts/check.sh --fast'] })
     })
 
     test('a file outside the repository is not judged', () => {
@@ -179,6 +179,158 @@ describe('checkPlan', () => {
       put('backend/pom.xml', '')
 
       assert.deepEqual(judgedAs('`go test ./api/...` passes', '`mvn -f backend/pom.xml test` passes').missing, ['go test ./api/...', 'mvn -f backend/pom.xml test'])
+    })
+
+    // A third reading: 55 of 78 deliverable lines a sound plan could write came back as a missing command.
+    describe('what a sound plan writes', () => {
+      test('BUG: a file the plan itself writes is reported as a missing command', { skip: 'pinned the bug the next tests flip' }, () => {
+        assert.deepEqual(judgedAs('`scripts/export-month.mjs` prints the month', '`bin/export` exits 0', '`./src/export.sh` runs', '`scripts/seed.mjs:12` sets the month').missing, [
+          'scripts/export-month.mjs',
+          'bin/export',
+          './src/export.sh',
+          'scripts/seed.mjs:12',
+        ])
+      })
+
+      test('BUG: a command of npm itself, or one sent to a workspace, is reported as a missing script', { skip: 'pinned the bug the next tests flip' }, () => {
+        assert.deepEqual(judgedAs('`npm pack` builds the tarball', '`npm ls` lists it', '`npm start` serves', '`npm run build -w web` passes').missing, ['npm pack', 'npm ls', 'npm start', 'npm run build -w web'])
+      })
+
+      test('BUG: a command of yarn itself is reported as a missing script', { skip: 'pinned the bug the next tests flip' }, () => {
+        put('node_modules/.bin/jest', '')
+
+        assert.deepEqual(judgedAs('`yarn workspace web test` passes').missing, ['yarn workspace web test'])
+      })
+
+      test('BUG: a make target behind a flag, or on a line with another, is reported as missing', { skip: 'pinned the bug the next tests flip' }, () => {
+        put('Makefile', 'test lint:\n\tgo vet ./...\n')
+        put('backend/Makefile', 'build:\n\tgo build\n')
+
+        assert.deepEqual(judgedAs('`make -j4 test` passes', '`make lint` passes', '`make -C backend build` passes').missing, ['make -j4 test', 'make lint', 'make -C backend build'])
+      })
+
+      test('BUG: a runner named with nothing for it to do in a project is reported as missing', { skip: 'pinned the bug the next tests flip' }, () => {
+        assert.deepEqual(judgedAs('`cargo` is not needed', '`go version` prints 1.22', '`composer --version` answers').missing, ['cargo', 'go version', 'composer --version'])
+      })
+
+      test('BUG: a make target that is no regular expression stops the check', { skip: 'pinned the bug the next tests flip' }, () => {
+        put('Makefile', 'test:\n\tgo test\n')
+
+        assert.throws(() => judgedAs('`make c++` builds'), /Invalid regular expression/)
+      })
+
+      test('BUG: an empty package.json stops the check', { skip: 'pinned the bug the next tests flip' }, () => {
+        put('package.json', '')
+
+        assert.throws(() => judgedAs('`npm run lint` passes'), SyntaxError)
+      })
+
+      test('a file that is not there may be the one the plan writes, and is not judged', () => {
+        assert.deepEqual(judgedAs('`scripts/export-month.mjs` prints the month', '`bin/export` exits 0', '`./src/export.sh` runs', '`scripts/seed.mjs:12` sets the month'), {
+          missing: [],
+          notJudged: ['scripts/export-month.mjs', 'bin/export', './src/export.sh', 'scripts/seed.mjs:12'],
+        })
+      })
+
+      test('a command of npm itself is no script to look for', () => {
+        assert.deepEqual(judgedAs('`npm pack` builds the tarball', '`npm ls` lists it', '`npm install` is clean').notJudged, ['npm pack', 'npm ls', 'npm install'])
+      })
+
+      test('npm runs a script behind run, run-script and test alone', () => {
+        assert.deepEqual(judgedAs('`npm run-script lint` passes', '`npm t` passes', '`npm run-script typecheck` passes', '`npm tst` passes'), { missing: ['npm run-script typecheck'], notJudged: [] })
+      })
+
+      test('a script the manager stands in for when the manifest has none is not judged', () => {
+        assert.deepEqual(judgedAs('`npm start` serves', '`npm restart` comes back'), { missing: [], notJudged: ['npm start', 'npm restart'] })
+      })
+
+      test('a script the manager stands in for is held when the manifest names it', () => {
+        put('package.json', JSON.stringify({ scripts: { start: 'node server.js' } }))
+
+        assert.deepEqual(judgedAs('`npm start` serves'), { missing: [], notJudged: [] })
+      })
+
+      test('a script is named after the flags of run', () => {
+        assert.deepEqual(judgedAs('`npm run --silent lint` passes', '`npm run --silent typecheck` passes', '`npm run` lists the scripts'), { missing: ['npm run --silent typecheck'], notJudged: ['npm run'] })
+      })
+
+      test('a flag given to the manager is no script', () => {
+        put('node_modules/.bin/jest', '')
+
+        assert.deepEqual(judgedAs('`yarn --version` answers', '`pnpm -v` answers'), { missing: [], notJudged: ['yarn --version', 'pnpm -v'] })
+      })
+
+      test('a folder that cannot be listed shows no manifest, and the check goes on', { skip: process.getuid?.() === 0 && 'root lists every folder' }, () => {
+        put('locked/notes.md', '')
+        chmodSync(join(repo, 'locked'), 0o000)
+
+        const sut = judgedAs('`go test ./...` passes')
+        chmodSync(join(repo, 'locked'), 0o755)
+
+        assert.deepEqual(sut, { missing: ['go test ./...'], notJudged: [] })
+      })
+
+      test('a script sent to another package of the repository is not judged here', () => {
+        put('node_modules/.bin/jest', '')
+
+        assert.deepEqual(judgedAs('`npm run build -w web` passes', '`pnpm --filter web build` passes', '`pnpm build --filter web` passes', '`yarn workspace web test` passes', '`npm run -w web build` passes').missing, [])
+      })
+
+      test('a command of bun itself is no script, and its run is', () => {
+        put('node_modules/.bin/jest', '')
+
+        assert.deepEqual(judgedAs('`bun test` passes', '`bun build ./index.ts` bundles', '`bun run typecheck` passes'), { missing: ['bun run typecheck'], notJudged: ['bun test', 'bun build ./index.ts'] })
+      })
+
+      test('a make target is found behind a flag, a count, a variable and another target of its line', () => {
+        put('Makefile', 'test lint: deps\n\tgo vet ./...\nVERSION := 1.2\n')
+
+        assert.deepEqual(judgedAs('`make -j4 test` passes', '`make -j 4 lint` passes', '`make ENV=ci test lint` passes', '`make VERSION` prints', '`make -k build` passes', '`make test build` passes'), {
+          missing: ['make VERSION', 'make -k build', 'make test build'],
+          notJudged: [],
+        })
+      })
+
+      test('a make target is looked up in the folder make enters', () => {
+        put('backend/Makefile', 'build:\n\tgo build\n')
+
+        assert.deepEqual(judgedAs('`make -C backend build` passes', '`make --directory=backend build` passes', '`make -C backend test` passes'), { missing: ['make -C backend test'], notJudged: [] })
+      })
+
+      test('a makefile under its other names holds its targets', () => {
+        put('GNUmakefile', 'test:\n\tgo test\n')
+
+        assert.deepEqual(judgedAs('`make test` passes'), { missing: [], notJudged: [] })
+      })
+
+      test('a target that another file or a pattern may make is not judged', () => {
+        put('Makefile', 'include build/rules.mk\ntest:\n\tgo test\n')
+        put('tools/Makefile', '%.o: %.c\n\tcc -c $<\n')
+
+        assert.deepEqual(judgedAs('`make lint` passes', '`make -C tools main.o` builds', '`make -f build/ci.mk lint` passes', '`make` builds'), {
+          missing: [],
+          notJudged: ['make lint', 'make -C tools main.o', 'make -f build/ci.mk lint', 'make'],
+        })
+      })
+
+      test('a make target with the marks of a regular expression is a name like any other', () => {
+        put('Makefile', 'c++:\n\tg++ main.cc\n')
+
+        assert.deepEqual(judgedAs('`make c++` builds', '`make (all)` builds', '`make -f build/ci.mk lint` passes'), { missing: ['make (all)'], notJudged: ['make -f build/ci.mk lint'] })
+      })
+
+      test('a runner asked for nothing that needs a project is not judged', () => {
+        assert.deepEqual(judgedAs('`cargo` is not needed', '`go version` prints 1.22', '`composer --version` answers', '`bundle init` writes the Gemfile').notJudged, ['cargo', 'go version', 'composer --version', 'bundle init'])
+      })
+
+      test('a manifest that is not JSON leaves its scripts not judged, and the rest of the plan checked', () => {
+        put('package.json', '')
+        put(PLAN, aPlan({ deliverables: ['`npm run lint` passes'], planned: 4 }))
+
+        const sut = checkPlan({ root: repo, planPath: PLAN })
+
+        assert.deepEqual({ codes: sut.findings.map(({ code }) => code), notJudged: sut.not_judged }, { codes: ['sis-miscounted'], notJudged: ['npm run lint'] })
+      })
     })
 
     test('a path that is not written as something to run is not judged', () => {
@@ -212,7 +364,7 @@ describe('checkPlan', () => {
     test('a file is looked up in the folder the command enters', () => {
       put('api/bin/test', '')
 
-      assert.deepEqual(judgedAs('`cd api && bin/test` passes', '`cd web && bin/test` passes'), { missing: ['cd web && bin/test'], notJudged: [] })
+      assert.deepEqual(judgedAs('`cd api && bin/test` passes', '`cd web && bin/test` passes'), { missing: [], notJudged: ['cd web && bin/test'] })
     })
 
     test('a line that only sets variables runs nothing to judge', () => {

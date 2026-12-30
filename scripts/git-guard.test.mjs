@@ -95,7 +95,7 @@ for (const command of skipsTheHooks) {
   })
 }
 
-const runsTheHooks = ['git commit -m "say -n and --no-verify in a message"', 'git commit --amend --no-edit', 'git commit -uno -m fix', 'git log -n 5', 'HUSKY=0 npm ci', 'git config core.hooksPath', 'git config --unset core.hooksPath']
+const runsTheHooks = ['git commit -m "say -n and --no-verify in a message"', 'git commit --amend --no-edit', 'git commit -uno -m fix', 'git log -n 5', 'HUSKY=0 npm ci', 'git config core.hooksPath']
 
 for (const command of runsTheHooks) {
   test(`allows, since no hook is skipped: ${command}`, () => {
@@ -206,7 +206,6 @@ const dataNotCommands = [
   'gh pr create --title "the git push guard" --body "it stops git reset --hard"',
   'git log --oneline | grep push',
   'git commit --amend --no-edit',
-  'git config --unset core.hooksPath',
   "cat <<'EOF' > release.sh\ngit push --force\nEOF\nchmod +x release.sh",
   'bash -c "echo hi"',
   'git stash list',
@@ -265,4 +264,202 @@ test('without jq, python3 or node it still skips quoted text', () => {
 
 test('without jq, python3 or node a command on the second line is still read', () => {
   assert.equal(runHook('cd repo\ngit push --force', coreToolsOnly()).status, 2)
+})
+
+// A third reader ran 465 commands of its own against the second fix. What follows is what it found
+// that an agent writes without meaning to hide anything: a flag in its other spellings, a shell
+// called by its path, a here-document beside a command that names a shell, and a long quoted text.
+const wentThroughAfterTheSecondFix = [
+  'git clean --force',
+  'git branch -d -f feature',
+  'git branch -df feature',
+  'git branch -qD feature',
+  'git branch -d --force feature',
+  'git restore -- file.txt',
+  'git restore --worktree file.txt',
+  'git restore -s HEAD file.txt',
+  'git restore --staged --worktree file.txt',
+  'git reset --har',
+  'git am --no-verif patch.mbox',
+  'git rebase --no-verif main',
+  'git config core.hooksPath ""',
+  'git config --unset core.hooksPath',
+  'git -C "$(git rev-parse --show-toplevel)" push',
+  'git -C `pwd` push',
+  '/bin/bash -c "git push"',
+  "bash -o pipefail -c 'git push'",
+  'bash --login -c "git push"',
+  '/bin/sh <<EOF\ngit push\nEOF',
+  'bash <<< "git push"',
+  'HUSKY=0 bash -c "git commit -m x"',
+  "echo $'it\\'s done'; git push",
+  `sh -c 'git commit -m '"'"'wip'"'"' --no-verify'`,
+  'cat <<EOF\n$(git push)\nEOF',
+  `eval "$(cat <<'EOF'\ngit push\nEOF\n)"`,
+  `bash scripts/build.sh && git commit -m "$(cat <<'EOF'\nfix: don't crash\nEOF\n)" && git push`,
+]
+
+for (const command of wentThroughAfterTheSecondFix) {
+  test(`BUG: still runs, after the second fix: ${JSON.stringify(command)}`, { skip: 'pinned the bug the next tests flip' }, () => {
+    assert.equal(runHook(command).status, 0)
+  })
+}
+
+const blockedForNothing = [
+  'git commit -m "$(head -n 1 notes.txt)"',
+  'git config --get core.hooksPath 2>/dev/null',
+  `bash scripts/build.sh && git commit -m "$(cat <<'EOF'\ndocs: say when to git push\nEOF\n)"`,
+  'git clean -nfd',
+]
+
+for (const command of blockedForNothing) {
+  test(`BUG: blocked for nothing, after the second fix: ${JSON.stringify(command)}`, { skip: 'pinned the bug the next tests flip' }, () => {
+    assert.equal(runHook(command).status, 2)
+  })
+}
+
+test('BUG: without jq, python3 or node a push after a carriage return still runs', { skip: 'pinned the bug the next tests flip' }, () => {
+  assert.equal(runHook('git push\r\n', coreToolsOnly()).status, 0)
+})
+
+test('BUG: without jq, python3 or node a here-document closed behind a tab hides the push after it', { skip: 'pinned the bug the next tests flip' }, () => {
+  assert.equal(runHook("cat <<-EOF > notes.txt\n\tit's a note\n\tEOF\ngit push", coreToolsOnly()).status, 0)
+})
+
+const sixteenKilobytesQuoted = `echo '${'a note of seven words, said again. '.repeat(470)}'; git status`
+
+test('BUG: a long quoted text holds the call for more than five seconds', { skip: 'pinned the bug the next tests flip' }, () => {
+  const input = JSON.stringify({ tool_input: { command: sixteenKilobytesQuoted } })
+
+  const result = spawnSync('bash', [script], { input, encoding: 'utf8', timeout: 5000 })
+
+  assert.equal(result.error?.code, 'ETIMEDOUT')
+})
+
+for (const command of wentThroughAfterTheSecondFix) {
+  test(`blocks, in every spelling an agent uses: ${JSON.stringify(command)}`, () => {
+    assert.equal(runHook(command).status, 2)
+  })
+}
+
+const otherSpellings = [
+  'git clean -xf --force',
+  'git branch --delete --force feature',
+  'git branch -fd feature',
+  'git restore -SW file.txt',
+  'git restore .',
+  'git push --no-v',
+  'git config unset core.hooksPath',
+  'git config --unset-all core.hookspath',
+  "git config core.hooksPath ''",
+  'x=`git push 2>&1`',
+  "/usr/bin/env bash -lc 'git push'",
+  'zsh -c "git reset --hard"',
+  "bash -c $'git push'",
+  'cat <<EOF | /bin/sh\ngit push\nEOF',
+  'cat <<EOF\nrelease: `git push`\nEOF',
+  `bash -c "$(cat <<'EOF'\ngit push\nEOF\n)"`,
+  "bash <<'EOF'\necho don't stop\ngit push\nEOF",
+  `git commit -m "$(cat <<'EOF'\nfix: don't crash\nEOF\n)" --no-verify`,
+  'echo "$(git push)"',
+  'git commit -m "a message" -n',
+  "echo 'never closed; git push",
+  'echo $(git push',
+  'git push "$(date',
+  '(git push)',
+  'diff <(git stash drop) notes.txt',
+  'export HUSKY=0\ngit commit -m x',
+  'git config core.hooksPath $(mktemp -d)',
+  "bash -c $'cd repo\\ngit push'",
+  'git commit -m x; export SKIP=eslint',
+]
+
+for (const command of otherSpellings) {
+  test(`blocks, in every spelling an agent uses: ${JSON.stringify(command)}`, () => {
+    assert.equal(runHook(command).status, 2)
+  })
+}
+
+const everydayCommands = [
+  ...blockedForNothing,
+  'git clean -n -f',
+  'git clean --dry-run -fd',
+  'git branch -d merged',
+  'git branch -f main origin/main',
+  'git branch --list "feat/*" -v',
+  'git restore --staged .',
+  'git restore -S file.txt',
+  'git reset --soft HEAD~1',
+  'git config get core.hooksPath',
+  'git config core.hooksPath > hooks.txt',
+  'git config user.name',
+  'git -C "$(pwd)" status',
+  'git commit -m "$(date +%F): notes"',
+  'git log --format="%h %s" -n 3 | head -n 1',
+  "cat <<'EOF' > notes.md\nrun \`git push\` when $(you) are done\nEOF",
+  'cat <<EOF > notes.md\nthe date is $(date)\nwe never git push from here\nEOF',
+  `gh pr create --title "x" --body "$(cat <<'EOF'\nIt's done: git push --force is blocked.\nEOF\n)"`,
+  `bash scripts/build.sh && git commit -m "$(cat <<'EOF'\nfix: don't crash on git reset --hard\nEOF\n)"`,
+  "git commit -m 'it is done' && echo \"it's done\"",
+  'git checkout HEAD@{1}',
+  'git stash apply stash@{0}',
+  'bash scripts/release.sh',
+  'ssh-add -l && git status',
+  'export HUSKY=0 && npm ci && cat .gitignore',
+  'cat <<\\EOF > notes.md\nrun $(git push) later\nEOF',
+]
+
+for (const command of everydayCommands) {
+  test(`allows what an agent writes all day: ${JSON.stringify(command)}`, () => {
+    assert.equal(runHook(command).status, 0)
+  })
+}
+
+test('without jq, python3 or node a push after a carriage return is blocked', () => {
+  assert.equal(runHook('git push\r\n', coreToolsOnly()).status, 2)
+})
+
+test('without jq, python3 or node a here-document closed behind a tab ends where it ends', () => {
+  assert.equal(runHook("cat <<-EOF > notes.txt\n\tit's a note\n\tEOF\ngit push", coreToolsOnly()).status, 2)
+})
+
+test('without jq, python3 or node a backslash written before an n is no line break', () => {
+  assert.equal(runHook('echo \\\\ngit push', coreToolsOnly()).status, 0)
+})
+
+test('without jq, python3 or node a tab between two words is a space between them', () => {
+  assert.equal(runHook('git\tpush', coreToolsOnly()).status, 2)
+})
+
+// The reading costs the length of the command, not its square: each case is 30 KB.
+const thirtyKilobytes = 'a note of seven words, said again. '.repeat(860)
+const longCommands = {
+  'a single-quoted text': `echo '${thirtyKilobytes}'; git status`,
+  'a double-quoted text': `git commit -m "${thirtyKilobytes}"`,
+  'a here-document': `cat <<'EOF' > notes.txt\n${thirtyKilobytes.replaceAll('. ', '.\n')}EOF\ngit status`,
+  'a here-document with a bare delimiter': `cat <<EOF > notes.txt\n${thirtyKilobytes.replaceAll('. ', ' $(date).\n')}EOF\ngit status`,
+  'unquoted words': `echo ${thirtyKilobytes.replaceAll(/[,.]/g, '')} && git status`,
+  'many short commands': 'git status; '.repeat(500),
+}
+
+for (const [shape, command] of Object.entries(longCommands)) {
+  test(`a long command is answered within five seconds: ${shape}`, () => {
+    const input = JSON.stringify({ tool_input: { command } })
+
+    const result = spawnSync('bash', [script], { input, encoding: 'utf8', timeout: 5000 })
+
+    assert.deepEqual({ timedOut: result.error?.code, status: result.status }, { timedOut: undefined, status: 0 })
+  })
+}
+
+test('a long command is answered within five seconds with sed alone', () => {
+  const input = JSON.stringify({ tool_input: { command: longCommands['a here-document'] } })
+
+  const result = spawnSync('bash', [script], { input, encoding: 'utf8', timeout: 5000, env: coreToolsOnly() })
+
+  assert.deepEqual({ timedOut: result.error?.code, status: result.status }, { timedOut: undefined, status: 0 })
+})
+
+test('a long command that ends on a push is still blocked', () => {
+  assert.equal(runHook(`git commit -m "${thirtyKilobytes}" && git push`).status, 2)
 })
