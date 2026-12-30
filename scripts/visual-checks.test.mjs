@@ -81,6 +81,31 @@ describe('the visual checks, run from the document that holds them', () => {
     assert.deepEqual(sut.sameAsSurface, [])
   })
 
+  // The fix above judged every layer with a size, so a drop shadow beside the ring made the ring seen.
+  test('BUG: a ring in the color of the surface beside a drop shadow is named seen', { skip: 'pinned the bug the next tests flip' }, () => {
+    const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 2px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px` }, inside: onWhite() }))
+
+    assert.deepEqual(sut.sameAsSurface, [])
+  })
+
+  test('a ring in the color of the surface is not seen, whatever shadow the element drops beside it', () => {
+    const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 2px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px` }, inside: onWhite() }))
+
+    assert.deepEqual(sut.sameAsSurface, ['ring'])
+  })
+
+  test('a glow of another color around the element is seen, over an offset in the color of the surface', () => {
+    const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 2px, ${SLATE} 0px 0px 6px 0px` }, inside: onWhite() }))
+
+    assert.deepEqual(sut.sameAsSurface, [])
+  })
+
+  test('a shadow with no ring beside it is judged by its own color', () => {
+    const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 1px 3px 0px` }, inside: onWhite() }))
+
+    assert.deepEqual(sut.sameAsSurface, ['ring'])
+  })
+
   test('a ring whose every layer with a size is in the color of the surface is not seen', () => {
     const sut = checksOf(anElement({ style: { boxShadow: `${WHITE} 0px 0px 0px 2px, ${WHITE} 0px 0px 0px 4px, ${SLATE} 0px 0px 0px 0px` }, inside: onWhite() }))
 

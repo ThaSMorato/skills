@@ -1,6 +1,6 @@
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -164,6 +164,12 @@ describe('changeRadius', () => {
       assert.deepEqual(radiusOf('grouped card').documents, [])
     })
 
+    test('BUG: an ADR that names a requirement only in its frontmatter is not in the radius', SKIP, () => {
+      put('docs/adr/0012-grouping.md', '---\nkind: adr\nstatus: accepted\nrequirements: [RF-004]\n---\n\n## Decision\nOne card.\n')
+
+      assert.deepEqual(radiusOf('RF-004').documents, [])
+    })
+
     test('BUG: a subfolder of a feature is not searched', SKIP, () => {
       put('docs/features/feed/fdd.md', '## Rules\nnothing\n')
       put('docs/features/feed/flows/join.md', '## Steps\na grouped card\n')
@@ -261,6 +267,7 @@ describe('changeRadius', () => {
     const NOT_TEXT = '\u0000PNG'
 
     test('an ADR that no longer binds, with its status', () => {
+      put('docs/product/prd.md', '## Requirements\nnothing\n')
       put('docs/adr/0003-old.md', '---\nkind: adr\nstatus: superseded\n---\n\n## Decision\nOne grouped card.\n')
 
       assert.deepEqual(skippedBy(radiusOf('grouped card')), ['docs/adr/0003-old.md: an ADR with status superseded binds nothing'])
@@ -301,7 +308,7 @@ describe('changeRadius', () => {
       put('.scratch/feed/scope.md', '## Requirements\na grouped card\n')
       put('.scratch/feed/issues/01-joins.md', '# 01: joins\n\n## Metadata (required)\n- **Status:** done\n\n## What to build\nLikes.\n')
 
-      assert.deepEqual(skippedBy(radiusOf('grouped card')), ['.scratch/feed/scope.md: its effort has shipped every ticket'])
+      assert.deepEqual(skippedBy(radiusOf('grouped card')), ['.scratch/feed/: its effort has shipped every ticket'])
     })
 
     test('what is skipped is not counted as searched', () => {
@@ -309,6 +316,123 @@ describe('changeRadius', () => {
       put('docs/architecture/context.png', NOT_TEXT)
 
       assert.equal(radiusOf('grouped card').searched, 1)
+    })
+  })
+
+  // The review of the fix above: the folder of an effort was still read by a list of names, a link under
+  // docs/ stopped the script, and an ADR written on another machine was read as one with no status.
+  describe('what the first fix still left out', () => {
+    const SKIP = { skip: 'pinned the bug the next tests flip' }
+    const pathsOf = (sut) => sut.documents.map(({ path, command }) => `${path} by ${command}`)
+    const skippedBy = (sut) => sut.skipped.flatMap(({ paths, why }) => paths.map((path) => `${path}: ${why}`))
+    const anEffort = () => {
+      openTicket('feed', '01-joins', 'Likes.\n')
+      put('.scratch/feed/brief.md', '## Heard\na grouped card\n')
+      put('.scratch/feed/prototype/notes.md', 'a grouped card\n')
+      put('.scratch/feed/plans/01-joins/si-02.md', 'a grouped card\n')
+      put('.scratch/feed/design/01-joins/nodes.md', 'a grouped card\n')
+      put('.scratch/feed/reviews/01-joins.md', 'a grouped card\n')
+      put('.scratch/feed/plans/01-joins/validation.md', 'a grouped card\n')
+    }
+
+    test('BUG: a file of an effort that no list names is neither searched nor said to be skipped', SKIP, () => {
+      anEffort()
+      const sut = radiusOf('grouped card')
+
+      assert.deepEqual({ documents: sut.documents, skipped: sut.skipped }, { documents: [], skipped: [] })
+    })
+
+    test('BUG: an ADR whose status key is capitalized binds nothing', SKIP, () => {
+      put('docs/adr/0012-grouping.md', '---\nkind: adr\nStatus: accepted\n---\n\n## Decision\nOne grouped card.\n')
+
+      assert.deepEqual(radiusOf('grouped card').documents, [])
+    })
+
+    test('BUG: an ADR with Windows line endings binds nothing', SKIP, () => {
+      put('docs/adr/0012-grouping.md', '---\r\nkind: adr\r\nstatus: accepted\r\n---\r\n\r\n## Decision\r\nOne grouped card.\r\n')
+
+      assert.deepEqual(radiusOf('grouped card').documents, [])
+    })
+
+    test('BUG: a link to a folder under docs/ stops the script', SKIP, () => {
+      put('docs/product/prd.md', '## Requirements\na grouped card\n')
+      put('shared/notes.md', 'a grouped card\n')
+      symlinkSync(join(root, 'shared'), join(root, 'docs/shared'))
+
+      assert.throws(() => radiusOf('grouped card'), /EISDIR/)
+    })
+
+    test('BUG: a root that holds only records of a run is searched in nothing, and says nothing', SKIP, () => {
+      put('docs/validation/prd.md', 'a grouped card\n')
+
+      assert.equal(radiusOf('grouped card').searched, 0)
+    })
+
+    test('every other file of an open effort is searched, under the stage of the ticket whose folder holds it', () => {
+      anEffort()
+
+      assert.deepEqual(pathsOf(radiusOf('grouped card')), [
+        '.scratch/feed/brief.md by null',
+        '.scratch/feed/design/01-joins/nodes.md by /tm-design 01-joins',
+        '.scratch/feed/plans/01-joins/si-02.md by /tm-plan 01-joins',
+        '.scratch/feed/prototype/notes.md by null',
+      ])
+    })
+
+    test('what a run recorded in an effort is skipped, and said', () => {
+      anEffort()
+
+      assert.deepEqual(skippedBy(radiusOf('grouped card')), [
+        '.scratch/feed/plans/01-joins/validation.md: a record of a run, which says what held when it ran',
+        '.scratch/feed/reviews/: a record of a run, which says what held when it ran',
+      ])
+    })
+
+    test('a file in the folder of a ticket that shipped is skipped with its ticket', () => {
+      openTicket('feed', '01-joins', 'Likes.\n')
+      put('.scratch/feed/issues/02-export.md', '# 02: export\n\n## Metadata (required)\n- **Status:** done\n\n## What to build\nExport.\n')
+      put('.scratch/feed/plans/02-export/si-01.md', 'a grouped card\n')
+
+      assert.deepEqual(skippedBy(radiusOf('grouped card')), ['.scratch/feed/plans/02-export/: its ticket has shipped'])
+    })
+
+    test('a folder of an effort that no stage writes is named, and never opened', () => {
+      openTicket('feed', '01-joins', 'Likes.\n')
+      put('.scratch/feed/worktrees/app/src/card.md', 'a grouped card\n')
+      put('.scratch/feed/plans/01-joins/build/out.md', 'a grouped card\n')
+      put('.scratch/feed/prototype/node_modules/pkg/readme.md', 'a grouped card\n')
+
+      assert.deepEqual(skippedBy(radiusOf('grouped card')), [
+        '.scratch/feed/plans/01-joins/build/: a folder no stage of the flow writes, which is not opened',
+        '.scratch/feed/prototype/node_modules/: a folder no stage of the flow writes, which is not opened',
+        '.scratch/feed/worktrees/: a folder no stage of the flow writes, which is not opened',
+      ])
+    })
+
+    test('an accepted ADR binds whatever the case of its status key', () => {
+      put('docs/adr/0012-grouping.md', '---\nkind: adr\nStatus: accepted\n---\n\n## Decision\nOne grouped card.\n')
+
+      assert.deepEqual(radiusOf('grouped card').route, ['/tm-adr-propose'])
+    })
+
+    test('an accepted ADR binds whatever its line endings', () => {
+      put('docs/adr/0012-grouping.md', '---\r\nkind: adr\r\nstatus: accepted\r\n---\r\n\r\n## Decision\r\nOne grouped card.\r\n')
+
+      assert.deepEqual(radiusOf('grouped card').route, ['/tm-adr-propose'])
+    })
+
+    test('a link under docs/ is not followed, and said', () => {
+      put('docs/product/prd.md', '## Requirements\na grouped card\n')
+      put('shared/notes.md', 'a grouped card\n')
+      symlinkSync(join(root, 'shared'), join(root, 'docs/shared'))
+
+      assert.deepEqual(skippedBy(radiusOf('grouped card')), ['docs/shared: a link, which is not followed'])
+    })
+
+    test('a root where every candidate was skipped is refused, with how many', () => {
+      put('docs/validation/prd.md', 'a grouped card\n')
+
+      assert.throws(() => radiusOf('grouped card'), /nothing to search under .*: 1 file was left out \(a record of a run/)
     })
   })
 

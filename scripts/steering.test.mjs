@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -61,16 +61,18 @@ test('the pairs the validator judges are the field and the state the inventory p
   )
 })
 
-// The pruning pass classifies with two definitions it does not copy: each is cited by the heading that
-// holds it.
-test('the headings the pruning pass cites exist where it says they are', () => {
-  const pruning = read('skills/steering-validate/pruning.md')
-  const cited = [
+// Two definitions are cited by the heading that holds them, and never copied: the title is held from
+// its own side, with whoever cites it found by listing.
+test('a section another document cites by its title exists, and something cites it by that name', () => {
+  const markdownFiles = (folder) => readdirSync(join(root, folder), { recursive: true }).filter((path) => path.endsWith('.md')).map((path) => join(folder, path))
+  const documents = ['skills', 'commands', 'agents'].flatMap(markdownFiles)
+  const titles = [
     { heading: 'Mechanical or judgement', file: 'skills/retro/environment.md' },
     { heading: 'The tests for a sentence', file: 'skills/writing-for-agents/SKILL.md' },
   ]
+  const citedElsewhere = ({ heading, file }) => documents.some((path) => path !== file && read(path).includes(`*${heading}*`))
 
-  assert.deepEqual(cited.filter(({ heading, file }) => !pruning.includes(`*${heading}*`) || !headingsOf(file).includes(heading)), [])
+  assert.deepEqual(titles.filter((title) => !headingsOf(title.file).includes(title.heading) || !citedElsewhere(title)), [])
 })
 
 // What a project can tell an agent is written once in the router: the script that fixes a symptom, and

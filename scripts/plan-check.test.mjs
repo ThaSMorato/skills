@@ -156,7 +156,7 @@ describe('checkPlan', () => {
       assert.deepEqual(judgedAs('`/usr/local/bin/tool check` passes', '`~/bin/tool` passes', '`$HOME/bin/tool` passes'), { missing: [], notJudged: ['/usr/local/bin/tool check', '~/bin/tool', '$HOME/bin/tool'] })
     })
 
-    for (const [command, manifest] of [['bundle exec rspec', 'Gemfile'], ['go test ./...', 'go.mod'], ['cargo test', 'Cargo.toml'], ['mix test', 'mix.exs'], ['rake spec', 'Rakefile']]) {
+    for (const [command, manifest] of [['bundle exec rspec', 'Gemfile'], ['go test ./...', 'go.mod'], ['cargo test', 'Cargo.toml'], ['mix test', 'mix.exs'], ['rake spec', 'Rakefile'], ['mvn test', 'pom.xml'], ['composer test', 'composer.json'], ['poetry run pytest', 'pyproject.toml']]) {
       test(`a runner is judged by its manifest: ${command} with a ${manifest}`, () => {
         put(manifest, '')
 
@@ -167,6 +167,41 @@ describe('checkPlan', () => {
         assert.deepEqual(judgedAs(`\`${command}\` passes`), { missing: [command], notJudged: [] })
       })
     }
+
+    // The first fix read every code span with a slash as a file to run, and looked for a manifest at the
+    // root alone.
+    test('BUG: a path or a media type a deliverable names is reported as a missing command', { skip: 'pinned the bug the next tests flip' }, () => {
+      assert.deepEqual(judgedAs('`src/export/exporter.ts` exports the month', 'The response is `text/csv`').missing, ['src/export/exporter.ts', 'text/csv'])
+    })
+
+    test('BUG: a runner whose manifest sits in a subfolder is reported as missing', { skip: 'pinned the bug the next tests flip' }, () => {
+      put('api/go.mod', '')
+      put('backend/pom.xml', '')
+
+      assert.deepEqual(judgedAs('`go test ./api/...` passes', '`mvn -f backend/pom.xml test` passes').missing, ['go test ./api/...', 'mvn -f backend/pom.xml test'])
+    })
+
+    test('a path that is not written as something to run is not judged', () => {
+      assert.deepEqual(judgedAs('`src/export/exporter.ts` exports the month', 'The response is `text/csv`', '`ledger/export` renders'), { missing: [], notJudged: ['src/export/exporter.ts', 'text/csv', 'ledger/export'] })
+    })
+
+    test('a runner is held by a manifest anywhere in the repository, when the command enters no folder', () => {
+      put('api/go.mod', '')
+      put('services/backend/pom.xml', '')
+
+      assert.deepEqual(judgedAs('`go test ./api/...` passes', '`mvn -f services/backend/pom.xml test` passes'), { missing: [], notJudged: [] })
+    })
+
+    test('a manifest inside the installed dependencies holds no runner', () => {
+      put('node_modules/some-package/go.mod', '')
+      put('vendor/bundle/Gemfile', '')
+
+      assert.deepEqual(judgedAs('`go test ./...` passes', '`bundle exec rspec` passes').missing, ['go test ./...', 'bundle exec rspec'])
+    })
+
+    test('a runner that works with no manifest is not judged', () => {
+      assert.deepEqual(judgedAs('`uv run pytest` passes'), { missing: [], notJudged: ['uv run pytest'] })
+    })
 
     test('the manifest of a runner is looked up in the folder the command enters', () => {
       put('api/go.mod', '')

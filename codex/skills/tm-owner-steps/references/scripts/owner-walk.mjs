@@ -14,7 +14,15 @@ export const SUBCOMMANDS = ['run', 'check']
 
 const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
 // An env file another tool wrote may export its variables, pad the equals sign and end its lines in CRLF.
-const ENV_LINE = /^\s*(export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/
+const ENV_LINE = /^\s*(?<exported>export\s+)?(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?<written>.*?)\s*$/
+const NO_LINE_TO_READ = /^\s*(#.*)?$/
+// A value every reader of an env file takes the same way: bare, with nothing a shell or a dotenv
+// library would cut, expand or join, or whole inside one pair of quotes. Any other line is not read:
+// what a check prints of it could not be hidden.
+const BARE_VALUE = /^(?<value>[^\s"'#;$`\\]*)$/
+const DOUBLE_QUOTED_VALUE = /^"(?<value>[^"\\$`]*)"$/
+const SINGLE_QUOTED_VALUE = /^'(?<value>[^']*)'$/
+const VALUE_SHAPES = [BARE_VALUE, DOUBLE_QUOTED_VALUE, SINGLE_QUOTED_VALUE]
 const REQUIRED_OF_A_STEP = ['source', 'done_when']
 const ANY_SHAPE = ''
 const OUTPUT_SHOWN = 200
@@ -105,34 +113,54 @@ const envTextOf = (envPath) => (existsSync(envPath) ? readFileSync(envPath, 'utf
 
 function withVariable(envText, name, value) {
   const lines = envText.split('\n')
-  const at = lines.findIndex((existing) => existing.match(ENV_LINE)?.[2] === name)
+  const at = lines.findIndex((existing) => existing.match(ENV_LINE)?.groups.name === name)
   if (at === -1) return `${envText}${envText === '' || envText.endsWith('\n') ? '' : '\n'}${name}=${value}\n`
-  lines[at] = `${lines[at].match(ENV_LINE)[1] ?? ''}${name}=${value}`
+  lines[at] = `${lines[at].match(ENV_LINE).groups.exported ?? ''}${name}=${value}`
   return lines.join('\n')
 }
 
 export function checkWalk({ walk, root, confirmed = [] }) {
-  const variables = walk.env_file ? variablesOf(join(root, walk.env_file)) : {}
-  const shown = { variables, secrets: hiddenValuesOf(walk, variables), unread: capturesNotRead(walk, variables), root }
+  const env = envOf(walk.env_file ? envTextOf(join(root, walk.env_file)) : '')
+  const { variables } = env
+  const shown = { variables, secrets: hiddenValuesOf(walk, env), unread: [...capturesNotRead(walk, variables), ...env.unread], root }
   const steps = walk.steps.map((step) => (step.capture?.length || step.check ? checkedByScript(step, shown) : confirmedByOwner(step, confirmed)))
   return { walk: walk.walk, done: steps.every(({ status }) => status === 'done'), steps }
 }
 
-function variablesOf(envPath) {
-  const pairs = envTextOf(envPath).split('\n').map((line) => line.match(ENV_LINE)).filter(Boolean)
-  return Object.fromEntries(pairs.map(([, , name, value]) => [name, value.replace(/^(["'])(.*)\1$/, '$2')]))
+// One entry per line that says something: a variable with the value every reader takes, or the number
+// of a line this script cannot read as they would.
+function linesOf(envText) {
+  const saying = envText.split('\n').map((text, index) => ({ text, number: index + 1 })).filter(({ text }) => !NO_LINE_TO_READ.test(text))
+  return saying.map(({ text, number }) => {
+    const variable = text.match(ENV_LINE)?.groups
+    const read = VALUE_SHAPES.map((shape) => variable?.written.match(shape)).find(Boolean)
+    return read ? { number, name: variable.name, value: read.groups.value } : { number }
+  })
+}
+
+// The variables as a shell leaves them (the last line of a name wins), every value written, and the
+// lines not read.
+function envOf(envText) {
+  const lines = linesOf(envText)
+  const read = lines.filter(({ name }) => name)
+  return {
+    variables: Object.fromEntries(read.map(({ name, value }) => [name, value])),
+    values: read.map(({ value }) => value),
+    unread: lines.filter(({ name }) => !name).map(({ number }) => `line ${number} of the env file`),
+  }
 }
 
 // What a call prints is shown to the agent when it fails. Every value this walk captured is hidden in
 // it, and so is any other long value of the env file: a call can print a neighbour's secret too.
-function hiddenValuesOf(walk, variables) {
+function hiddenValuesOf(walk, { variables, values }) {
   const captured = capturesOf(walk).map(({ name }) => variables[name])
-  const long = Object.values(variables).filter((value) => value.length >= SHORTEST_VALUE_HIDDEN)
+  const long = values.filter((value) => value.length >= SHORTEST_VALUE_HIDDEN)
   return [...new Set([...captured, ...long])].filter(Boolean).sort((a, b) => b.length - a.length)
 }
 
 // A value this script did not read with its shape cannot be hidden: it may sit in the file in a form
-// the reading missed. While one capture of the walk is in that state, no call's output is shown.
+// the reading missed. While one capture of the walk is in that state, or one line of the env file was
+// not read, no call's output is shown.
 const capturesNotRead = (walk, variables) => capturesOf(walk).filter((capture) => !shapeOf(capture, variables[capture.name]).format).map(({ name }) => name)
 
 function checkedByScript(step, shown) {

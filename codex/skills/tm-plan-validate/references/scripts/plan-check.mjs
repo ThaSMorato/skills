@@ -8,7 +8,7 @@
 // No dependencies beyond the Node standard library.
 
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -31,9 +31,15 @@ const RUNS_SCRIPTS_ONLY = 'npm'
 const MANAGER_COMMANDS = new Set(['install', 'i', 'ci', 'exec', 'dlx', 'x', 'add', 'remove', 'audit', 'why', 'update', 'dedupe', 'outdated'])
 const DOERS = /^(?:owner|agent)\b/
 // A runner whose project is told by a manifest at the root of the folder it runs in.
-const MANIFEST_OF_RUNNER = { bundle: 'Gemfile', rake: 'Rakefile', go: 'go.mod', cargo: 'Cargo.toml', mix: 'mix.exs', mvn: 'pom.xml', composer: 'composer.json', poetry: 'pyproject.toml', uv: 'pyproject.toml' }
+const MANIFEST_OF_RUNNER = { bundle: 'Gemfile', rake: 'Rakefile', go: 'go.mod', cargo: 'Cargo.toml', mix: 'mix.exs', mvn: 'pom.xml', composer: 'composer.json', poetry: 'pyproject.toml' }
 const SETS_A_VARIABLE = /^[A-Za-z_][A-Za-z0-9_]*=\S*$/
 const OUTSIDE_THE_REPOSITORY = /^[/~$]/
+// A path is something to run when it is written as one, or sits where a project keeps what it runs:
+// `src/export/exporter.ts` and `text/csv` are what a deliverable talks about.
+const WRITTEN_TO_RUN = /^(\.{1,2}|bin|scripts?|tools)\//
+// A module may sit in a subfolder the command points at by a flag (`mvn -f backend/pom.xml`).
+const FOLDERS_DEEP_A_MANIFEST_IS_SOUGHT = 3
+const NEVER_THE_PROJECTS_OWN = ['node_modules', 'vendor']
 // The project's own statement of the commands it runs: `/tm-guidelines` writes them from its manifests.
 const ROUTER = 'docs/guidelines.md'
 
@@ -132,6 +138,15 @@ function judgeScript({ root, folder, tool, script }) {
 }
 
 const heldOrMissing = (held) => (held ? 'present' : 'missing')
+
+const ownFoldersOf = (folder) =>
+  readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !entry.name.startsWith('.') && !NEVER_THE_PROJECTS_OWN.includes(entry.name)).map(({ name }) => join(folder, name))
+
+function holdsWithin(folder, manifest, foldersDeep = FOLDERS_DEEP_A_MANIFEST_IS_SOUGHT) {
+  if (!existsSync(folder)) return false
+  if (existsSync(join(folder, manifest))) return true
+  return foldersDeep > 0 && ownFoldersOf(folder).some((inner) => holdsWithin(inner, manifest, foldersDeep - 1))
+}
 // `RAILS_ENV=test bin/rails test` runs `bin/rails`.
 const afterItsVariables = (words) => words.filter((word, index) => !words.slice(0, index + 1).every((before) => SETS_A_VARIABLE.test(before)))
 const routerLists = ({ root, command }) => readIfThere(root, ROUTER).includes(`\`${command}\``)
@@ -140,9 +155,9 @@ const routerLists = ({ root, command }) => readIfThere(root, ROUTER).includes(`\
 // target, a manifest, a script. `not judged` for a runner none of that tells about.
 function judgeByRunner({ root, folder, call }) {
   const [tool = '', first, second] = afterItsVariables(call.split(/\s+/))
-  if (tool.includes('/')) return OUTSIDE_THE_REPOSITORY.test(tool) ? 'not judged' : heldOrMissing(existsSync(join(root, folder, tool)))
+  if (tool.includes('/')) return WRITTEN_TO_RUN.test(tool) && !OUTSIDE_THE_REPOSITORY.test(tool) ? heldOrMissing(existsSync(join(root, folder, tool))) : 'not judged'
   if (tool === 'make' && first) return heldOrMissing(new RegExp(`^${first}:`, 'm').test(readIfThere(root, join(folder, 'Makefile'))))
-  if (Object.hasOwn(MANIFEST_OF_RUNNER, tool)) return heldOrMissing(existsSync(join(root, folder, MANIFEST_OF_RUNNER[tool])))
+  if (Object.hasOwn(MANIFEST_OF_RUNNER, tool)) return heldOrMissing(holdsWithin(join(root, folder), MANIFEST_OF_RUNNER[tool]))
   const script = first === 'run' ? second : first
   if (!PACKAGE_MANAGERS.includes(tool) || !script || script.startsWith('-') || MANAGER_COMMANDS.has(script)) return 'not judged'
   return judgeScript({ root, folder, tool, script })

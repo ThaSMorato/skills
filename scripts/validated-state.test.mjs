@@ -102,6 +102,40 @@ describe('deltaSince', () => {
     })
   }
 
+  // The count of SIs follows the body, which already shows an SI added: read as a judged field, it sent
+  // every plan that gained an SI back to a whole validation.
+  test('BUG: a plan that gained an SI and counted it has its frontmatter changed', { skip: 'pinned the bug the next tests flip' }, () => {
+    const sut = deltaAfter(() => put(PLAN, plan({ fields: 'type: feature\nsis_planned: 3', extra: '\n### SI-3: totals\nSums the month.\n' })))
+
+    assert.deepEqual(sut.changed, [`${PLAN}#(frontmatter)`])
+  })
+
+  test('the count of SIs follows the body: a plan that gained one has only that SI added', () => {
+    const sut = deltaAfter(() => put(PLAN, plan({ fields: 'type: feature\nsis_planned: 3', extra: '\n### SI-3: totals\nSums the month.\n' })))
+
+    assert.deepEqual({ changed: sut.changed, added: sut.added }, { changed: [], added: [`${PLAN}#SI-3: totals`] })
+  })
+
+  test('a line written under a judged field belongs to it: a list that changed changes the frontmatter', () => {
+    put(PLAN, plan({ fields: 'type: feature\nfeatures:\n  - F1' }))
+    const validation = validationRecording(stateOf(PLAN))
+    put(PLAN, plan({ fields: 'type: feature\nfeatures:\n  - F2' }))
+
+    const sut = deltaSince({ validation, current: stateOf(PLAN) })
+
+    assert.deepEqual(sut.changed, [`${PLAN}#(frontmatter)`])
+  })
+
+  test('the same fields written in another order change no part', () => {
+    put(PLAN, plan({ fields: 'type: feature\ngear: full\ntags:\n  - a\n  - b' }))
+    const before = stateOf(PLAN)
+
+    put(PLAN, plan({ fields: 'tags:\n  - a\n  - b\ngear: full\ntype: feature' }))
+    const sut = stateOf(PLAN)
+
+    assert.deepEqual(sut, before)
+  })
+
   test('a field written under one that moves by itself is still recorded', () => {
     const sut = deltaAfter(() => put(PLAN, plan({ fields: 'instructions:\n  - one\ntype: bugfix' })))
 

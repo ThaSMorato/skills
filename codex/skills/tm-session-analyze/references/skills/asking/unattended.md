@@ -31,7 +31,7 @@ Nothing is recorded as a standing answer in this session: there is no owner to s
 | implement | a failure that does not reproduce | Look for the cause first. When it is not found: *not reproduced*, with the runs, the log and the machine's load; flag it and go on. |
 | implement | an SI only the owner does (`Done by: owner`) | Not run. Flag it with the SIs that wait on it, and go on with the rest. |
 | implement | three failed attempts, or a defect of the plan | The run's question, after the SIs that do not depend on it. |
-| tdd | removing the pinned tests | They stay, skipped, under a title that says to delete them once read, and are flagged. Never removed here. |
+| tdd | removing the pinned tests | They stay, skipped, under a title that says to delete them once read, and are flagged: the one skip the implement's ban on skipped tests does not cover. Never removed here. |
 | tdd | the seams | Decide from the plan and record. |
 | diagnose | no feedback loop can be built | The run's question, with what was tried. |
 | acceptance | the server is down | Start it when `## Workspace` allows; otherwise every item that needs it is *not verified*, flagged. |

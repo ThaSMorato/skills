@@ -117,8 +117,54 @@ test('BUG: a variable that belongs to another command blocks the git call beside
   assert.equal(runHook('git status && SKIP=flake8 pre-commit run').status, 2)
 })
 
+// The review of the fix above found the shapes it still let through: a `git` that is not the first word
+// of its command, one inside a substitution, a flag glued to what follows it, and text the reading took
+// for a quote or a here-document that was neither.
+const stillWentThrough = [
+  'echo "it\'s"; git push --force; echo "it\'s"',
+  'git add "it\'s.txt" && git commit --no-verify -m "that\'s"',
+  'git commit -nm"wip"',
+  "# don't wait for the hook\ngit commit --no-verify -m x\n# that's all",
+  'grep -n "<<EOF" build.sh\ngit push --force',
+  'cat <<END-MSG > note.txt\nhi\nEND-MSG\ngit push --force',
+  'cat <<EOF\na note that never closes\ngit push',
+  'if git push --force; then echo ok; fi',
+  'until git push; do sleep 1; done',
+  'timeout 60 git push origin main',
+  'sudo git push',
+  'echo main | xargs git push origin',
+  'env -i git commit -n -m x',
+  '/usr/bin/git push --force',
+  'git --git-dir .git push',
+  'out="$(git commit --no-verify -m x 2>&1)"',
+  'echo "$(git push --force)"',
+  'out=`git push`',
+  'git commit -m x --no-verify>/dev/null',
+  'git commit -anmwip',
+  'git commit -nS -m x',
+  'git am -n 0001.patch',
+  'git -c core.hookspath=/dev/null commit -m x',
+  'git config core.hookspath /dev/null',
+  'git -c "core.hooksPath=/tmp/no hooks" commit -m x',
+  'git config core.hooksPath "/tmp/no hooks"',
+  'bash -c "git push --force"',
+  "sh -c 'git commit --no-verify -m x'",
+  'eval "git push"',
+]
+
+for (const command of stillWentThrough) {
+  test(`BUG: still runs, after the first fix: ${JSON.stringify(command)}`, { skip: 'pinned the bug the next tests flip' }, () => {
+    assert.equal(runHook(command).status, 0)
+  })
+}
+
+test('BUG: a comment that names a flag blocks the commit it follows', { skip: 'pinned the bug the next tests flip' }, () => {
+  assert.equal(runHook('git commit -m x  # never use -n here').status, 2)
+})
+
 const blockedHoweverWritten = [
   ...wentThrough,
+  ...stillWentThrough,
   'git commit \\\n  --no-verify -m x',
   'if true; then git push; fi',
   'for b in a b; do git branch -D "$b"; done',
@@ -129,6 +175,16 @@ const blockedHoweverWritten = [
   'bash <<EOF\ngit push\nEOF',
   'cat <<-EOF\n\ta note\n\tEOF\ngit push',
   'export SKIP=eslint; git commit -m fix',
+  'nohup git push &',
+  'git commit -nuno -m x',
+  'x=$(git push 2>&1)',
+  'sh -c "git commit -m \'x\' --no-verify"',
+  'cat <<EOF | bash\ngit push\nEOF',
+  'git commit --no-ver -m x',
+  '"git" push',
+  'echo "`git push`"',
+  'git -c CORE.HOOKSPATH=/dev/null commit -m x',
+  'HUSKY=0 /usr/bin/git commit -m x',
 ]
 
 for (const command of blockedHoweverWritten) {
@@ -144,6 +200,21 @@ const dataNotCommands = [
   'git commit -m "$(cat <<\'EOF\'\nfix: the guard\n\ngit push --force is blocked now\nEOF\n)"',
   'git commit -m "fix: the guard\ngit push --force is blocked now"',
   'cat <<-EOF > notes.txt\n\tgit reset --hard\n\tEOF\ngit status',
+  'git commit -m x  # never use -n here',
+  'echo "it\'s" && git status && echo "it\'s"',
+  'git commit -m "docs: say why --no-verify is blocked"',
+  'gh pr create --title "the git push guard" --body "it stops git reset --hard"',
+  'git log --oneline | grep push',
+  'git commit --amend --no-edit',
+  'git config --unset core.hooksPath',
+  "cat <<'EOF' > release.sh\ngit push --force\nEOF\nchmod +x release.sh",
+  'bash -c "echo hi"',
+  'git stash list',
+  'git commit -m "-n is what the guard blocks"',
+  "git commit -m '-n is what the guard blocks'",
+  'python3 - <<\'EOF\'\nprint("git push")\nEOF',
+  'git log -n 5',
+  'git clean -n',
 ]
 
 for (const command of dataNotCommands) {
@@ -184,11 +255,12 @@ function coreToolsOnly() {
   return { PATH: bin }
 }
 
-test('without jq, python3 or node it still reads the command, and still skips quoted text', () => {
-  const onlyCoreTools = coreToolsOnly()
+test('without jq, python3 or node it still reads the command', () => {
+  assert.equal(runHook('git reset --hard', coreToolsOnly()).status, 2)
+})
 
-  assert.equal(runHook('git reset --hard', onlyCoreTools).status, 2)
-  assert.equal(runHook('echo "git push"', onlyCoreTools).status, 0)
+test('without jq, python3 or node it still skips quoted text', () => {
+  assert.equal(runHook('echo "git push"', coreToolsOnly()).status, 0)
 })
 
 test('without jq, python3 or node a command on the second line is still read', () => {

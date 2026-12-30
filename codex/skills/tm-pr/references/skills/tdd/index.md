@@ -11,7 +11,7 @@ Read `CONTEXT.md` (if present) so test names and interface vocabulary match the 
 Verifies **behavior through public interfaces**, not implementation details. It reads like a specification ("user can checkout with valid cart") and survives refactors because it doesn't care about internal structure.
 
 ## Seams: where tests go
-A **seam** is where a test stands, on the caller's side of an interface: the `architecture` skill's `rules/deep-modules.md` defines the word, and this skill uses it as defined there. Test only at **pre-agreed seams**; write them down and confirm them with the user before writing any test. You can't test everything; agreeing seams up front lands effort on the critical paths.
+A test stands at a **seam**, on the caller's side: the word is defined in the `architecture` skill's `rules/deep-modules.md`. Test only at **pre-agreed seams**; write them down and confirm them with the user before writing any test. You can't test everything; agreeing seams up front lands effort on the critical paths.
 
 When the shape of that interface is itself in question (how deep the module should be, where the seam belongs, what it exposes, whether it needs an adapter), read the `architecture` skill's `rules/deep-modules.md`: the interface is the test surface, and a test that has to reach past it says the module has the wrong shape.
 

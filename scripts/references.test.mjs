@@ -74,6 +74,12 @@ test('every script is cited by a document or named by another script', () => {
   assert.deepEqual(scripts.filter((script) => documentsNaming(`scripts/${script}`).length === 0 && !namedByScript(script)), [])
 })
 
+// Codex has no tool search: a document that names one harness's tool as the way to find a browser, or
+// a documentation tool, sends the other harness nowhere.
+test('no document names the tool search only one harness has', () => {
+  assert.deepEqual(sources.filter((path) => textOf(path).includes('ToolSearch')), [])
+})
+
 // A stage that sends the owner to `/tm-something` sends them to a command file the harness loads.
 test('every command a document names is a command the plugin has', () => {
   const unknown = sources.flatMap((path) => [...new Set([...textOf(path).matchAll(/(?<![\w/.-])\/(tm-[a-z0-9]+(?:-[a-z0-9]+)*)/g)].map(([, name]) => name))].filter((name) => !existsSync(join(root, 'commands', `${name}.md`))).map((name) => `${path}: /${name}`))

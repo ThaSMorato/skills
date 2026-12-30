@@ -36,10 +36,14 @@ A screenshot is read by a model, and a model reading a picture sees what it expe
     if (painted !== TRANSPARENT) { surface = painted; break }
   }
   const style = getComputedStyle(el)
-  // A paint is unseen when every part of it that has a size is in the surface's color: a ring keeps a
-  // layer in that color under the visible one (its offset), and a border may sit on one side only.
-  const hasSize = (layer) => (layer.replace(/rgba?\([^)]*\)/g, '').match(/-?[\d.]+px/g) ?? []).some((length) => parseFloat(length) !== 0)
-  const layers = style.boxShadow.split(/,(?![^(]*\))/).filter(hasSize)
+  // A paint is unseen when every part of it is in the surface's color. A ring is the layers centered
+  // on the element: it keeps one in that color under the visible one (its offset), and the shadow the
+  // element drops to one side is another paint. A border may sit on one side only.
+  const lengthsOf = (layer) => (layer.replace(/rgba?\([^)]*\)/g, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat)
+  const hasSize = (layer) => lengthsOf(layer).some((length) => length !== 0)
+  const centered = (layer) => lengthsOf(layer).slice(0, 2).every((length) => length === 0)
+  const shadows = style.boxShadow.split(/,(?![^(]*\))/).filter(hasSize)
+  const layers = shadows.some(centered) ? shadows.filter(centered) : shadows
   const sides = ['Top', 'Right', 'Bottom', 'Left'].filter((side) => parseFloat(style[`border${side}Width`]) > 0)
   const paints = {
     fill: style.backgroundColor === surface,

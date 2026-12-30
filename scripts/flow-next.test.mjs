@@ -57,7 +57,9 @@ describe('nextSteps', () => {
     })
 
     test('a set with a dirty verdict goes back to the ticket stage, which revises against it', () => {
-      assert.deepEqual({ stopped_at: stepOfSet({ status: 'dirty' }).stopped_at, command: stepOfSet({ status: 'dirty' }).command }, { stopped_at: 'tickets', command: '/tm-tickets ledger' })
+      const sut = stepOfSet({ status: 'dirty' })
+
+      assert.deepEqual({ stopped_at: sut.stopped_at, command: sut.command }, { stopped_at: 'tickets', command: '/tm-tickets ledger' })
     })
 
     test('a ticket already designed is past the gate of its set, whatever the verdict says now', () => {
@@ -221,7 +223,8 @@ describe('documentSteps', () => {
 describe('the commands the script prints', () => {
   const pluginRoot = join(dirname(new URL(import.meta.url).pathname), '..')
   const read = (path) => readFileSync(join(pluginRoot, path), 'utf8')
-  const documents = ['skills', 'commands', 'agents'].flatMap((folder) => readdirSync(join(pluginRoot, folder), { recursive: true }).filter((path) => path.endsWith('.md')).map((path) => join(folder, path)))
+  const markdownFiles = (folder) => readdirSync(join(pluginRoot, folder), { recursive: true }).filter((path) => path.endsWith('.md')).map((path) => join(folder, path))
+  const documents = ['skills', 'commands', 'agents'].flatMap(markdownFiles)
 
   test('each one is a command the plugin has', () => {
     assert.deepEqual(PRINTED_COMMANDS.filter((name) => !existsSync(join(pluginRoot, 'commands', `${name}.md`))), [])

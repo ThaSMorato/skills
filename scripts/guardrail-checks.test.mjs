@@ -33,10 +33,11 @@ test('the columns the retro compares are columns of the table the stage records'
 
 test('the rule that stops a commit around the hooks is named as the script names it', () => {
   const [, rules] = read('skills/guardrails/git-guard.sh').match(/RULES=\(\n([\s\S]*?)\n\)/)
-  const names = new Set([...rules.matchAll(/^\s*'([a-z-]+)\|/gm)].map(([, name]) => name))
+  const written = rules.split('\n').filter((line) => /^\s*['"]/.test(line))
+  const names = written.flatMap((line) => line.match(/^\s*['"]([a-z-]+)\|/)?.[1] ?? [])
   const [, named] = skill.match(/\(rule `([a-z-]+)`\)/) ?? []
 
-  assert.ok(named && names.has(named), `the stage names rule "${named}", and the script has ${[...names].join(', ')}`)
+  assert.deepEqual({ named: names.includes(named), unread: written.length - names.length }, { named: true, unread: 0 }, `the stage names rule "${named}", and the script has ${names.join(', ')}`)
 })
 
 test('the variable that sets the ceiling of the size check is the one the script reads', () => {

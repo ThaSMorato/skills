@@ -7,46 +7,65 @@
 What the review of waves 00 to 28 found, fixed. Each bug was pinned by a test before its fix, and the
 pinned tests stay skipped until the owner has read them.
 
-- **The owner's walk reads the env file another tool wrote.** A line that starts with `export`, pads
-  its equals sign or ends in CRLF used to be read as missing, so a failing check showed the value in
-  clear. `owner-walk.mjs` reads the three shapes and keeps `export` when it rewrites a line. While a
-  captured variable is missing or has the wrong shape, a failed call comes with `output_withheld`
-  and the names, not with its output: a value the script did not read cannot be hidden.
+- **The owner's walk hides only what it read as a shell does.** A line of the env file that starts
+  with `export`, pads its equals sign or ends in CRLF used to be read as missing, so a failing check
+  showed the value in clear. `owner-walk.mjs` reads those and keeps `export` when it rewrites a
+  line. A value counts as read when every reader takes it the same way: bare, or whole inside one
+  pair of quotes. A line with a comment after the value, a `$`, two quoted pieces, a `declare` or a
+  value over several lines is not read, and while one such line or one captured variable is
+  unread, a failed call comes with `output_withheld` and the names and lines, not with its output.
+  Every value of a name written twice is hidden.
 - **The git guard reads a command the way the shell does.** A `git` on the second line of a command,
-  behind `env` or `command`, after `then` or `do`, a flag followed by `;` and a flag in quotes all
-  went through, for every rule (`git push;` too). Lines are separate commands now, a quoted word is
-  still that word, and the body of a here-document is data unless it feeds a shell. A variable that
-  switches the hooks off counts when it is set for the git call or exported beside one:
-  `git status && SKIP=flake8 pre-commit run` is no longer blocked.
+  a flag followed by `;` and a flag in quotes all went through, for every rule (`git push;` too).
+  The guard splits the command in one pass: a line break is a separator, a comment is dropped, a
+  quoted text is one word, the body of a here-document is data unless its line feeds a shell or it
+  never closes, and what a quoted text runs stays a command (`$( )`, backticks, the text handed to
+  `sh -c` or `eval`). A rule fires wherever the word `git` stands: behind `sudo`, `timeout`,
+  `xargs`, `if` or `env -i`, inside a substitution, written by its path. The price is that an
+  unquoted `git` followed by a guarded word is read as a call, whatever runs it. `-n` counts
+  anywhere in a cluster (`-anm`), on `git am` too; a long option cut short and the hooks path in
+  any case are read. A variable that switches the hooks off counts when it is set for the git call
+  or exported beside one: `git status && SKIP=flake8 pre-commit run` is no longer blocked. A first
+  version of this fix unwrapped quotes with patterns and let 29 shapes through, among them a loose
+  apostrophe that hid the command after it; each is a test now. It runs on the bash 3.2 of macOS.
 - **The file size check sees a rename.** A file renamed and grown past the ceiling used to pass. It
   is measured against the path it had, so moving a long file without growing it still passes.
 - **The radius of a change is searched in every file, and says what it skipped.** `change-radius.mjs`
   looked in a fixed list of paths: a PRD split over files, a subfolder of a feature, an ADR whose
   status has a capital letter, an ADR that names a requirement only in its frontmatter, and an
   effort's scope, cut and criteria were left out in silence. It walks `docs/` now and gives each
-  file the stage of its folder; text is told by content, so a YAML contract is searched. What is not
-  searched (pictures, the records of a run, ADRs that no longer bind, a finished effort) comes under
-  `skipped`, grouped by reason with a count. A root with nothing to search exits 1. On two real
-  local projects, for two broad terms, it searched 2,143 and 109 files where the old list searched
-  1,358 and 83, and found 297 and 16 documents naming them where the old one found 15 and 10.
+  file the stage of its folder; text is told by content, so a YAML contract is searched. In an
+  effort it reads the folders the flow writes, a file in a ticket's folder under that ticket's
+  stage, and names every other folder without opening it: the folder of an effort also holds
+  worktrees and installed dependencies, and reading them all took minutes on a real project. What
+  is not searched (pictures, the records of a run, ADRs that no longer bind, a shipped ticket or
+  effort, a link, a folder no stage writes) comes under `skipped`, grouped by reason with a count.
+  A status key in capitals and CRLF line ends are read. A root where nothing was searched exits 1,
+  with why. On two real local projects it searches 2,537 and 126 files, in 4 seconds and under 1,
+  where the old list searched 1,358 and 83.
 - **A verdict no longer stands for a plan whose type changed.** `validated-state.mjs` left the whole
   frontmatter out of its record. The fields the rules are chosen by (a plan's `type` and `gear`, a
-  document's `level`, the ids an ADR binds) are a part of their own, `(frontmatter)`; the fields
-  that move by themselves (revision, model, plugin version, harness, instructions, status) stay
-  out. A record from before has that part `added` once: both validators keep the verdict then.
+  document's `level`, the ids an ADR binds) are a part of their own, `(frontmatter)`, read in the
+  order of their names; the fields that move by themselves (revision, model, plugin version,
+  harness, instructions, status) and the count of SIs, which follows the body, stay out. A record
+  from before has that part `added` once: both validators keep the verdict then.
 - **The plan check judges a command outside Node.** A command that runs a file of the repository
-  (`bin/rails test`) is judged by the file, one behind a runner (`bundle exec`, `go`, `cargo`,
-  `mix`, `rake`, `mvn`, `composer`, `poetry`, `uv`) by its manifest, in the folder the command
-  enters, and one nothing here knows is the project's when `docs/guidelines.md` lists it as
-  written. **Item 45 stays narrowed:** its fourth check, a departure from a rule with no
-  `> Decided:`, takes judgement and is not in the script; the validator still reads for it.
+  is judged by the file when it is written to run (`./check.sh`, `bin/rails test`, a path under
+  `scripts/` or `tools/`): `src/export/exporter.ts` and `text/csv` are what a deliverable talks
+  about, and stay not judged. One behind a runner (`bundle exec`, `go`, `cargo`, `mix`, `rake`,
+  `mvn`, `composer`, `poetry`) is judged by its manifest, sought in the folder the command enters
+  and up to three folders below it, outside the installed dependencies. One nothing here knows is
+  the project's when `docs/guidelines.md` lists it as written. **Item 45 stays narrowed:** its
+  fourth check, a departure from a rule with no `> Decided:`, takes judgement and is not in the
+  script; the validator still reads for it.
 - **`next` holds a ticket at the gate of its set.** A ticket with no node map is sent to
   `/tm-tickets-validate <feature>` while its set has no verdict, and to `/tm-tickets <feature>`
   while the verdict is dirty. It used to be sent on to `/tm-design`.
-- **The fifth visual check judges the whole paint.** A ring is unseen only when every layer of it
-  that has a size is in the surface's color, so the usual ring over an offset passes; a border is
-  read on its four sides, so one on the bottom alone is caught. Run in a real browser on the three
-  cases.
+- **The fifth visual check judges the whole paint.** A ring is the layers centered on the element,
+  and is unseen only when each of them is in the surface's color: the usual ring over an offset
+  passes, and a ring in the surface's color is caught whatever shadow the element drops beside it.
+  A border is read on its four sides, so one on the bottom alone is caught. Run in a real browser
+  on the first three cases.
 - **The review's second round works in worktree mode.** Each round's diff is kept from step 2 of
   the review, where the first round reads it, as `<NN>-<slug>.run-<n>.diff`; a round that finds none
   runs as a first review and says so.
@@ -55,7 +74,7 @@ pinned tests stay skipped until the owner has read them.
   only be zero. Such a finding stands on its failure scenario.
 - **An unattended run follows its table.** A row of `asking/unattended.md` replaces what the stage
   says to do at the same gate; the two contradicted each other on a failure that does not
-  reproduce and on the pinned tests.
+  reproduce and on the pinned tests, which are the one skip the implement's ban does not cover.
 - **The phrase pins that came back are gone.** Twelve tests born after wave 00 held that one given
   stage carries a pointer, or ran over a typed list of stages; two more mixed that with a contract
   and keep only the contract. What they protected is held from the other side, by rules over every
@@ -72,7 +91,13 @@ pinned tests stay skipped until the owner has read them.
   every stage's closing. That is the wording of a passage only the model reads, a phrase pin by
   `docs/anatomy/test-anatomy.md`, so it is not written. What is held: each command the script can
   print exists, and each call of the script uses a subcommand it answers. The closing of
-  `/tm-acceptance` named two commands with no argument and takes them from the hand-off now.
+  `/tm-acceptance` named two commands with no argument and takes its command from the hand-off
+  now.
+- **These fixes were reviewed before they were proposed.** Two readers with no stake in them, one
+  holding the repository's standards and one the review's comments, read the first version: the
+  second ran the scripts on inputs of its own and found the guard, the walk, the plan check, the
+  recorded state, the ring and the radius each still wrong in a way their tests did not see. Those
+  are fixed above, and pinned: 67 tests of this wave are skipped, for the owner to delete.
 
 ### Wave 26: the design of the codebase
 

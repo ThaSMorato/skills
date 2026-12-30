@@ -75,7 +75,7 @@ Run `node "references/scripts/owner-walk.mjs" check <walk>` and save what it pri
 | `done` by `owner` | nothing could be checked: the owner confirmed it during the walk |
 | `waiting` | a variable is missing or has the wrong shape, the call answered something else, or the owner did not confirm |
 
-A call that failed comes with its `output`, where every captured value and every other value of the env file of 8 characters or more reads `***`; a shorter value the walk did not capture is shown, so capture what must stay hidden. While a captured variable is missing or has the wrong shape, the call comes with `output_withheld` and the names instead: a value the script did not read cannot be hidden.
+A call that failed comes with its `output`, where every captured value and every other value of the env file of 8 characters or more reads `***`; a shorter value the walk did not capture is shown, so capture what must stay hidden. While a captured variable is missing or has the wrong shape, or a line of the env file is not one plain value (a comment after it, a `$`, two quoted pieces, a `declare`), the call comes with `output_withheld` and the names and lines instead: a value the script did not read as a shell does cannot be hidden. Tell the owner which line to rewrite as `NAME=value` or `NAME='value'`.
 
 For a step that waits, say which and what the check saw. When the step itself was wrong (the screen changed, the shape was mistaken), fix the walk and hand the same line again: an empty answer skips what is already written.
 

@@ -14,8 +14,9 @@ import { fileURLToPath } from 'node:url'
 export const STATE_HEADING = '## Validated state'
 const TOP = '(top)'
 const FRONTMATTER_PART = '(frontmatter)'
-// A run rewrites these, and the gate sets the status after the verdict: none of them is what was judged.
-const MOVES_BY_ITSELF = ['revision', 'plan_revision', 'model', 'plugin_version', 'harness', 'instructions', 'status']
+// A run rewrites these, the gate sets the status after the verdict, and the count of SIs follows a body
+// that is recorded part by part: none of them is what was judged.
+const MOVES_BY_ITSELF = ['revision', 'plan_revision', 'model', 'plugin_version', 'harness', 'instructions', 'status', 'sis_planned']
 const FIELD = /^([A-Za-z_][\w-]*):/
 const FRONTMATTER = /^---\n[\s\S]*?\n---\n/
 const SECTION_HEADING = /^#{2,3} (.+?)\s*$/
@@ -24,22 +25,32 @@ const STATE_ROW = /^\| (.+) \| ([0-9a-f]{12}) \|$/
 
 const hashOf = (lines) => createHash('sha256').update(lines.join('\n').trim()).digest('hex').slice(0, 12)
 
-// The lines of a frontmatter a verdict stands on: a field that moves by itself is left out, with the
-// lines written under it.
-function judgedFields(lines) {
-  let underOneThatMoves = false
-  return lines.filter((line) => {
-    const field = line.match(FIELD)?.[1]
-    if (field) underOneThatMoves = MOVES_BY_ITSELF.includes(field)
-    return !underOneThatMoves
-  })
+// A field with the lines written under it: a list, a folded text.
+function fieldsOf(lines) {
+  const fields = []
+  for (const line of lines) {
+    const name = line.match(FIELD)?.[1]
+    if (name) fields.push({ name, lines: [line] })
+    else fields.at(-1)?.lines.push(line)
+  }
+  return fields
 }
+
+// The lines of a frontmatter a verdict stands on: a field that moves by itself is left out, and the
+// rest is read in the order of the names, so the same fields written in another order are the same.
+function judgedFields(lines) {
+  const judged = fieldsOf(lines).filter(({ name }) => !MOVES_BY_ITSELF.includes(name))
+  return judged.sort((one, other) => one.name.localeCompare(other.name)).flatMap((field) => field.lines)
+}
+
+// A frontmatter ends on its closing fence and the line break after it.
+const betweenTheFences = (frontmatter) => frontmatter.split('\n').slice(1, -2)
 
 function sectionsOf(text) {
   const frontmatter = text.match(FRONTMATTER)?.[0] ?? ''
   const body = text.slice(frontmatter.length)
   const linesBefore = frontmatter.split('\n').length - 1
-  const fields = frontmatter ? [{ heading: FRONTMATTER_PART, firstLine: 2, lines: frontmatter.split('\n').slice(1, -2) }] : []
+  const fields = frontmatter ? [{ heading: FRONTMATTER_PART, firstLine: 2, lines: betweenTheFences(frontmatter) }] : []
   const sections = [...fields, { heading: TOP, firstLine: linesBefore + 1, lines: [] }]
   let fenced = false
   body.split('\n').forEach((line, index) => {
